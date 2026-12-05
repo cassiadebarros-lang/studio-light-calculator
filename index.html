@@ -16,3 +16,26 @@ $(id+'horizontalLabel').textContent=lateral;
 });
 });
 </script>
+<script>
+const vista=document.createElement('section');
+vista.innerHTML='<h2>Vista superior</h2><svg id="topview" viewBox="0 0 340 340" role="img" aria-label="Posicionamento horizontal das luzes"></svg><small>Vista de cima. A câmera representa 0°. Os ângulos negativos ficam à esquerda e os positivos à direita.</small>';
+$('diagram').closest('section').before(vista);
+function desenharSuperior(){
+const dados=defs.map(([id,n,a,d,c])=>({id,c,d:$(id+'d').valueAsNumber,a:Number($(id+'horizontal').value)}));
+const escala=105/Math.max(1,...dados.map(l=>Number.isFinite(l.d)?l.d:0));
+let s='<circle cx="170" cy="150" r="105" fill="none" stroke="#626975" stroke-dasharray="4 5"/><path d="M170 25V275 M45 150H295" stroke="#626975" stroke-dasharray="4 5"/>';
+dados.forEach(l=>{
+if(!Number.isFinite(l.d)||l.d<=0)return;
+const rad=l.a*Math.PI/180;
+const x=170+l.d*escala*Math.sin(rad);
+const y=150+l.d*escala*Math.cos(rad);
+s+='<path d="M'+x+' '+y+'L170 150" stroke="'+l.c+'" stroke-width="2" stroke-dasharray="5 4"/><circle cx="'+x+'" cy="'+y+'" r="10" fill="'+l.c+'"/><text x="'+x+'" y="'+(y-16)+'" fill="'+l.c+'" font-size="11" text-anchor="middle">'+l.id.toUpperCase()+' '+l.a+'°</text>';
+});
+s+='<circle cx="170" cy="150" r="18" fill="#aaa"/><text x="170" y="154" fill="#222" font-size="9" text-anchor="middle">PESSOA</text><rect x="153" y="285" width="34" height="22" rx="4" fill="#aaa"/><rect x="163" y="277" width="14" height="10" fill="#aaa"/><text x="170" y="327" fill="#eee" font-size="12" text-anchor="middle">CÂMERA · 0°</text>';
+$('topview').innerHTML=s;
+}
+document.addEventListener('input',desenharSuperior);
+document.addEventListener('change',desenharSuperior);
+$('reset').addEventListener('click',desenharSuperior);
+desenharSuperior();
+</script>
