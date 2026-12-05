@@ -164,3 +164,71 @@ $('reset').addEventListener('click',filtrarLuzes);
 filtrarLuzes();
 })();
 </script>
+
+<script>
+(function(){
+
+function opcional(campoId,nome){
+const campo=$(campoId);
+if(!campo)return;
+
+let anterior=campo.value;
+
+const controle=document.createElement('label');
+controle.style.cssText='display:flex;align-items:center;gap:10px;margin:14px 0';
+
+const check=document.createElement('input');
+check.type='checkbox';
+check.checked=true;
+check.style.cssText='width:20px;height:20px;margin:0';
+
+controle.append(check,document.createTextNode(nome));
+
+campo.parentNode.insertBefore(controle,campo);
+
+function atualizar(){
+campo.dispatchEvent(new Event('input',{bubbles:true}));
+campo.dispatchEvent(new Event('change',{bubbles:true}));
+}
+
+check.addEventListener('change',()=>{
+if(!check.checked){
+anterior=campo.value;
+campo.value=0;
+campo.disabled=true;
+campo.style.display='none';
+}else{
+campo.disabled=false;
+campo.style.display='';
+campo.value=anterior;
+}
+atualizar();
+});
+
+$('reset').addEventListener('click',()=>{
+check.checked=true;
+campo.disabled=false;
+campo.style.display='';
+anterior=campo.value;
+});
+
+}
+
+['key','fill','back'].forEach(id=>{
+const sec=$(id+'d').closest('section');
+
+const vertical=Array.from(sec.querySelectorAll('input[type="range"]')).find(el=>el.id!==id+'horizontal');
+
+if(vertical){
+opcional(vertical.id,'Ativar inclinação vertical');
+}
+
+if(id!=='back'){
+opcional(id+'horizontal','Ativar ângulo lateral');
+}
+});
+
+opcional('bgAngle','Ativar inclinação vertical');
+
+})();
+</script>
