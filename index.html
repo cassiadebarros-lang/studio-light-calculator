@@ -39,3 +39,54 @@ document.addEventListener('change',desenharSuperior);
 $('reset').addEventListener('click',desenharSuperior);
 desenharSuperior();
 </script>
+
+<script>
+(function(){
+const back=$('backd').closest('section');
+if(back){
+const p=document.createElement('p');
+p.style.color='#b5d99a';
+p.textContent='Direcionada ao cabelo e aos ombros da pessoa.';
+back.appendChild(p);
+}
+
+const bg=document.createElement('section');
+bg.innerHTML=`
+<h2 style="color:#c6a0ef">Background Light · Luz de fundo</h2>
+<label><input type="checkbox" id="bgOn"> Ativar luz de fundo</label>
+<div id="bgControls" hidden>
+<p>Direcionada à tela ou parede, não à pessoa.</p>
+<label>Distância horizontal até a tela (m)</label>
+<input id="bgDist" type="number" min="0.1" step="0.1" value="0.8">
+<label>Altura do ponto iluminado na tela (m)</label>
+<input id="bgTarget" type="number" min="0" step="0.1" value="1.2">
+<p>Inclinação vertical: <span id="bgAngleLabel">0°</span></p>
+<input id="bgAngle" type="range" min="-60" max="60" value="0">
+<p>Altura da luz</p>
+<strong id="bgHeight" style="font-size:32px;color:#c6a0ef"></strong>
+<p id="bgWarning"></p>
+</div>`;
+$('topview').closest('section').before(bg);
+
+function updateBg(){
+$('bgControls').hidden=!$('bgOn').checked;
+const d=$('bgDist').valueAsNumber;
+const t=$('bgTarget').valueAsNumber;
+const a=$('bgAngle').valueAsNumber;
+const h=t+d*Math.tan(a*Math.PI/180);
+$('bgAngleLabel').textContent=a+'°';
+$('bgHeight').textContent=Number.isFinite(h)?h.toFixed(2).replace('.',',')+' m':'—';
+$('bgWarning').textContent=h>3?'Atenção: altura acima de 3 m.':h<0?'Altura inválida: ajuste a inclinação.':'';
+}
+bg.addEventListener('input',updateBg);
+bg.addEventListener('change',updateBg);
+$('reset').addEventListener('click',()=>{
+$('bgOn').checked=false;
+$('bgDist').value=0.8;
+$('bgTarget').value=1.2;
+$('bgAngle').value=0;
+updateBg();
+});
+updateBg();
+})();
+</script>
