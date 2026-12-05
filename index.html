@@ -90,3 +90,77 @@ updateBg();
 updateBg();
 })();
 </script>
+
+<script>
+(function(){
+const nomes={
+key:'Key Light · Principal',
+fill:'Fill Light · Preenchimento',
+back:'Back Light · Recorte'
+};
+
+['key','fill','back'].forEach(id=>{
+const sec=$(id+'d').closest('section');
+const titulo=sec.querySelector('h2');
+titulo.textContent=nomes[id];
+
+const controle=document.createElement('label');
+controle.style.cssText='display:flex;align-items:center;gap:12px;margin:16px 0';
+
+const check=document.createElement('input');
+check.type='checkbox';
+check.id=id+'Enabled';
+check.checked=true;
+check.style.cssText='width:22px;height:22px;margin:0';
+
+controle.append(check,document.createTextNode('Ativar luz'));
+
+const conteudo=document.createElement('div');
+Array.from(sec.children).forEach(el=>{
+if(el!==titulo)conteudo.appendChild(el);
+});
+
+sec.append(controle,conteudo);
+
+check.addEventListener('change',()=>{
+conteudo.hidden=!check.checked;
+});
+
+$('reset').addEventListener('click',()=>{
+check.checked=true;
+conteudo.hidden=false;
+});
+});
+
+const bgCheck=$('bgOn');
+bgCheck.style.cssText='width:22px;height:22px;margin:0';
+bgCheck.parentElement.style.cssText='display:flex;align-items:center;gap:12px;margin:16px 0';
+
+function filtrarLuzes(){
+['topview','diagram'].forEach(svgId=>{
+const svg=$(svgId);
+if(!svg)return;
+
+defs.forEach(([id,n,a,d,c])=>{
+const check=$(id+'Enabled');
+if(!check)return;
+
+svg.querySelectorAll('[fill],[stroke]').forEach(el=>{
+const cor=String(c).toLowerCase();
+const fill=(el.getAttribute('fill')||'').toLowerCase();
+const stroke=(el.getAttribute('stroke')||'').toLowerCase();
+
+if(fill===cor||stroke===cor){
+el.style.display=check.checked?'':'none';
+}
+});
+});
+});
+}
+
+document.addEventListener('input',filtrarLuzes);
+document.addEventListener('change',filtrarLuzes);
+$('reset').addEventListener('click',filtrarLuzes);
+filtrarLuzes();
+})();
+</script>
