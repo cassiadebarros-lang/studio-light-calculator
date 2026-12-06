@@ -35524,3 +35524,608 @@ reset();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+if(document.getElementById("saChecklistStandard")) return;
+
+const style=document.createElement("style");
+
+style.id="saChecklistStandard";
+
+style.textContent=`
+
+.saCheckProgress{
+
+margin:16px 0;
+
+padding:16px;
+
+border:1px solid #41464d;
+
+border-radius:12px;
+
+background:rgba(128,128,128,.06);
+
+}
+
+.saCheckHeader{
+
+display:flex;
+
+align-items:center;
+
+justify-content:space-between;
+
+gap:12px;
+
+}
+
+.saCheckLabel{
+
+font-size:12px;
+
+opacity:.75;
+
+margin-bottom:5px;
+
+}
+
+.saCheckCount{
+
+font-size:24px;
+
+font-weight:700;
+
+}
+
+.saCheckPercent{
+
+font-size:28px;
+
+font-weight:700;
+
+color:var(--sa-check-color);
+
+}
+
+.saCheckTrack{
+
+height:9px;
+
+background:#343b42;
+
+border-radius:20px;
+
+overflow:hidden;
+
+margin:14px 0;
+
+}
+
+.saCheckFill{
+
+height:100%;
+
+width:0%;
+
+background:var(--sa-check-color);
+
+border-radius:20px;
+
+transition:width .25s ease;
+
+}
+
+.saCheckStatus{
+
+font-size:13px;
+
+font-weight:600;
+
+color:var(--sa-check-color);
+
+}
+
+.saCheckReset{
+
+width:100%;
+
+padding:12px;
+
+margin:12px 0;
+
+border:1px solid var(--sa-check-color);
+
+border-radius:10px;
+
+background:transparent;
+
+color:var(--sa-check-color);
+
+font-size:14px;
+
+font-weight:600;
+
+cursor:pointer;
+
+}
+
+`;
+
+document.head.appendChild(style);
+
+
+/* =====================================
+   MODULES
+===================================== */
+
+const modules=[
+
+"studioLight",
+
+"studioCamera",
+
+"studioNature",
+
+"studioFilter",
+
+"studioNight",
+
+"studioMacro",
+
+"studioMotion",
+
+"studioStreet",
+
+"studioCinema",
+
+"studioDJI",
+
+"studioFood",
+
+"studioSlider"
+
+];
+
+const registered=new WeakSet();
+
+const normalize=text=>(text||"")
+
+.normalize("NFD")
+
+.replace(/[\u0300-\u036f]/g,"")
+
+.toLowerCase()
+
+.trim();
+
+function isChecklistHeading(element){
+
+const text=normalize(element.textContent);
+
+return text.length<100&&(
+
+/check\s*list/.test(text)||
+
+/lista de verificacao/.test(text)||
+
+/lista de conferencia/.test(text)
+
+);
+
+}
+
+function getCheckboxes(root){
+
+return Array.from(
+
+root.querySelectorAll('input[type="checkbox"]')
+
+);
+
+}
+
+function findChecklistRoot(heading,module){
+
+let node=heading.parentElement;
+
+while(node&&node!==module){
+
+const boxes=getCheckboxes(node);
+
+const headings=Array.from(
+
+node.querySelectorAll("h1,h2,h3,h4")
+
+);
+
+const otherSections=headings.some(h=>
+
+h!==heading&&
+
+/^\s*\d{1,2}\s*[·.\-–]/.test(h.textContent)&&
+
+!isChecklistHeading(h)
+
+);
+
+if(boxes.length>=2&&!otherSections){
+
+return node;
+
+}
+
+node=node.parentElement;
+
+}
+
+return null;
+
+}
+
+function getColor(module,heading,boxes){
+
+const candidates=[
+
+getComputedStyle(heading).color,
+
+getComputedStyle(boxes[0]).accentColor,
+
+getComputedStyle(module).getPropertyValue("--accent"),
+
+getComputedStyle(module).getPropertyValue("--primary")
+
+];
+
+for(const value of candidates){
+
+const color=(value||"").trim();
+
+if(!color||color==="auto") continue;
+
+const rgb=color.match(
+
+/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/
+
+);
+
+if(rgb){
+
+const values=rgb.slice(1,4).map(Number);
+
+if(Math.max(...values)-Math.min(...values)<25){
+
+continue;
+
+}
+
+}
+
+if(CSS.supports("color",color)) return color;
+
+}
+
+return "#79c5b7";
+
+}
+
+function existingReset(root){
+
+return Array.from(root.querySelectorAll("button"))
+
+.find(button=>{
+
+const text=normalize(button.textContent);
+
+return /limpar|reset|desmarcar|reiniciar/.test(text)
+
+&&/checklist|check list|lista|todos|tudo/.test(text);
+
+});
+
+}
+
+function installChecklist(root,heading,module){
+
+if(!root||registered.has(root)) return;
+
+if(root.closest("#studioGimbal")) return;
+
+if(root.querySelector(".saCheckProgress")) return;
+
+const initialBoxes=getCheckboxes(root);
+
+if(initialBoxes.length<2) return;
+
+registered.add(root);
+
+const color=getColor(module,heading,initialBoxes);
+
+const progress=document.createElement("div");
+
+progress.className="saCheckProgress";
+
+progress.style.setProperty("--sa-check-color",color);
+
+progress.innerHTML=`
+
+<div class="saCheckHeader">
+
+<div>
+
+<div class="saCheckLabel">
+
+Preparação
+
+</div>
+
+<div class="saCheckCount">
+
+0 / 0
+
+</div>
+
+</div>
+
+<div class="saCheckPercent">
+
+0%
+
+</div>
+
+</div>
+
+<div class="saCheckTrack"
+
+role="progressbar"
+
+aria-label="Progresso do checklist"
+
+aria-valuemin="0"
+
+aria-valuemax="100"
+
+aria-valuenow="0">
+
+<div class="saCheckFill"></div>
+
+</div>
+
+<div class="saCheckStatus"
+
+aria-live="polite">
+
+Preparação pendente
+
+</div>
+
+`;
+
+heading.insertAdjacentElement("afterend",progress);
+
+const count=progress.querySelector(".saCheckCount");
+
+const percent=progress.querySelector(".saCheckPercent");
+
+const fill=progress.querySelector(".saCheckFill");
+
+const status=progress.querySelector(".saCheckStatus");
+
+const track=progress.querySelector(".saCheckTrack");
+
+function activeBoxes(){
+
+return getCheckboxes(root).filter(box=>
+
+!box.disabled&&
+
+!box.closest("[hidden]")
+
+);
+
+}
+
+function update(){
+
+const boxes=activeBoxes();
+
+const total=boxes.length;
+
+const checked=boxes.filter(box=>box.checked).length;
+
+const percentage=total
+
+?Math.round(checked/total*100)
+
+:0;
+
+count.textContent=checked+" / "+total;
+
+percent.textContent=percentage+"%";
+
+fill.style.width=percentage+"%";
+
+track.setAttribute(
+
+"aria-valuenow",String(percentage)
+
+);
+
+if(!total){
+
+status.textContent="Nenhum item disponível";
+
+}else if(checked===total){
+
+status.textContent="✓ Checklist concluído · 100%";
+
+}else if(checked===0){
+
+status.textContent="Preparação pendente";
+
+}else{
+
+const remaining=total-checked;
+
+status.textContent=
+
+remaining===1
+
+?"Falta 1 item"
+
+:"Faltam "+remaining+" itens";
+
+}
+
+}
+
+root.addEventListener("change",update);
+
+root.addEventListener("input",update);
+
+root.addEventListener("click",()=>{
+
+requestAnimationFrame(update);
+
+});
+
+if(!existingReset(root)){
+
+const reset=document.createElement("button");
+
+reset.type="button";
+
+reset.className="saCheckReset";
+
+reset.style.setProperty("--sa-check-color",color);
+
+reset.textContent="Limpar checklist";
+
+reset.addEventListener("click",()=>{
+
+activeBoxes().forEach(box=>{
+
+if(box.checked){
+
+box.checked=false;
+
+box.dispatchEvent(
+
+new Event("input",{bubbles:true})
+
+);
+
+box.dispatchEvent(
+
+new Event("change",{bubbles:true})
+
+);
+
+}
+
+});
+
+update();
+
+});
+
+root.appendChild(reset);
+
+}
+
+const observer=new MutationObserver(records=>{
+
+const relevant=records.some(record=>
+
+!progress.contains(record.target)
+
+);
+
+if(relevant) update();
+
+});
+
+observer.observe(root,{
+
+childList:true,
+
+subtree:true,
+
+attributes:true,
+
+attributeFilter:[
+
+"checked",
+
+"disabled",
+
+"hidden"
+
+]
+
+});
+
+update();
+
+}
+
+
+/* =====================================
+   CHECKLIST DISCOVERY
+===================================== */
+
+function scanModule(module){
+
+if(!module||module.id==="studioGimbal") return;
+
+const headings=Array.from(
+
+module.querySelectorAll("h1,h2,h3,h4,h5")
+
+).filter(isChecklistHeading);
+
+headings.forEach(heading=>{
+
+const root=findChecklistRoot(heading,module);
+
+if(root){
+
+installChecklist(root,heading,module);
+
+}
+
+});
+
+}
+
+function scanAll(){
+
+modules.forEach(id=>{
+
+scanModule(document.getElementById(id));
+
+});
+
+}
+
+scanAll();
+
+document.querySelectorAll(".studioTile")
+
+.forEach(tile=>{
+
+tile.addEventListener("click",()=>{
+
+requestAnimationFrame(scanAll);
+
+});
+
+});
+
+window.addEventListener("load",scanAll);
+
+})();
+</script>
