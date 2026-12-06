@@ -477,3 +477,263 @@ abrirModulo('home');
 
 })();
 </script>
+
+<script>
+(function(){
+
+const camera=document.getElementById('studioCamera');
+if(!camera)return;
+
+camera.innerHTML=`
+
+<section>
+<h2 style="color:#8bbce9">Camera Calculator</h2>
+<p>Configuração manual de estúdio</p>
+
+<label>Sensor da câmera</label>
+<select id="camSensor">
+<option value="apsc">APS-C Canon · 1.6x</option>
+<option value="apsc15">APS-C · 1.5x</option>
+<option value="full">Full Frame</option>
+</select>
+
+<label>Distância focal da lente</label>
+<select id="camLens">
+<option value="24">24 mm</option>
+<option value="35" selected>35 mm</option>
+<option value="50">50 mm</option>
+<option value="85">85 mm</option>
+<option value="100">100 mm</option>
+<option value="135">135 mm</option>
+</select>
+
+<p id="camEquivalent" style="color:#8bbce9"></p>
+
+<label>Tipo de trabalho</label>
+<select id="camMode">
+<option value="photo">Fotografia</option>
+<option value="video">Filmagem</option>
+</select>
+
+<div id="camVideoOptions" hidden>
+<label>Quadros por segundo</label>
+<select id="camFps">
+<option value="24">24 fps</option>
+<option value="25">25 fps</option>
+<option value="30">30 fps</option>
+<option value="50">50 fps</option>
+<option value="60">60 fps</option>
+</select>
+</div>
+
+<label>Enquadramento</label>
+<select id="camFrame">
+<option value="portrait">Retrato</option>
+<option value="half">Meio corpo</option>
+<option value="full">Corpo inteiro</option>
+</select>
+
+<label>Orientação da câmera</label>
+<select id="camOrientation">
+<option value="vertical">Vertical</option>
+<option value="horizontal">Horizontal</option>
+</select>
+
+<label>Altura da pessoa (m)</label>
+<input id="camPerson" type="number"
+min="0.5" max="2.5" step="0.01" value="1.52">
+
+</section>
+
+<section>
+<h2 style="color:#8bbce9">Posicionamento da câmera</h2>
+
+<p>Distância estimada até a pessoa</p>
+<strong id="camDistance"
+style="font-size:36px;color:#8bbce9"></strong>
+
+<p id="camFrameInfo"></p>
+
+<small>Distância aproximada. Ajuste conforme a composição e as características da lente.</small>
+</section>
+
+<section>
+<h2 style="color:#efbd70">Modo Manual · M</h2>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center">
+
+<div>
+<small>Velocidade</small>
+<p id="camShutter" style="font-size:24px;color:#efbd70;font-weight:bold"></p>
+</div>
+
+<div>
+<small>Abertura</small>
+<p id="camAperture" style="font-size:24px;color:#efbd70;font-weight:bold"></p>
+</div>
+
+<div>
+<small>ISO inicial</small>
+<p id="camIso" style="font-size:24px;color:#efbd70;font-weight:bold"></p>
+</div>
+
+</div>
+
+<p>Balanço de branco inicial</p>
+<strong style="font-size:26px;color:#efbd70">5600 K</strong>
+
+<p>Profundidade de campo estimada</p>
+<strong id="camDof" style="font-size:26px;color:#8bbce9"></strong>
+
+<p id="camAdvice"></p>
+
+<small>Configurações iniciais para iluminação contínua. Ajuste o ISO e a exposição conforme a intensidade das luzes. Use o balanço de branco correspondente à temperatura das luzes.</small>
+
+</section>
+
+<section>
+<h2>Orientação de enquadramento</h2>
+<svg id="camDiagram" viewBox="0 0 340 230"
+style="width:100%;height:auto"></svg>
+</section>
+
+`;
+
+function el(id){
+return document.getElementById(id);
+}
+
+function format(n){
+return n.toFixed(2).replace('.',',');
+}
+
+function atualizarCamera(){
+
+const sensor=el('camSensor').value;
+const f=Number(el('camLens').value);
+const modo=el('camMode').value;
+const frame=el('camFrame').value;
+const orient=el('camOrientation').value;
+const altura=el('camPerson').valueAsNumber;
+const fps=Number(el('camFps').value);
+
+const sensores={
+apsc:{w:22.3,h:14.9,crop:1.6,coc:0.019},
+apsc15:{w:23.6,h:15.7,crop:1.5,coc:0.020},
+full:{w:36,h:24,crop:1,coc:0.030}
+};
+
+const s=sensores[sensor];
+
+el('camVideoOptions').hidden=modo!=='video';
+
+el('camEquivalent').textContent=
+'Equivalência Full Frame: '+Math.round(f*s.crop)+' mm';
+
+if(!Number.isFinite(altura)||altura<=0){
+el('camDistance').textContent='—';
+el('camDof').textContent='—';
+el('camFrameInfo').textContent='Informe a altura da pessoa.';
+el('camDiagram').innerHTML='';
+return;
+}
+
+let campo;
+
+if(frame==='portrait')campo=altura*0.32;
+if(frame==='half')campo=altura*0.60;
+if(frame==='full')campo=altura*1.15;
+
+const sensorAltura=modo==='video'
+?(orient==='vertical'?s.w:s.w*9/16)
+:(orient==='vertical'?s.w:s.h);
+
+const distancia=f*(1+campo*1000/sensorAltura)/1000;
+
+let abertura=frame==='portrait'?2.8:
+frame==='half'?4:5.6;
+
+let velocidade='1/125';
+
+if(modo==='photo'&&f>=85)
+velocidade='1/250';
+
+if(modo==='video'){
+const velocidades={
+24:'1/50',
+25:'1/50',
+30:'1/60',
+50:'1/100',
+60:'1/120'
+};
+velocidade=velocidades[fps];
+}
+
+el('camDistance').textContent=
+format(distancia)+' m';
+
+el('camFrameInfo').textContent=
+'Campo vertical aproximado: '+format(campo)+' m';
+
+el('camShutter').textContent=velocidade;
+el('camAperture').textContent='f/'+abertura;
+el('camIso').textContent='100';
+
+const H=f*f/(abertura*s.coc)+f;
+const u=distancia*1000;
+
+const perto=H*u/(H+u-f);
+const denominador=H-u+f;
+const longe=denominador>0?H*u/denominador:Infinity;
+
+el('camDof').textContent=
+Number.isFinite(longe)
+?format((longe-perto)/1000)+' m'
+:'Até o infinito';
+
+el('camAdvice').textContent=
+modo==='video'
+?'Ajuste a exposição pela abertura, ISO ou potência das luzes. Verifique também o flicker.'
+:'Para pessoas em movimento, aumente a velocidade. Confirme se a lente permite a abertura sugerida.';
+
+let y=frame==='portrait'?35:
+frame==='half'?30:15;
+
+let h=frame==='portrait'?65:
+frame==='half'?115:195;
+
+el('camDiagram').innerHTML=`
+
+<rect x="12" y="10" width="316" height="210"
+rx="12" fill="#17191d"/>
+
+<circle cx="170" cy="45" r="20" fill="#aaa"/>
+
+<path d="M170 65V130 M170 78L135 115 M170 78L205 115 M170 130L148 205 M170 130L192 205"
+stroke="#aaa" stroke-width="13"
+stroke-linecap="round" fill="none"/>
+
+<rect x="${orient==='vertical'?115:75}"
+y="${y}"
+width="${orient==='vertical'?110:190}"
+height="${h}"
+rx="4" fill="none"
+stroke="#8bbce9" stroke-width="2"
+stroke-dasharray="6 4"/>
+
+<text x="20" y="215"
+fill="#8bbce9" font-size="11">
+${f} mm · ${format(distancia)} m
+</text>
+
+`;
+
+}
+
+camera.addEventListener('input',atualizarCamera);
+camera.addEventListener('change',atualizarCamera);
+
+atualizarCamera();
+
+})();
+</script>
