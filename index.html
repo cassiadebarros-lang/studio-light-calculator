@@ -1789,3 +1789,851 @@ atualizarFiltro();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+const nav=document.getElementById('studioNav');
+const modules=home.querySelector('.studioModules');
+
+const tile=document.createElement('button');
+tile.className='studioTile';
+tile.id='openNight';
+tile.style.color='#c6a0ef';
+
+tile.innerHTML=`
+<svg viewBox="0 0 48 48" fill="none"
+stroke="currentColor" stroke-width="2.5"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M28 5A19 19 0 1 0 43 32A17 17 0 0 1 28 5Z"/>
+<path d="M38 5V15M33 10H43M43 19V25M40 22H46"/>
+</svg>
+<strong>Night Calculator</strong>
+<small>Noite e astrofotografia</small>
+`;
+
+modules.appendChild(tile);
+
+const night=document.createElement('div');
+night.id='studioNight';
+night.hidden=true;
+
+night.style.cssText=
+'max-width:800px;margin:auto;padding:16px';
+
+const style=document.createElement('style');
+
+style.textContent=`
+#studioNight[hidden],
+#studioNight [hidden]{
+display:none!important
+}
+`;
+
+document.head.appendChild(style);
+document.body.appendChild(night);
+
+night.innerHTML=`
+
+<section>
+
+<h2 style="color:#c6a0ef">Night Calculator</h2>
+
+<p>Fotografia noturna & Astrofotografia</p>
+
+<label>Tipo de trabalho</label>
+
+<select id="nightMode">
+<option value="photo">Fotografia</option>
+<option value="video">Filmagem</option>
+</select>
+
+<label>Tipo de assunto</label>
+
+<select id="nightSubject">
+<option value="milky">Via Láctea</option>
+<option value="stars">Céu estrelado</option>
+<option value="moon">Lua</option>
+<option value="trails">Rastros de estrelas</option>
+<option value="land">Paisagem noturna</option>
+<option value="city">Arquitetura urbana</option>
+<option value="lights">Rastros de luz urbanos</option>
+<option value="aurora">Aurora boreal / austral</option>
+</select>
+
+<label>Sensor da câmera</label>
+
+<select id="nightSensor">
+<option value="canon">APS-C Canon · 1.6x</option>
+<option value="apsc">APS-C · 1.5x</option>
+<option value="full">Full Frame</option>
+<option value="m43">Micro Four Thirds</option>
+</select>
+
+<label>Resolução do sensor · Megapixels</label>
+
+<select id="nightMP">
+<option>12</option>
+<option>16</option>
+<option>20</option>
+<option selected>24.2</option>
+<option>26</option>
+<option>30</option>
+<option>32.5</option>
+<option>33</option>
+<option>45</option>
+<option>50</option>
+<option>61</option>
+</select>
+
+<label>Distância focal da lente</label>
+
+<select id="nightLens">
+<option>10</option>
+<option>12</option>
+<option selected>15</option>
+<option>16</option>
+<option>18</option>
+<option>20</option>
+<option>24</option>
+<option>28</option>
+<option>35</option>
+<option>50</option>
+<option>85</option>
+<option>100</option>
+<option>135</option>
+<option>200</option>
+<option>300</option>
+<option>400</option>
+<option>600</option>
+<option>800</option>
+</select>
+
+<p id="nightEquivalent"
+style="color:#c6a0ef"></p>
+
+<label>Abertura máxima da lente</label>
+
+<select id="nightMaxAp">
+<option>1.2</option>
+<option>1.4</option>
+<option>1.8</option>
+<option>2</option>
+<option selected>2.8</option>
+<option>3.5</option>
+<option>4</option>
+<option>4.5</option>
+<option>5.6</option>
+<option>6.3</option>
+<option>7.1</option>
+<option>8</option>
+<option>9</option>
+<option>11</option>
+</select>
+
+<label>Tipo de abertura</label>
+
+<select id="nightFixed">
+<option value="variable">Ajustável</option>
+<option value="fixed">Fixa</option>
+</select>
+
+<label>Condições ambientais</label>
+
+<select id="nightSky">
+<option value="dark">Céu escuro · Sem Lua</option>
+<option value="moonlight">Céu iluminado pela Lua</option>
+<option value="suburb">Poluição luminosa moderada</option>
+<option value="urban">Poluição luminosa intensa</option>
+</select>
+
+<label>Suporte da câmera</label>
+
+<select id="nightSupport">
+<option value="tripod">Tripé</option>
+<option value="hand">Na mão</option>
+</select>
+
+<div id="nightVideoOptions" hidden>
+
+<label>Quadros por segundo</label>
+
+<select id="nightFPS">
+<option>24</option>
+<option selected>25</option>
+<option>30</option>
+<option>50</option>
+<option>60</option>
+</select>
+
+</div>
+
+</section>
+
+<div id="nightAstro">
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Calculadora de astrofotografia
+</h2>
+
+<p>Tamanho estimado dos pixels</p>
+
+<strong id="nightPixel"
+style="font-size:26px;color:#c6a0ef"></strong>
+
+<p>Regra dos 500</p>
+
+<strong id="night500"
+style="font-size:30px;color:#c6a0ef"></strong>
+
+<p>Regra NPF simplificada</p>
+
+<strong id="nightNPF"
+style="font-size:30px;color:#c6a0ef"></strong>
+
+<p>Tempo inicial recomendado</p>
+
+<strong id="nightRecommended"
+style="font-size:36px;color:#c6a0ef"></strong>
+
+<p>
+A regra NPF considera a abertura,
+a distância focal e o tamanho dos pixels.
+</p>
+
+<small>
+Estimativa para câmera fixa, sem rastreador
+equatorial. A posição das estrelas,
+a resolução final e o nível de ampliação
+também influenciam a percepção dos rastros.
+</small>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#c6a0ef">Modo Manual · M</h2>
+
+<div style="display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:8px;text-align:center">
+
+<div>
+
+<small>Velocidade</small>
+
+<p id="nightShutter"
+style="font-size:24px;color:#c6a0ef;font-weight:bold"></p>
+
+</div>
+
+<div>
+
+<small>Abertura</small>
+
+<p id="nightAperture"
+style="font-size:24px;color:#c6a0ef;font-weight:bold"></p>
+
+</div>
+
+<div>
+
+<small>ISO inicial</small>
+
+<p id="nightISO"
+style="font-size:24px;color:#c6a0ef;font-weight:bold"></p>
+
+</div>
+
+</div>
+
+<p>Balanço de branco inicial</p>
+
+<strong id="nightWB"
+style="font-size:26px;color:#c6a0ef"></strong>
+
+<p id="nightExposureAdvice"></p>
+
+<p id="nightWarning"
+style="color:#ef9999"></p>
+
+</section>
+
+<div id="nightTrailBox" hidden>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Calculadora Star Trails
+</h2>
+
+<label>Duração total da sequência</label>
+
+<select id="nightDuration">
+<option value="15">15 minutos</option>
+<option value="30">30 minutos</option>
+<option value="60" selected>1 hora</option>
+<option value="90">1 hora e 30 minutos</option>
+<option value="120">2 horas</option>
+<option value="180">3 horas</option>
+</select>
+
+<label>Exposição por fotografia</label>
+
+<select id="nightTrailExposure">
+<option value="10">10 segundos</option>
+<option value="15">15 segundos</option>
+<option value="20" selected>20 segundos</option>
+<option value="25">25 segundos</option>
+<option value="30">30 segundos</option>
+</select>
+
+<label>Intervalo entre exposições · segundos</label>
+
+<input id="nightInterval"
+type="number"
+min="0" max="10" step="0.5" value="1">
+
+<p>Número estimado de fotografias</p>
+
+<strong id="nightShots"
+style="font-size:36px;color:#c6a0ef"></strong>
+
+<p id="nightTrailInfo"></p>
+
+<small>
+Use intervalômetro ou disparo programado.
+Evite grandes intervalos entre fotografias.
+Desative a redução de ruído de longa exposição
+se ela criar pausas entre os disparos.
+</small>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Foco e configuração
+</h2>
+
+<p>Modo de foco</p>
+
+<strong id="nightFocus"></strong>
+
+<p>Estabilização</p>
+
+<strong id="nightIS"></strong>
+
+<p>Formato recomendado</p>
+
+<strong id="nightFormat"></strong>
+
+<p>Disparo</p>
+
+<strong id="nightRelease"></strong>
+
+</section>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Recomendações
+</h2>
+
+<p id="nightAdvice"></p>
+
+<p id="nightSkyAdvice"></p>
+
+<p id="nightFilterAdvice"></p>
+
+<small>
+As configurações de exposição são pontos
+de partida. Confira o histograma,
+o foco e as condições reais de luminosidade.
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Checklist de fotografia noturna
+</h2>
+
+<p>□ Baterias carregadas</p>
+
+<p>□ Cartões de memória disponíveis</p>
+
+<p>□ Tripé firme</p>
+
+<p>□ Lente limpa e sem condensação</p>
+
+<p>□ Exposição manual</p>
+
+<p>□ Foco conferido com ampliação</p>
+
+<p>□ Histograma verificado</p>
+
+<p>□ Lanterna de luz vermelha</p>
+
+<p>□ Intervalômetro, quando necessário</p>
+
+</section>
+
+`;
+
+function el(id){
+return document.getElementById(id);
+}
+
+const sensors={
+
+canon:{
+w:22.3,
+h:14.9,
+crop:1.6
+},
+
+apsc:{
+w:23.6,
+h:15.7,
+crop:1.5
+},
+
+full:{
+w:36,
+h:24,
+crop:1
+},
+
+m43:{
+w:17.3,
+h:13,
+crop:2
+}
+
+};
+
+const presets={
+
+milky:{
+ap:1.4,
+iso:3200,
+wb:4000,
+time:15,
+focus:'Manual · Ampliação em uma estrela brilhante',
+advice:'Procure um local escuro, longe da poluição luminosa. Planeje a posição da Via Láctea e confira a fase da Lua.'
+},
+
+stars:{
+ap:2,
+iso:3200,
+wb:4000,
+time:15,
+focus:'Manual · Ampliação em uma estrela brilhante',
+advice:'Ajuste o foco até obter estrelas pequenas e definidas. Não confie apenas na marca de infinito da lente.'
+},
+
+moon:{
+ap:8,
+iso:100,
+wb:5200,
+time:1/250,
+focus:'Manual ou One Shot · Foco na superfície lunar',
+advice:'A Lua iluminada pelo Sol é muito mais brilhante que o céu noturno. Ajuste a exposição conforme a fase lunar.'
+},
+
+trails:{
+ap:2.8,
+iso:800,
+wb:4000,
+time:20,
+focus:'Manual · Ampliação em uma estrela brilhante',
+advice:'Fotografe uma sequência contínua e combine as imagens posteriormente em um programa de edição.'
+},
+
+land:{
+ap:5.6,
+iso:400,
+wb:4200,
+time:8,
+focus:'Manual · Elemento principal da paisagem',
+advice:'Use tripé e confira a profundidade de campo. Se necessário, faça exposições separadas para o céu e o primeiro plano.'
+},
+
+city:{
+ap:8,
+iso:100,
+wb:3800,
+time:4,
+focus:'Manual ou One Shot · Elemento principal',
+advice:'Proteja as altas luzes de letreiros e iluminação urbana. Experimente diferentes tempos de exposição.'
+},
+
+lights:{
+ap:8,
+iso:100,
+wb:4000,
+time:15,
+focus:'Manual · Ponto fixo da composição',
+advice:'Use tripé e escolha um local seguro. Experimente exposições entre 5 e 30 segundos.'
+},
+
+aurora:{
+ap:1.4,
+iso:1600,
+wb:3800,
+time:4,
+focus:'Manual · Estrela brilhante',
+advice:'Ajuste a velocidade conforme a intensidade e o movimento da aurora. Auroras rápidas podem exigir exposições mais curtas.'
+}
+
+};
+
+function formatTime(t){
+
+if(t>=1){
+
+return Number(t.toFixed(2))
+.toString().replace('.',',')+' s';
+
+}
+
+return '1/'+Math.round(1/t)+' s';
+
+}
+
+function atualizarNight(){
+
+const modo=el('nightMode').value;
+const assunto=el('nightSubject').value;
+const sensor=sensors[el('nightSensor').value];
+
+const mp=Number(el('nightMP').value);
+const f=Number(el('nightLens').value);
+const maxAp=Number(el('nightMaxAp').value);
+
+const fixa=el('nightFixed').value==='fixed';
+const ceu=el('nightSky').value;
+const suporte=el('nightSupport').value;
+const fps=Number(el('nightFPS').value);
+
+const p=presets[assunto];
+
+const estrelas=
+assunto==='milky'||assunto==='stars';
+
+el('nightVideoOptions').hidden=
+modo!=='video';
+
+el('nightAstro').hidden=
+!estrelas||modo==='video';
+
+el('nightTrailBox').hidden=
+assunto!=='trails'||modo==='video';
+
+el('nightEquivalent').textContent=
+f+' mm · Equivalência Full Frame: '+
+Math.round(f*sensor.crop)+' mm';
+
+let abertura=
+fixa?maxAp:Math.max(maxAp,p.ap);
+
+if(modo==='video'&&assunto!=='moon'){
+abertura=maxAp;
+}
+
+const pixel=Math.sqrt(
+sensor.w*sensor.h/mp
+);
+
+const regra500=
+500/(f*sensor.crop);
+
+const npf=
+(35*abertura+30*pixel)/f;
+
+const tempos=[
+1/8000,1/4000,1/2000,1/1000,
+1/500,1/250,1/125,1/60,
+1/30,1/15,1/8,1/4,1/2,
+1,2,3.2,4,5,6,8,10,13,
+15,20,25,30
+];
+
+const limite=Math.min(regra500,npf);
+
+const recomendado=
+tempos.filter(t=>t<=limite).pop()
+||1/8000;
+
+el('nightPixel').textContent=
+pixel.toFixed(2)+' µm';
+
+el('night500').textContent=
+formatTime(regra500);
+
+el('nightNPF').textContent=
+formatTime(npf);
+
+el('nightRecommended').textContent=
+formatTime(recomendado);
+
+let tempo=p.time;
+let iso=p.iso;
+
+if(estrelas){
+
+tempo=recomendado;
+
+}
+
+if(assunto==='trails'){
+
+tempo=Number(
+el('nightTrailExposure').value
+);
+
+}
+
+if(assunto==='aurora'){
+
+tempo=Math.min(tempo,recomendado);
+
+}
+
+if(assunto!=='moon'){
+
+if(ceu==='moonlight')iso/=2;
+
+if(ceu==='suburb')iso/=2;
+
+if(ceu==='urban')iso/=4;
+
+}
+
+iso=Math.max(100,iso);
+
+let aviso='';
+
+if(modo==='photo'&&suporte==='hand'){
+
+if(tempo>1/(f*sensor.crop)){
+
+tempo=1/Math.ceil(f*sensor.crop);
+
+iso=Math.max(iso,1600);
+
+aviso='Fotografia na mão: a exposição foi encurtada para reduzir a trepidação. Pode faltar luz. Utilize tripé para obter melhores resultados.';
+
+}
+
+}
+
+if(modo==='video'){
+
+const speeds={
+24:50,
+25:50,
+30:60,
+50:100,
+60:120
+};
+
+tempo=1/speeds[fps];
+
+iso=assunto==='moon'?100:1600;
+
+if(assunto==='milky'||assunto==='stars'){
+
+aviso='A filmagem em tempo real exige muito mais luz que uma fotografia de longa exposição. Considere produzir um timelapse fotográfico.';
+
+}
+
+if(assunto==='trails'||assunto==='lights'){
+
+aviso='Rastros de longa exposição são técnicas fotográficas. Considere uma sequência de fotografias para produzir um timelapse.';
+
+}
+
+}
+
+if(maxAp>=5.6&&estrelas){
+
+aviso+=' A abertura máxima desta lente é relativamente pequena para astrofotografia. Pode ser necessário aumentar o ISO ou utilizar empilhamento de imagens.';
+
+}
+
+if(assunto==='trails'&&suporte==='hand'){
+
+aviso+=' Star Trails exige câmera fixa em tripé.';
+
+}
+
+el('nightShutter').textContent=
+formatTime(tempo);
+
+el('nightAperture').textContent=
+'f/'+abertura;
+
+el('nightISO').textContent=
+Math.round(iso);
+
+el('nightWB').textContent=
+p.wb+' K';
+
+el('nightWarning').textContent=
+aviso;
+
+el('nightExposureAdvice').textContent=
+'Confira a exposição real e ajuste o ISO. Preserve as altas luzes e observe o ruído nas sombras.';
+
+el('nightFocus').textContent=
+p.focus;
+
+el('nightIS').textContent=
+suporte==='tripod'
+?'Confira a recomendação da lente para estabilização em tripé.'
+:'Ativar estabilização, quando disponível.';
+
+el('nightFormat').textContent=
+modo==='photo'
+?'RAW'
+:'10-bit ou Log, se disponível e adequado à exposição.';
+
+el('nightRelease').textContent=
+modo==='video'
+?'Gravação contínua'
+:assunto==='trails'
+?'Intervalômetro'
+:suporte==='tripod'
+?'Temporizador de 2 segundos ou controle remoto'
+:'Disparo normal';
+
+el('nightAdvice').textContent=
+p.advice;
+
+const skyAdvice={
+
+dark:'Céu escuro: condição favorável para fotografar estrelas e a Via Láctea.',
+
+moonlight:'A luz da Lua pode iluminar a paisagem, mas reduz o contraste das estrelas.',
+
+suburb:'Evite fontes de luz direta e procure regiões mais escuras do céu.',
+
+urban:'Poluição luminosa intensa: prefira arquitetura, rastros urbanos ou a Lua.'
+
+};
+
+el('nightSkyAdvice').textContent=
+skyAdvice[ceu];
+
+el('nightFilterAdvice').textContent=
+assunto==='city'
+?'Black Mist pode produzir halos criativos ao redor das luzes urbanas.'
+:'Normalmente dispense filtros ND e CPL durante a astrofotografia. Preserve a entrada de luz.';
+
+const duracao=
+Number(el('nightDuration').value)*60;
+
+const exposicao=
+Number(el('nightTrailExposure').value);
+
+const intervalo=
+el('nightInterval').valueAsNumber;
+
+if(!Number.isFinite(intervalo)||
+intervalo<0||intervalo>10){
+
+el('nightShots').textContent='—';
+
+el('nightTrailInfo').textContent=
+'Informe um intervalo entre 0 e 10 segundos.';
+
+}else{
+
+const fotos=Math.floor(
+(duracao+intervalo)/
+(exposicao+intervalo)
+);
+
+el('nightShots').textContent=fotos;
+
+el('nightTrailInfo').textContent=
+'Exposição acumulada: '+
+(fotos*exposicao/60).toFixed(1)+
+' minutos. O tempo real depende também da câmera e do cartão.';
+
+}
+
+}
+
+night.addEventListener(
+'input',atualizarNight
+);
+
+night.addEventListener(
+'change',atualizarNight
+);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+nav.hidden=false;
+
+[
+'studioCamera',
+'studioNature',
+'studioFilter'
+].forEach(id=>{
+
+const modulo=el(id);
+
+if(modulo)modulo.hidden=true;
+
+});
+
+night.hidden=false;
+
+window.scrollTo(0,0);
+
+});
+
+const back=el('studioBack');
+
+if(back){
+
+back.addEventListener('click',()=>{
+
+night.hidden=true;
+
+});
+
+}
+
+modules.querySelectorAll('button')
+.forEach(botao=>{
+
+if(botao!==tile){
+
+botao.addEventListener('click',()=>{
+
+night.hidden=true;
+
+});
+
+}
+
+});
+
+atualizarNight();
+
+})();
+</script>
