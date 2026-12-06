@@ -23616,3 +23616,286 @@ synchronize();
 
 })();
 </script>
+
+<script>
+(()=>{
+'use strict';
+
+const el=id=>document.getElementById(id);
+
+const camera=el('studioCamera');
+
+const output=el('camDof');
+
+if(!camera||!output||el('saOpticalAperture'))return;
+
+const panel=document.createElement('div');
+
+panel.style.cssText=`
+margin:16px 0;
+padding:14px;
+border:1px solid #414650;
+border-radius:12px;
+background:#22262c;
+`;
+
+panel.innerHTML=`
+
+<label for="saOpticalAperture">
+Abertura para cálculo óptico
+</label>
+
+<select id="saOpticalAperture">
+
+<option value="auto">
+Usar abertura sugerida
+</option>
+
+${[
+1.2,1.4,1.8,2,2.8,3.2,3.5,
+4,4.5,5,5.6,6.3,7.1,8,
+9,10,11,13,16,22,32
+].map(n=>`
+<option value="${n}">f/${n}</option>
+`).join('')}
+
+</select>
+
+<div style="
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:16px;
+">
+
+<div>
+
+<small>Limite próximo</small>
+
+<p id="saNearFocus"
+style="color:#8bbce9;font-size:22px">
+—
+</p>
+
+</div>
+
+<div>
+
+<small>Limite distante</small>
+
+<p id="saFarFocus"
+style="color:#8bbce9;font-size:22px">
+—
+</p>
+
+</div>
+
+</div>
+
+<small>Distância hiperfocal</small>
+
+<p id="saHyperfocal"
+style="color:#efbd70;font-size:22px">
+—
+</p>
+
+<p id="saOpticalInfo"></p>
+
+<button id="saResetOptical"
+type="button">
+Restaurar abertura sugerida
+</button>
+
+<p style="font-size:12px;color:#aeb5bf">
+
+Estimativa baseada no modelo de lente fina
+e no círculo de confusão convencional.
+
+A abertura selecionada altera somente
+o cálculo óptico.
+
+Confirme a abertura disponível na lente.
+
+</p>
+
+`;
+
+output.after(panel);
+
+const sensors={
+
+apsc:{
+w:22.3,
+h:14.9,
+coc:0.019
+},
+
+apsc15:{
+w:23.6,
+h:15.7,
+coc:0.020
+},
+
+full:{
+w:36,
+h:24,
+coc:0.030
+}
+
+};
+
+function formatDistance(mm){
+
+if(mm===Infinity)return '∞';
+
+if(!Number.isFinite(mm))return '—';
+
+if(mm<1000){
+
+return (mm/10)
+.toFixed(1)
+.replace('.',',')+' cm';
+
+}
+
+return (mm/1000)
+.toFixed(2)
+.replace('.',',')+' m';
+
+}
+
+function updateOptics(){
+
+const sensor=sensors[el('camSensor').value];
+
+const f=Number(el('camLens').value);
+
+const height=el('camPerson').valueAsNumber;
+
+const frame=el('camFrame').value;
+
+const mode=el('camMode').value;
+
+const orientation=el('camOrientation').value;
+
+const selected=el('saOpticalAperture').value;
+
+const suggested={
+
+portrait:2.8,
+half:4,
+full:5.6
+
+}[frame];
+
+const N=selected==='auto'
+?suggested:Number(selected);
+
+const fields={
+
+portrait:0.32,
+half:0.60,
+full:1.15
+
+};
+
+if(
+!sensor||
+!Number.isFinite(height)||
+height<=0||
+!Number.isFinite(f)||
+f<=0||
+!Number.isFinite(N)||
+N<=0
+){
+
+[
+'camDof',
+'saNearFocus',
+'saFarFocus',
+'saHyperfocal'
+].forEach(id=>{
+el(id).textContent='—';
+});
+
+el('saOpticalInfo').textContent=
+'Confira os valores informados.';
+
+return;
+
+}
+
+const field=height*fields[frame]*1000;
+
+const sensorHeight=mode==='video'
+
+?(orientation==='vertical'
+?sensor.w:sensor.w*9/16)
+
+:(orientation==='vertical'
+?sensor.w:sensor.h);
+
+const u=f*(1+field/sensorHeight);
+
+const K=f*f/(N*sensor.coc);
+
+const H=K+f;
+
+const near=K*u/(K+u-f);
+
+const far=u>=H
+
+?Infinity
+
+:K*u/(K-u+f);
+
+const dof=far-near;
+
+output.textContent=
+
+Number.isFinite(dof)
+
+?formatDistance(dof)
+
+:'Até o infinito';
+
+el('saNearFocus').textContent=
+formatDistance(near);
+
+el('saFarFocus').textContent=
+formatDistance(far);
+
+el('saHyperfocal').textContent=
+formatDistance(H);
+
+el('saOpticalInfo').textContent=
+
+'Calculado em f/'+N+
+
+' · Foco a '+formatDistance(u)+
+
+' · CoC '+sensor.coc.toFixed(3)+' mm';
+
+}
+
+camera.addEventListener(
+'input',updateOptics
+);
+
+camera.addEventListener(
+'change',updateOptics
+);
+
+el('saResetOptical').addEventListener(
+'click',()=>{
+
+el('saOpticalAperture').value='auto';
+
+updateOptics();
+
+});
+
+updateOptics();
+
+})();
+</script>
