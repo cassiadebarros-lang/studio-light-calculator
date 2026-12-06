@@ -12019,3 +12019,148 @@ updateNightDJI();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+
+if(!home)return;
+
+if(document.getElementById('studioBetaNotice'))return;
+
+const modules=home.querySelector('.studioModules');
+
+if(!modules)return;
+
+const style=document.createElement('style');
+
+style.textContent=`
+
+#studioBetaNotice{
+
+background:#22262c;
+border:1px solid #414650;
+border-radius:18px;
+padding:20px;
+margin:0 0 24px;
+text-align:center;
+
+}
+
+#studioBetaNotice .betaBadge{
+
+display:inline-block;
+background:#efbd70;
+color:#15171a;
+border-radius:20px;
+padding:7px 14px;
+font-size:11px;
+font-weight:bold;
+letter-spacing:1.5px;
+margin-bottom:14px;
+
+}
+
+#studioBetaNotice h2{
+
+color:#efbd70;
+font-size:19px;
+margin:0 0 12px;
+
+}
+
+#studioBetaNotice p{
+
+color:#c5c5c5;
+font-size:13px;
+line-height:1.7;
+margin:8px 0;
+
+}
+
+#studioCopyright{
+
+text-align:center;
+color:#888;
+font-size:11px;
+line-height:1.8;
+margin:20px 0;
+
+}
+
+`;
+
+document.head.appendChild(style);
+
+const notice=document.createElement('div');
+
+notice.id='studioBetaNotice';
+
+notice.innerHTML=`
+
+<span class="betaBadge">
+
+BETA · EARLY ACCESS
+
+</span>
+
+<h2>
+
+Acesso gratuito por tempo limitado
+
+</h2>
+
+<p>
+
+Explore todas as ferramentas do
+Studio Assistant gratuitamente
+durante nossa fase Beta.
+
+</p>
+
+<p>
+
+Após o lançamento comercial,
+o acesso estará sujeito aos planos
+e condições de utilização
+do Studio Assistant.
+
+</p>
+
+<p style="color:#efbd70;font-size:11px">
+
+PHOTOGRAPHY & CINEMATOGRAPHY TOOLS
+
+</p>
+
+`;
+
+home.insertBefore(notice,modules);
+
+const copyright=document.createElement('div');
+
+copyright.id='studioCopyright';
+
+copyright.innerHTML=`
+
+© 2026 Studio Assistant
+
+<br>
+
+Todos os direitos reservados.
+
+<br>
+
+All rights reserved.
+
+<br>
+
+Beta Edition · Early Access
+
+`;
+
+home.appendChild(copyright);
+
+})();
+</script>
