@@ -24705,3 +24705,1873 @@ loadEquipment();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+const panel=document.getElementById("studioSlider");
+
+if(!panel || document.getElementById("slAdvanced")) return;
+
+const advanced=document.createElement("div");
+advanced.id="slAdvanced";
+
+advanced.innerHTML=`
+
+<section class="slCard">
+
+<h2>04 · Acceleration &amp; Deceleration</h2>
+
+<p class="slNote">
+Planejamento teórico de movimentos suaves,
+considerando aceleração, velocidade de cruzeiro
+e desaceleração.
+</p>
+
+<label>Distância total (cm)</label>
+<input id="slRampDistance" type="number"
+min="0.1" step="0.1" value="60">
+
+<label>Duração total (s)</label>
+<input id="slRampDuration" type="number"
+min="0.1" step="0.1" value="10">
+
+<div class="slGrid">
+
+<div>
+<label>Aceleração (s)</label>
+<input id="slRampUp" type="number"
+min="0" step="0.1" value="2">
+</div>
+
+<div>
+<label>Desaceleração (s)</label>
+<input id="slRampDown" type="number"
+min="0" step="0.1" value="2">
+</div>
+
+</div>
+
+<button class="slButton" id="slImportMotion">
+Importar valores do Motion Calculator
+</button>
+
+<div class="slGrid">
+
+<div class="slResult">
+<small>Velocidade de cruzeiro</small>
+<strong id="slCruiseSpeed">--</strong>
+</div>
+
+<div class="slResult">
+<small>Velocidade média</small>
+<strong id="slAverageSpeed">--</strong>
+</div>
+
+<div class="slResult">
+<small>Aceleração</small>
+<strong id="slAcceleration">--</strong>
+</div>
+
+<div class="slResult">
+<small>Desaceleração</small>
+<strong id="slDeceleration">--</strong>
+</div>
+
+<div class="slResult">
+<small>Tempo de cruzeiro</small>
+<strong id="slCruiseTime">--</strong>
+</div>
+
+<div class="slResult">
+<small>Distância de frenagem</small>
+<strong id="slBrakeDistance">--</strong>
+</div>
+
+</div>
+
+<svg id="slRampDiagram"
+viewBox="0 0 340 210"
+width="100%"
+style="margin-top:20px">
+</svg>
+
+<div class="slWarning" id="slRampWarning"></div>
+
+<p class="slNote">
+O gráfico representa um perfil trapezoidal ideal.
+O comportamento real depende do motor,
+do firmware, da carga e das configurações disponíveis.
+</p>
+
+</section>
+
+
+<section class="slCard">
+
+<h2>05 · A/B Points</h2>
+
+<p class="slNote" id="slABDescription">
+Defina a posição inicial e final do movimento.
+</p>
+
+<div class="slGrid">
+
+<div>
+<label>Ponto A (cm)</label>
+<input id="slPointA" type="number"
+min="0" step="0.1" value="10">
+</div>
+
+<div>
+<label>Ponto B (cm)</label>
+<input id="slPointB" type="number"
+min="0" step="0.1" value="70">
+</div>
+
+</div>
+
+<label>Modo de percurso</label>
+<select id="slABMode">
+
+<option value="single">A → B · Movimento único</option>
+
+<option value="reverse">B → A · Movimento inverso</option>
+
+<option value="loop">A → B → A · Loop</option>
+
+</select>
+
+<div id="slLoopFields" hidden>
+
+<label>Quantidade de ciclos completos</label>
+<input id="slLoopCount" type="number"
+min="1" max="1000" step="1" value="3">
+
+<label>Pausa entre movimentos (s)</label>
+<input id="slLoopPause" type="number"
+min="0" step="0.1" value="2">
+
+</div>
+
+<label>Velocidade média planejada (mm/s)</label>
+<input id="slABSpeed" type="number"
+min="0.01" step="0.01" value="30">
+
+<div class="slGrid">
+
+<div class="slResult">
+<small>Distância A/B</small>
+<strong id="slABDistance">--</strong>
+</div>
+
+<div class="slResult">
+<small>Tempo por percurso</small>
+<strong id="slABTime">--</strong>
+</div>
+
+<div class="slResult">
+<small>Distância acumulada</small>
+<strong id="slABTotalDistance">--</strong>
+</div>
+
+<div class="slResult">
+<small>Tempo total</small>
+<strong id="slABTotalTime">--</strong>
+</div>
+
+</div>
+
+<svg id="slABDiagram"
+viewBox="0 0 340 180"
+width="100%"
+style="margin-top:20px">
+</svg>
+
+<div class="slWarning" id="slABWarning"></div>
+
+<button class="slButton" id="slApplyAB">
+Aplicar percurso ao Motion Calculator
+</button>
+
+<p class="slNote">
+O planejamento A/B não envia comandos
+ao equipamento. Reproduza os pontos
+no controle ou aplicativo compatível.
+</p>
+
+</section>
+
+
+<section class="slCard">
+
+<h2>06 · Cinematic Movements</h2>
+
+<label>Tipo de movimento</label>
+
+<select id="slCinematicType">
+
+<option value="push">Push In · Aproximação</option>
+
+<option value="pull">Pull Out · Afastamento</option>
+
+<option value="slide">Lateral Slide</option>
+
+<option value="reveal">Reveal · Revelação</option>
+
+<option value="orbit">Orbit · Movimento circular</option>
+
+<option value="diagonal">Diagonal Movement</option>
+
+<option value="parallax">Parallax Movement</option>
+
+</select>
+
+<label>Tipo de produção</label>
+
+<select id="slProduction">
+
+<option value="food">Fotografia gastronômica</option>
+
+<option value="product">Produto / Publicidade</option>
+
+<option value="cinema">Cinema / Curta-metragem</option>
+
+<option value="portrait">Retrato</option>
+
+<option value="documentary">Documentário</option>
+
+<option value="architecture">Arquitetura</option>
+
+<option value="social">Redes sociais</option>
+
+</select>
+
+<label>Duração da tomada (s)</label>
+<input id="slCinematicDuration" type="number"
+min="0.1" step="0.1" value="15">
+
+<div id="slLinearFields">
+
+<label>Deslocamento linear (cm)</label>
+<input id="slCinematicDistance" type="number"
+min="0.1" step="0.1" value="40">
+
+</div>
+
+<div id="slOrbitFields" hidden>
+
+<label>Raio da trajetória (cm)</label>
+<input id="slOrbitRadius" type="number"
+min="1" step="1" value="60">
+
+<label>Ângulo percorrido (°)</label>
+<input id="slOrbitAngle" type="number"
+min="1" max="360" step="1" value="90">
+
+</div>
+
+<div class="slGrid">
+
+<div>
+<label>Frame rate de captura</label>
+
+<select id="slCinematicFPS">
+
+<option value="24">24 fps</option>
+<option value="25" selected>25 fps</option>
+<option value="30">30 fps</option>
+<option value="50">50 fps</option>
+<option value="60">60 fps</option>
+<option value="120">120 fps</option>
+
+</select>
+
+</div>
+
+<div>
+<label>Frame rate da timeline</label>
+
+<select id="slTimeline">
+
+<option value="24">24 fps</option>
+<option value="25" selected>25 fps</option>
+<option value="30">30 fps</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div class="slGrid">
+
+<div class="slResult">
+<small>Distância percorrida</small>
+<strong id="slCinematicPath">--</strong>
+</div>
+
+<div class="slResult">
+<small>Velocidade linear média</small>
+<strong id="slCinematicSpeed">--</strong>
+</div>
+
+<div class="slResult">
+<small>Duração na timeline</small>
+<strong id="slPlaybackDuration">--</strong>
+</div>
+
+<div class="slResult">
+<small>Velocidade de reprodução</small>
+<strong id="slPlaybackSpeed">--</strong>
+</div>
+
+</div>
+
+<div class="slResult" id="slAngularBox" hidden>
+
+<small>Velocidade angular da trajetória</small>
+
+<strong id="slAngularSpeed">--</strong>
+
+</div>
+
+<svg id="slCinematicDiagram"
+viewBox="0 0 340 240"
+width="100%"
+style="margin-top:20px">
+</svg>
+
+<div class="slResult">
+
+<small>Direção cinematográfica</small>
+
+<p class="slNote" id="slCreativeAdvice"></p>
+
+</div>
+
+<div class="slResult">
+
+<small>Aplicação na produção</small>
+
+<p class="slNote" id="slProductionAdvice"></p>
+
+</div>
+
+<div class="slWarning" id="slCinematicWarning"></div>
+
+<button class="slButton" id="slApplyCinematic">
+Aplicar movimento linear ao Motion Calculator
+</button>
+
+</section>
+
+
+<section class="slCard">
+
+<h2>07 · Motorized Timelapse</h2>
+
+<label>Modo de planejamento</label>
+
+<select id="slTLMode">
+
+<option value="capture">
+Calcular duração da captura
+</option>
+
+<option value="interval">
+Calcular intervalo
+</option>
+
+<option value="video">
+Calcular duração do vídeo
+</option>
+
+</select>
+
+<div id="slTLVideoField">
+
+<label>Duração desejada do vídeo (s)</label>
+
+<input id="slTLVideo" type="number"
+min="0.1" step="0.1" value="10">
+
+</div>
+
+<div id="slTLCaptureField" hidden>
+
+<label>Tempo disponível para captura (min)</label>
+
+<input id="slTLCapture" type="number"
+min="0.1" step="0.1" value="30">
+
+</div>
+
+<div id="slTLIntervalField">
+
+<label>Intervalo entre disparos (s)</label>
+
+<input id="slTLInterval" type="number"
+min="0.1" step="0.1" value="5">
+
+</div>
+
+<label>Frame rate do vídeo final</label>
+
+<select id="slTLFPS">
+
+<option value="24">24 fps</option>
+<option value="25" selected>25 fps</option>
+<option value="30">30 fps</option>
+<option value="60">60 fps</option>
+
+</select>
+
+<label>Deslocamento total (cm)</label>
+
+<input id="slTLDistance" type="number"
+min="0" step="0.1" value="60">
+
+<label>Modo de movimento</label>
+
+<select id="slTLMovement">
+
+<option value="step">
+Shoot · Move · Shoot
+</option>
+
+<option value="continuous">
+Movimento contínuo
+</option>
+
+</select>
+
+<label>Tempo de exposição (s)</label>
+
+<input id="slTLExposure" type="number"
+min="0.0001" step="any" value="1">
+
+<label>Tempo de processamento por foto (s)</label>
+
+<input id="slTLProcessing" type="number"
+min="0" step="0.1" value="0.5">
+
+<div id="slTLStepFields">
+
+<label>Tempo de estabilização após movimento (s)</label>
+
+<input id="slTLSettling" type="number"
+min="0" step="0.1" value="0.5">
+
+</div>
+
+<label>Tamanho médio de cada fotografia (MB)</label>
+
+<input id="slTLFileSize" type="number"
+min="0.1" step="0.1" value="30">
+
+<label>Espaço disponível no cartão (GB)</label>
+
+<input id="slTLStorage" type="number"
+min="0.1" step="0.1" value="64">
+
+<div class="slGrid">
+
+<div class="slResult">
+<small>Fotografias</small>
+<strong id="slTLFrames">--</strong>
+</div>
+
+<div class="slResult">
+<small>Duração da captura</small>
+<strong id="slTLCaptureOut">--</strong>
+</div>
+
+<div class="slResult">
+<small>Intervalo calculado</small>
+<strong id="slTLIntervalOut">--</strong>
+</div>
+
+<div class="slResult">
+<small>Duração do vídeo</small>
+<strong id="slTLVideoOut">--</strong>
+</div>
+
+<div class="slResult">
+<small>Deslocamento entre disparos</small>
+<strong id="slTLStep">--</strong>
+</div>
+
+<div class="slResult">
+<small>Velocidade média do percurso</small>
+<strong id="slTLSpeed">--</strong>
+</div>
+
+<div class="slResult">
+<small>Tempo total da operação</small>
+<strong id="slTLTotalTime">--</strong>
+</div>
+
+<div class="slResult">
+<small>Armazenamento estimado</small>
+<strong id="slTLStorageOut">--</strong>
+</div>
+
+<div class="slResult">
+<small>Armazenamento + 20%</small>
+<strong id="slTLStorageMargin">--</strong>
+</div>
+
+<div class="slResult">
+<small>Tempo disponível para mover</small>
+<strong id="slTLAvailableMove">--</strong>
+</div>
+
+<div class="slResult">
+<small>Velocidade mínima durante movimento</small>
+<strong id="slTLRequiredSpeed">--</strong>
+</div>
+
+<div class="slResult">
+<small>Deslocamento durante exposição</small>
+<strong id="slTLExposureMotion">--</strong>
+</div>
+
+</div>
+
+<svg id="slTLDiagram"
+viewBox="0 0 340 180"
+width="100%"
+style="margin-top:20px">
+</svg>
+
+<div class="slWarning" id="slTLWarning"></div>
+
+<p class="slNote">
+A duração da captura é medida entre o início
+da primeira e da última fotografia.
+O tempo total inclui a última exposição
+e seu processamento.
+A margem de armazenamento acrescenta 20%
+à estimativa de arquivos.
+</p>
+
+<p class="slNote">
+O modo Shoot · Move · Shoot depende
+da compatibilidade entre câmera,
+controlador e cabo disparador.
+</p>
+
+</section>
+
+`;
+
+panel.appendChild(advanced);
+
+const el=id=>document.getElementById(id);
+
+const num=id=>{
+
+ const field=el(id);
+
+ if(!field || field.value.trim()==="") return NaN;
+
+ return Number(field.value);
+
+};
+
+const pos=n=>Number.isFinite(n)&&n>0;
+
+const nonneg=n=>Number.isFinite(n)&&n>=0;
+
+const fmt=(n,d=2)=>Number.isFinite(n)
+
+ ?n.toLocaleString("pt-BR",{
+ maximumFractionDigits:d
+ })
+
+ :"—";
+
+const out=(id,n,unit="",d=2)=>{
+
+ el(id).textContent=Number.isFinite(n)
+ ?fmt(n,d)+unit
+ :"—";
+
+};
+
+function timeText(s){
+
+ if(!nonneg(s)) return "—";
+
+ if(s<60) return fmt(s,2)+" s";
+
+ const total=Math.round(s);
+
+ const h=Math.floor(total/3600);
+
+ const m=Math.floor((total%3600)/60);
+
+ const sec=total%60;
+
+ return (h?h+"h ":"")+m+"m "+sec+"s";
+
+}
+
+function model(){
+
+ return el("slEquipment").value;
+
+}
+
+function isSlider(){
+
+ return model()!=="dl400"
+ &&model()!=="customDolly";
+
+}
+
+function motionLimits(distance,speed){
+
+ const warnings=[];
+
+ if(!nonneg(distance)||!nonneg(speed)){
+
+ warnings.push("Informe valores válidos.");
+
+ return warnings;
+
+ }
+
+ if(isSlider()){
+
+ const length=num("slLength");
+
+ const travel=num("slTravel");
+
+ if(pos(length)&&distance>length*10){
+
+ warnings.push(
+ "Percurso superior ao comprimento nominal."
+ );
+
+ }
+
+ if(pos(travel)){
+
+ if(distance>travel*10){
+
+ warnings.push(
+ "Percurso superior ao deslocamento útil informado."
+ );
+
+ }
+
+ }else{
+
+ warnings.push(
+ "Percurso útil ainda não confirmado."
+ );
+
+ }
+
+ }
+
+ const min=num("slMinSpeed");
+
+ const max=num("slMaxSpeed");
+
+ if(pos(min)&&pos(max)&&min>max){
+
+ warnings.push(
+ "Faixa de velocidade inválida."
+ );
+
+ }
+
+ if(speed>0){
+
+ if(pos(min)&&speed<min){
+
+ warnings.push(
+ "Velocidade abaixo do mínimo informado."
+ );
+
+ }
+
+ if(pos(max)&&speed>max){
+
+ warnings.push(
+ "Velocidade acima do máximo informado."
+ );
+
+ }
+
+ if(!pos(min)||!pos(max)){
+
+ warnings.push(
+ "Limites de velocidade ainda não confirmados."
+ );
+
+ }
+
+ if(model()==="dl400"){
+
+ const levels=[60,50,35,25,15]
+ .map(t=>1000/t);
+
+ if(!levels.some(v=>Math.abs(v-speed)<0.02)){
+
+ warnings.push(
+ "Velocidade não corresponde aos níveis nominais do DL400."
+ );
+
+ }
+
+ }
+
+ }
+
+ return warnings;
+
+}
+
+function currentMotion(){
+
+ const mode=el("slCalcMode").value;
+
+ let distance=num("slDistance")*10;
+
+ let duration=num("slDuration");
+
+ let speed=num("slSpeed");
+
+ if(mode==="speed"){
+
+ speed=pos(distance)&&pos(duration)
+ ?distance/duration:NaN;
+
+ }
+
+ if(mode==="duration"){
+
+ duration=pos(distance)&&pos(speed)
+ ?distance/speed:NaN;
+
+ }
+
+ if(mode==="distance"){
+
+ distance=pos(duration)&&pos(speed)
+ ?duration*speed:NaN;
+
+ }
+
+ return {distance,duration,speed};
+
+}
+
+function updateRamp(){
+
+ const distance=num("slRampDistance")*10;
+
+ const duration=num("slRampDuration");
+
+ const up=num("slRampUp");
+
+ const down=num("slRampDown");
+
+ const valid=
+
+ pos(distance)&&pos(duration)&&
+
+ nonneg(up)&&nonneg(down)&&
+
+ up+down<=duration;
+
+ const cruiseTime=valid
+ ?duration-up-down:NaN;
+
+ const effectiveTime=valid
+ ?duration-(up+down)/2:NaN;
+
+ const cruise=valid
+ ?distance/effectiveTime:NaN;
+
+ const average=valid
+ ?distance/duration:NaN;
+
+ const acceleration=valid&&up>0
+ ?cruise/up:NaN;
+
+ const deceleration=valid&&down>0
+ ?cruise/down:NaN;
+
+ const brake=valid
+ ?cruise*down/2:NaN;
+
+ out("slCruiseSpeed",cruise," mm/s",3);
+
+ out("slAverageSpeed",average," mm/s",3);
+
+ out("slAcceleration",acceleration," mm/s²",3);
+
+ out("slDeceleration",deceleration," mm/s²",3);
+
+ out("slCruiseTime",cruiseTime," s");
+
+ out("slBrakeDistance",brake/10," cm");
+
+ const svg=el("slRampDiagram");
+
+ if(!valid){
+
+ svg.innerHTML="";
+
+ el("slRampWarning").textContent=
+
+ "A soma dos tempos de aceleração e desaceleração "+
+ "não pode superar a duração total. "+
+ "Verifique também os valores de distância e tempo.";
+
+ return;
+
+ }
+
+ const x0=35;
+
+ const x1=35+270*up/duration;
+
+ const x2=305-270*down/duration;
+
+ const x3=305;
+
+ svg.innerHTML=`
+
+ <path d="M35 25V165H315"
+ fill="none" stroke="#68717d"
+ stroke-width="1.5"/>
+
+ <polygon
+ points="${x0},165 ${x1},48 ${x2},48 ${x3},165"
+ fill="#9cb9d8" fill-opacity=".16"/>
+
+ <polyline
+ points="${x0},165 ${x1},48 ${x2},48 ${x3},165"
+ fill="none" stroke="#9cb9d8"
+ stroke-width="3" stroke-linejoin="round"/>
+
+ <path d="M${x1} 48V165 M${x2} 48V165"
+ stroke="#68717d" stroke-dasharray="4 4"/>
+
+ <text x="170" y="22" text-anchor="middle"
+ fill="#9cb9d8" font-size="12">
+ Velocidade × Tempo
+ </text>
+
+ <text x="170" y="40" text-anchor="middle"
+ fill="#ffffff" font-size="11">
+ ${fmt(cruise,2)} mm/s
+ </text>
+
+ <text x="35" y="184" text-anchor="middle"
+ fill="#b8bec8" font-size="11">0 s</text>
+
+ <text x="305" y="184" text-anchor="middle"
+ fill="#b8bec8" font-size="11">
+ ${fmt(duration,1)} s
+ </text>
+
+ <text x="170" y="202" text-anchor="middle"
+ fill="#b8bec8" font-size="10">
+ Perfil ideal de movimento
+ </text>
+
+ `;
+
+ const warnings=motionLimits(distance,cruise);
+
+ if(up===0||down===0){
+
+ warnings.push(
+ "Uma rampa de zero segundo representa "+
+ "uma mudança instantânea idealizada de velocidade."
+ );
+
+ }
+
+ if(model()==="dl400"){
+
+ warnings.push(
+ "Rampas programáveis não confirmadas para o DL400."
+ );
+
+ }
+
+ warnings.push(
+ "A aceleração real suportada pelo motor "+
+ "precisa ser confirmada."
+ );
+
+ el("slRampWarning").textContent=warnings.join(" ");
+
+}
+
+function updateAB(){
+
+ const a=num("slPointA");
+
+ const b=num("slPointB");
+
+ const speed=num("slABSpeed");
+
+ const mode=el("slABMode").value;
+
+ const loop=mode==="loop";
+
+ el("slLoopFields").hidden=!loop;
+
+ const count=loop?num("slLoopCount"):1;
+
+ const pause=loop?num("slLoopPause"):0;
+
+ const valid=
+
+ nonneg(a)&&nonneg(b)&&a!==b&&
+
+ pos(speed)&&Number.isInteger(count)&&
+
+ count>=1&&count<=1000&&nonneg(pause);
+
+ const distance=valid?Math.abs(b-a):NaN;
+
+ const legs=loop?count*2:1;
+
+ const legTime=valid?distance*10/speed:NaN;
+
+ const totalDistance=valid?distance*legs:NaN;
+
+ const totalTime=valid
+
+ ?legTime*legs+Math.max(0,legs-1)*pause
+
+ :NaN;
+
+ out("slABDistance",distance," cm");
+
+ out("slABTime",legTime," s");
+
+ out("slABTotalDistance",totalDistance/100," m");
+
+ el("slABTotalTime").textContent=timeText(totalTime);
+
+ el("slABDescription").textContent=isSlider()
+
+ ?"Posições medidas a partir da origem do percurso útil."
+
+ :"Posições relativas em uma trajetória reta planejada.";
+
+ const svg=el("slABDiagram");
+
+ const warnings=[];
+
+ if(!valid){
+
+ svg.innerHTML="";
+
+ el("slABWarning").textContent=
+
+ "Informe posições distintas, velocidade positiva "+
+ "e quantidade válida de ciclos.";
+
+ return;
+
+ }
+
+ const travel=num("slTravel");
+
+ const length=num("slLength");
+
+ const span=Math.max(
+
+ a,b,1,
+
+ isSlider()&&pos(travel)?travel:
+
+ isSlider()&&pos(length)?length:0
+
+ );
+
+ const ax=25+a/span*290;
+
+ const bx=25+b/span*290;
+
+ const start=mode==="reverse"?bx:ax;
+
+ const end=mode==="reverse"?ax:bx;
+
+ const direction=end>start?1:-1;
+
+ svg.innerHTML=`
+
+ <rect x="20" y="92" width="300" height="20"
+ rx="6" fill="#343d49" stroke="#68717d"/>
+
+ <path d="M25 102H315"
+ stroke="#9cb9d8" stroke-width="2"/>
+
+ <path d="M${start} 70H${end}"
+ stroke="#efbd70" stroke-width="3"/>
+
+ <path
+ d="M${end-direction*8} 64L${end} 70L${end-direction*8} 76"
+ stroke="#efbd70" stroke-width="3" fill="none"/>
+
+ <circle cx="${ax}" cy="102" r="8"
+ fill="#65d6d0"/>
+
+ <circle cx="${bx}" cy="102" r="8"
+ fill="#efbd70"/>
+
+ <text x="${ax}" y="48"
+ text-anchor="middle"
+ fill="#65d6d0" font-size="12">
+ A
+ </text>
+
+ <text x="${bx}" y="132"
+ text-anchor="middle"
+ fill="#efbd70" font-size="12">
+ B
+ </text>
+
+ <text x="170" y="20"
+ text-anchor="middle"
+ fill="#ffffff" font-size="12">
+ A: ${fmt(a,1)} cm · B: ${fmt(b,1)} cm
+ </text>
+
+ <text x="170" y="156"
+ text-anchor="middle"
+ fill="#b8bec8" font-size="11">
+ Percurso: ${fmt(distance,1)} cm
+ </text>
+
+ <text x="170" y="174"
+ text-anchor="middle"
+ fill="#b8bec8" font-size="10">
+ ${loop?"Loop planejado":"Movimento único"}
+ </text>
+
+ `;
+
+ warnings.push(...motionLimits(distance*10,speed));
+
+ if(isSlider()){
+
+ if(pos(travel)&&Math.max(a,b)>travel){
+
+ warnings.push(
+ "Um dos pontos está fora do percurso útil."
+ );
+
+ }
+
+ if(pos(length)&&Math.max(a,b)>length){
+
+ warnings.push(
+ "Um dos pontos está além do comprimento nominal."
+ );
+
+ }
+
+ }
+
+ if(loop){
+
+ warnings.push(
+ "Confirme suporte a loop e pausa no controlador. "+
+ "O cálculo utiliza pausas entre percursos, "+
+ "sem pausa após o último."
+ );
+
+ }
+
+ if(warnings.length===0){
+
+ warnings.push(
+ "Percurso dentro dos limites informados."
+ );
+
+ }
+
+ el("slABWarning").textContent=warnings.join(" ");
+
+}
+
+const creative={
+
+ push:"Aproximação progressiva para destacar "+
+ "textura, detalhes e importância do assunto.",
+
+ pull:"Afastamento para revelar o ambiente "+
+ "e contextualizar o assunto.",
+
+ slide:"Deslocamento lateral para criar profundidade "+
+ "e separação entre primeiro plano e fundo.",
+
+ reveal:"Inicie com um elemento em primeiro plano "+
+ "ocultando parcialmente o assunto. "+
+ "Revele-o durante o movimento.",
+
+ orbit:"Movimento circular ao redor do assunto. "+
+ "A câmera deve acompanhar o centro de interesse.",
+
+ diagonal:"Combine deslocamento lateral e profundidade "+
+ "para criar uma perspectiva dinâmica.",
+
+ parallax:"Utilize elementos em diferentes distâncias "+
+ "para evidenciar velocidades aparentes distintas."
+
+};
+
+const production={
+
+ food:"Explore textura, vapor, ingredientes "+
+ "e profundidade. Utilize movimentos controlados "+
+ "e mantenha o prato como centro de interesse.",
+
+ product:"Preserve reflexos, foco, geometria "+
+ "e legibilidade da marca durante o percurso.",
+
+ cinema:"Defina a intenção narrativa antes "+
+ "de escolher a velocidade do movimento.",
+
+ portrait:"Preserve a composição do rosto "+
+ "e mantenha distância confortável do assunto.",
+
+ documentary:"Evite movimentos que desviem "+
+ "a atenção da informação principal.",
+
+ architecture:"Controle linhas verticais, "+
+ "perspectiva e elementos próximos à câmera.",
+
+ social:"Considere o enquadramento vertical "+
+ "e a duração final da tomada."
+
+};
+
+function updateCinematic(){
+
+ const type=el("slCinematicType").value;
+
+ const orbit=type==="orbit";
+
+ el("slOrbitFields").hidden=!orbit;
+
+ el("slLinearFields").hidden=orbit;
+
+ el("slAngularBox").hidden=!orbit;
+
+ el("slApplyCinematic").hidden=orbit;
+
+ const duration=num("slCinematicDuration");
+
+ const fps=num("slCinematicFPS");
+
+ const timeline=num("slTimeline");
+
+ const radius=num("slOrbitRadius");
+
+ const angle=num("slOrbitAngle");
+
+ const linear=num("slCinematicDistance");
+
+ const path=orbit
+
+ ?radius*angle*Math.PI/180
+
+ :linear;
+
+ const valid=
+
+ pos(duration)&&pos(fps)&&pos(timeline)&&
+
+ pos(path)&&
+
+ (!orbit||(pos(radius)&&pos(angle)&&angle<=360));
+
+ const speed=valid?path*10/duration:NaN;
+
+ out("slCinematicPath",valid?path:NaN," cm");
+
+ out("slCinematicSpeed",speed," mm/s",3);
+
+ out("slPlaybackDuration",
+
+ valid?duration*fps/timeline:NaN," s");
+
+ out("slPlaybackSpeed",
+
+ valid?timeline/fps*100:NaN,"%",1);
+
+ out("slAngularSpeed",
+
+ valid&&orbit?angle/duration:NaN,"°/s",2);
+
+ el("slCreativeAdvice").textContent=creative[type];
+
+ el("slProductionAdvice").textContent=
+
+ production[el("slProduction").value];
+
+ const svg=el("slCinematicDiagram");
+
+ if(!valid){
+
+ svg.innerHTML="";
+
+ el("slCinematicWarning").textContent=
+
+ "Informe distância, duração e ângulo válidos.";
+
+ return;
+
+ }
+
+ let trajectory="";
+
+ let cameras=[];
+
+ const cx=170;
+
+ const cy=105;
+
+ if(orbit){
+
+ const r=78;
+
+ const startAngle=90;
+
+ const segments=Math.max(2,Math.ceil(angle/5));
+
+ const points=[];
+
+ for(let i=0;i<=segments;i++){
+
+ const theta=(startAngle+angle*i/segments)
+
+ *Math.PI/180;
+
+ points.push([
+
+ cx+r*Math.cos(theta),
+
+ cy+r*Math.sin(theta)
+
+ ]);
+
+ }
+
+ trajectory=`
+
+ <circle cx="${cx}" cy="${cy}" r="${r}"
+ fill="none" stroke="#68717d"
+ stroke-dasharray="5 5"/>
+
+ <polyline points="${points.map(p=>p.join(",")).join(" ")}"
+ fill="none" stroke="#9cb9d8" stroke-width="3"/>
+
+ `;
+
+ cameras=[points[0],points[points.length-1]];
+
+ }else{
+
+ const routes={
+
+ push:[[170,202],[170,145]],
+
+ pull:[[170,145],[170,202]],
+
+ slide:[[65,185],[275,185]],
+
+ reveal:[[70,195],[245,195]],
+
+ diagonal:[[65,205],[230,145]],
+
+ parallax:[[65,190],[275,190]]
+
+ };
+
+ cameras=routes[type];
+
+ const p=cameras[0];
+
+ const q=cameras[1];
+
+ trajectory=`
+
+ <path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}"
+ stroke="#9cb9d8" stroke-width="3"
+ stroke-dasharray="6 4"/>
+
+ `;
+
+ if(type==="reveal"||type==="parallax"){
+
+ trajectory+=`
+
+ <rect x="110" y="138" width="30" height="22"
+ rx="4" fill="#68717d"/>
+
+ <text x="125" y="132"
+ text-anchor="middle"
+ fill="#b8bec8" font-size="10">
+ 1º plano
+ </text>
+
+ `;
+
+ }
+
+ }
+
+ svg.innerHTML=`
+
+ <text x="170" y="20" text-anchor="middle"
+ fill="#b8bec8" font-size="12">
+ Vista superior · Esquema
+ </text>
+
+ <circle cx="${cx}" cy="${cy}" r="23"
+ fill="#efbd70" fill-opacity=".2"
+ stroke="#efbd70" stroke-width="2"/>
+
+ <text x="${cx}" y="${cy+4}"
+ text-anchor="middle"
+ fill="#efbd70" font-size="10">
+ Assunto
+ </text>
+
+ ${trajectory}
+
+ ${cameras.map((p,i)=>`
+
+ <g transform="translate(${p[0]} ${p[1]})">
+
+ <rect x="-12" y="-9" width="24" height="18"
+ rx="4" fill="#22262c"
+ stroke="${i===0?"#65d6d0":"#efbd70"}"
+ stroke-width="2"/>
+
+ <circle r="4"
+ fill="none"
+ stroke="${i===0?"#65d6d0":"#efbd70"}"/>
+
+ <text x="0" y="22" text-anchor="middle"
+ fill="${i===0?"#65d6d0":"#efbd70"}"
+ font-size="10">${i===0?"A":"B"}</text>
+
+ </g>
+
+ `).join("")}
+
+ <text x="170" y="235"
+ text-anchor="middle"
+ fill="#b8bec8" font-size="10">
+ Trajetória ilustrativa · Sem escala
+ </text>
+
+ `;
+
+ const warnings=[];
+
+ if(orbit&&isSlider()){
+
+ warnings.push(
+ "Um slider reto não executa uma órbita física. "+
+ "Utilize dolly ou sistema de trajetória curva."
+ );
+
+ }
+
+ if(!orbit){
+
+ warnings.push(...motionLimits(path*10,speed));
+
+ }else{
+
+ const max=num("slMaxSpeed");
+
+ if(pos(max)&&speed>max){
+
+ warnings.push(
+ "Velocidade superior ao máximo informado."
+ );
+
+ }
+
+ warnings.push(
+ "Raio e velocidade em curva precisam "+
+ "ser confirmados no equipamento."
+ );
+
+ }
+
+ if(fps!==timeline){
+
+ warnings.push(
+ "A duração na timeline pressupõe conformação "+
+ "de todos os quadros, sem descarte ou interpolação."
+ );
+
+ }
+
+ if(warnings.length===0){
+
+ warnings.push(
+ "Confirme foco, composição e espaço livre "+
+ "antes de executar o movimento."
+ );
+
+ }
+
+ el("slCinematicWarning").textContent=
+
+ warnings.join(" ");
+
+}
+
+function updateTimelapse(){
+
+ const mode=el("slTLMode").value;
+
+ const stepMode=el("slTLMovement").value==="step";
+
+ el("slTLVideoField").hidden=mode==="video";
+
+ el("slTLCaptureField").hidden=mode==="capture";
+
+ el("slTLIntervalField").hidden=mode==="interval";
+
+ el("slTLStepFields").hidden=!stepMode;
+
+ const fps=num("slTLFPS");
+
+ let interval=num("slTLInterval");
+
+ let capture=num("slTLCapture")*60;
+
+ let frames=Math.round(num("slTLVideo")*fps);
+
+ const distance=num("slTLDistance")*10;
+
+ const exposure=num("slTLExposure");
+
+ const processing=num("slTLProcessing");
+
+ const settling=stepMode?num("slTLSettling"):0;
+
+ const file=num("slTLFileSize");
+
+ const storage=num("slTLStorage");
+
+ if(mode==="capture"){
+
+ capture=(frames-1)*interval;
+
+ }
+
+ if(mode==="interval"){
+
+ interval=frames>=2
+
+ ?capture/(frames-1)
+
+ :NaN;
+
+ }
+
+ if(mode==="video"){
+
+ frames=pos(interval)&&pos(capture)
+
+ ?Math.floor(capture/interval)+1
+
+ :NaN;
+
+ capture=(frames-1)*interval;
+
+ }
+
+ const valid=
+
+ Number.isFinite(frames)&&frames>=2&&
+
+ pos(interval)&&pos(capture)&&pos(fps)&&
+
+ nonneg(distance)&&pos(exposure)&&
+
+ nonneg(processing)&&nonneg(settling)&&
+
+ pos(file)&&pos(storage);
+
+ const step=valid?distance/(frames-1):NaN;
+
+ const speed=valid?distance/capture:NaN;
+
+ const total=valid?capture+exposure+processing:NaN;
+
+ const gb=valid?frames*file/1000:NaN;
+
+ const available=valid
+
+ ?interval-exposure-processing-settling
+
+ :NaN;
+
+ const required=valid&&stepMode&&available>0
+
+ ?step/available
+
+ :NaN;
+
+ const exposureMotion=valid
+
+ ?stepMode?0:speed*exposure
+
+ :NaN;
+
+ out("slTLFrames",valid?frames:NaN,"",0);
+
+ el("slTLCaptureOut").textContent=
+
+ timeText(valid?capture:NaN);
+
+ out("slTLIntervalOut",valid?interval:NaN," s",3);
+
+ out("slTLVideoOut",valid?frames/fps:NaN," s");
+
+ out("slTLStep",step," mm",4);
+
+ out("slTLSpeed",speed," mm/s",4);
+
+ el("slTLTotalTime").textContent=timeText(total);
+
+ out("slTLStorageOut",gb," GB");
+
+ out("slTLStorageMargin",gb*1.2," GB");
+
+ out("slTLAvailableMove",
+
+ stepMode?available:NaN," s",3);
+
+ out("slTLRequiredSpeed",required," mm/s",4);
+
+ out("slTLExposureMotion",exposureMotion," mm",4);
+
+ const svg=el("slTLDiagram");
+
+ if(!valid){
+
+ svg.innerHTML="";
+
+ el("slTLWarning").textContent=
+
+ "Informe valores válidos e planeje pelo menos duas fotografias.";
+
+ return;
+
+ }
+
+ const marks=Array.from({length:7},(_,i)=>{
+
+ const x=25+i*290/6;
+
+ return `
+
+ <circle cx="${x}" cy="82" r="5"
+ fill="#9cb9d8"/>
+
+ <path d="M${x} 94V109"
+ stroke="#68717d"/>
+
+ `;
+
+ }).join("");
+
+ svg.innerHTML=`
+
+ <text x="170" y="20" text-anchor="middle"
+ fill="#ffffff" font-size="12">
+ Sequência de captura
+ </text>
+
+ <path d="M25 82H315"
+ stroke="#68717d" stroke-width="2"/>
+
+ ${marks}
+
+ <text x="25" y="60" text-anchor="start"
+ fill="#65d6d0" font-size="11">
+ Foto 1
+ </text>
+
+ <text x="315" y="60" text-anchor="end"
+ fill="#efbd70" font-size="11">
+ Foto ${fmt(frames,0)}
+ </text>
+
+ <text x="170" y="125" text-anchor="middle"
+ fill="#9cb9d8" font-size="12">
+ ${fmt(step,4)} mm por intervalo
+ </text>
+
+ <text x="170" y="145" text-anchor="middle"
+ fill="#b8bec8" font-size="11">
+ ${timeText(capture)}
+ </text>
+
+ <text x="170" y="166" text-anchor="middle"
+ fill="#b8bec8" font-size="10">
+ Marcadores ilustrativos
+ </text>
+
+ `;
+
+ const warnings=[];
+
+ if(stepMode){
+
+ if(available<0||
+
+ (distance>0&&available<=0)){
+
+ warnings.push(
+
+ "Intervalo insuficiente para exposição, "+
+ "processamento, movimento e estabilização."
+
+ );
+
+ }
+
+ if(pos(required)){
+
+ const max=num("slMaxSpeed");
+
+ if(pos(max)&&required>max){
+
+ warnings.push(
+
+ "A velocidade mínima necessária para completar "+
+ "cada deslocamento supera o máximo informado."
+
+ );
+
+ }
+
+ if(!pos(max)){
+
+ warnings.push(
+
+ "Velocidade máxima do motor não confirmada."
+
+ );
+
+ }
+
+ }
+
+ warnings.push(
+
+ "Confirme a capacidade de realizar pequenos "+
+ "incrementos e sincronizar os disparos."
+
+ );
+
+ }else{
+
+ if(exposure+processing>interval){
+
+ warnings.push(
+
+ "Intervalo insuficiente para exposição "+
+ "e processamento."
+
+ );
+
+ }
+
+ warnings.push(
+
+ "O movimento durante a exposição pode gerar "+
+ "desfoque. Avalie a distância do assunto "+
+ "e a ampliação da imagem."
+
+ );
+
+ }
+
+ if(isSlider()){
+
+ const travel=num("slTravel");
+
+ const length=num("slLength");
+
+ if(pos(travel)&&distance>travel*10){
+
+ warnings.push(
+
+ "Deslocamento superior ao percurso útil."
+
+ );
+
+ }
+
+ if(pos(length)&&distance>length*10){
+
+ warnings.push(
+
+ "Deslocamento superior ao comprimento nominal."
+
+ );
+
+ }
+
+ if(!pos(travel)){
+
+ warnings.push(
+
+ "Percurso útil ainda não confirmado."
+
+ );
+
+ }
+
+ }
+
+ if(!stepMode){
+
+ warnings.push(...motionLimits(distance,speed));
+
+ }
+
+ if(gb*1.2>storage){
+
+ warnings.push(
+
+ "Espaço insuficiente para a captura "+
+ "com a margem de armazenamento."
+
+ );
+
+ }
+
+ if(model()==="dl400"&&stepMode){
+
+ warnings.push(
+
+ "Confirme o cabo disparador compatível "+
+ "e as funções de timelapse do DL400."
+
+ );
+
+ }
+
+ el("slTLWarning").textContent=
+
+ [...new Set(warnings)].join(" ");
+
+}
+
+function updateAdvanced(){
+
+ updateRamp();
+
+ updateAB();
+
+ updateCinematic();
+
+ updateTimelapse();
+
+}
+
+function applyMotion(distance,duration){
+
+ if(!pos(distance)||!pos(duration)) return;
+
+ el("slCalcMode").value="speed";
+
+ el("slDistance").value=(distance/10).toFixed(4);
+
+ el("slDuration").value=duration.toFixed(4);
+
+ el("slDistance").dispatchEvent(
+
+ new Event("input",{bubbles:true})
+
+ );
+
+}
+
+el("slImportMotion").addEventListener("click",()=>{
+
+ const m=currentMotion();
+
+ if(!pos(m.distance)||!pos(m.duration)) return;
+
+ el("slRampDistance").value=
+
+ (m.distance/10).toFixed(4);
+
+ el("slRampDuration").value=m.duration.toFixed(4);
+
+ updateAdvanced();
+
+});
+
+el("slApplyAB").addEventListener("click",()=>{
+
+ const distance=
+
+ Math.abs(num("slPointB")-num("slPointA"))*10;
+
+ const speed=num("slABSpeed");
+
+ if(!pos(distance)||!pos(speed)) return;
+
+ applyMotion(distance,distance/speed);
+
+});
+
+el("slApplyCinematic").addEventListener("click",()=>{
+
+ if(el("slCinematicType").value==="orbit") return;
+
+ applyMotion(
+
+ num("slCinematicDistance")*10,
+
+ num("slCinematicDuration")
+
+ );
+
+});
+
+panel.addEventListener("input",updateAdvanced);
+
+panel.addEventListener("change",updateAdvanced);
+
+el("slRestoreEquipment").addEventListener(
+
+ "click",updateAdvanced
+
+);
+
+updateAdvanced();
+
+})();
+</script>
