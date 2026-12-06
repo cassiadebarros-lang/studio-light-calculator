@@ -19956,3 +19956,3332 @@ update();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+const nav=document.getElementById('studioNav');
+
+if(!home||!nav)return;
+if(document.getElementById('studioFood'))return;
+
+const modules=home.querySelector('.studioModules');
+if(!modules)return;
+
+const color='#dca66b';
+
+const tile=document.createElement('button');
+
+tile.id='openFood';
+tile.className='studioTile';
+
+tile.innerHTML=`
+
+<svg viewBox="0 0 64 64"
+style="width:52px;height:52px"
+fill="none"
+stroke="${color}"
+stroke-width="2.5">
+
+<circle cx="32" cy="32" r="23"/>
+
+<circle cx="32" cy="32" r="16"/>
+
+<path d="M24 26 Q32 18 40 26
+M24 37 Q32 45 40 37"/>
+
+<path d="M3 10 V28 M7 10 V28
+M11 10 V28 M7 28 V54"/>
+
+<path d="M60 10 Q51 25 57 32
+H60 V54 Z"/>
+
+</svg>
+
+<strong style="color:${color}">
+
+Food Photography Assistant
+
+</strong>
+
+<small>
+
+Fotografia e cinematografia gastronômica
+
+</small>
+
+`;
+
+modules.appendChild(tile);
+
+const food=document.createElement('div');
+
+food.id='studioFood';
+food.hidden=true;
+
+document.body.appendChild(food);
+
+const style=document.createElement('style');
+
+style.textContent=`
+
+#studioFood{
+
+max-width:800px;
+margin:auto;
+padding:16px;
+color:#e5e5e5;
+
+}
+
+#studioFood[hidden],
+#studioFood [hidden]{
+
+display:none!important;
+
+}
+
+#studioFood h1,
+#studioFood h2{
+
+color:#dca66b;
+
+}
+
+#studioFood section{
+
+background:#22262c;
+border:1px solid #393e46;
+border-radius:16px;
+padding:18px;
+margin:16px 0;
+
+}
+
+#studioFood label{
+
+display:block;
+margin:15px 0 7px;
+font-size:13px;
+color:#ccc;
+
+}
+
+#studioFood select,
+#studioFood input[type=number]{
+
+width:100%;
+box-sizing:border-box;
+padding:12px;
+background:#171a1e;
+color:#eee;
+border:1px solid #484d55;
+border-radius:9px;
+font-size:16px;
+
+}
+
+#studioFood p{
+
+font-size:13px;
+line-height:1.65;
+
+}
+
+#studioFood .fdResult{
+
+background:#292e34;
+border-radius:12px;
+padding:15px;
+margin-top:16px;
+
+}
+
+#studioFood .fdResult strong{
+
+color:#dca66b;
+
+}
+
+#studioFood .fdBig{
+
+font-size:25px;
+font-weight:bold;
+color:#dca66b;
+margin:8px 0;
+
+}
+
+#studioFood .fdGrid{
+
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:16px;
+
+}
+
+#studioFood .fdGrid>div{
+
+background:#292e34;
+border-radius:12px;
+padding:13px;
+
+}
+
+#studioFood small{
+
+font-size:11px;
+color:#aaa;
+
+}
+
+#studioFood .fdWarning{
+
+color:#efbd70;
+font-size:12px;
+
+}
+
+#studioFood svg{
+
+width:100%;
+height:auto;
+background:#191d22;
+border-radius:12px;
+margin-top:15px;
+
+}
+
+#studioFood .fdCheck{
+
+display:flex;
+align-items:center;
+gap:10px;
+
+}
+
+#studioFood .fdCheck input{
+
+width:18px;
+height:18px;
+flex-shrink:0;
+
+}
+
+#studioFood .fdButton{
+
+width:100%;
+padding:12px;
+border:0;
+border-radius:9px;
+background:#dca66b;
+color:#191d22;
+font-weight:bold;
+margin-top:12px;
+
+}
+
+`;
+
+document.head.appendChild(style);
+
+food.innerHTML=`
+
+<h1>Food Photography Assistant</h1>
+
+<p>
+
+Fotografia gastronômica,
+iluminação, composição,
+food styling e produção
+cinematográfica de alimentos.
+
+</p>
+
+<section>
+
+<h2>01 · Food Selection</h2>
+
+<label>Tipo de produção</label>
+
+<select id="fdMode">
+
+<option value="photo">Fotografia</option>
+
+<option value="video">Vídeo</option>
+
+</select>
+
+<label>Equipamento</label>
+
+<select id="fdCamera">
+
+<option value="canon">Canon EOS APS-C</option>
+
+<option value="apsc">Mirrorless APS-C</option>
+
+<option value="full">Full Frame</option>
+
+<option value="m43">Micro Four Thirds</option>
+
+<option value="pocket">DJI Osmo Pocket</option>
+
+<option value="action5">DJI Osmo Action 5 Pro</option>
+
+<option value="action6">DJI Osmo Action 6</option>
+
+<option value="nano">DJI Osmo Nano</option>
+
+<option value="360">DJI Osmo 360</option>
+
+<option value="phone">Smartphone</option>
+
+</select>
+
+<label>Categoria gastronômica</label>
+
+<select id="fdSubject">
+
+<option value="fine">Alta gastronomia</option>
+
+<option value="burger">Hambúrguer / Sanduíche</option>
+
+<option value="pizza">Pizza</option>
+
+<option value="pasta">Massas / Risoto</option>
+
+<option value="soup">Sopas / Cremes</option>
+
+<option value="meat">Carnes</option>
+
+<option value="fish">Peixes / Frutos do mar</option>
+
+<option value="salad">Saladas</option>
+
+<option value="dessert">Sobremesas</option>
+
+<option value="cake">Bolos / Confeitaria</option>
+
+<option value="bread">Pães / Panificação</option>
+
+<option value="coffee">Café / Bebidas quentes</option>
+
+<option value="drink">Drinks / Coquetéis</option>
+
+<option value="wine">Vinho / Taças</option>
+
+<option value="bottle">Garrafas / Embalagens</option>
+
+<option value="ingredients">Ingredientes</option>
+
+<option value="table">Mesa posta</option>
+
+<option value="detail">Texturas / Macro</option>
+
+</select>
+
+<label>Finalidade comercial</label>
+
+<select id="fdPurpose">
+
+<option value="editorial">Editorial gastronômico</option>
+
+<option value="menu">Cardápio de restaurante</option>
+
+<option value="delivery">Delivery</option>
+
+<option value="advertising">Publicidade</option>
+
+<option value="social">Redes sociais</option>
+
+<option value="recipe">Receita / Tutorial</option>
+
+<option value="portfolio">Portfólio de chef</option>
+
+</select>
+
+<label>Estilo visual</label>
+
+<select id="fdStyle">
+
+<option value="natural">Natural</option>
+
+<option value="dark">Dark & Moody</option>
+
+<option value="bright">Light & Airy</option>
+
+<option value="rustic">Rústico</option>
+
+<option value="minimal">Minimalista</option>
+
+<option value="luxury">Fine Dining / Luxo</option>
+
+<option value="commercial">Comercial</option>
+
+</select>
+
+<div class="fdResult">
+
+<strong id="fdSubjectName"></strong>
+
+<p id="fdSubjectAdvice"></p>
+
+<p id="fdCameraAdvice"></p>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>02 · Camera Angle</h2>
+
+<label>Ângulo da câmera em relação à mesa</label>
+
+<select id="fdAngle">
+
+<option value="0">0° · Frontal</option>
+
+<option value="15">15° · Baixo</option>
+
+<option value="30">30° · Diagonal baixa</option>
+
+<option value="45" selected>45° · Diagonal clássica</option>
+
+<option value="60">60° · Diagonal alta</option>
+
+<option value="75">75° · Quase zenital</option>
+
+<option value="90">90° · Zenital / Flat lay</option>
+
+</select>
+
+<button class="fdButton" id="fdApplyAngle">
+
+Aplicar ângulo recomendado para o prato
+
+</button>
+
+<label>Altura da mesa · metros</label>
+
+<input id="fdTableHeight"
+type="number"
+min="0"
+step="0.01"
+value="0.80">
+
+<label>Altura do centro do alimento
+acima da mesa · centímetros</label>
+
+<input id="fdFoodHeight"
+type="number"
+min="0"
+step="0.1"
+value="5">
+
+<label>Distância direta da câmera
+ao centro do alimento · metros</label>
+
+<input id="fdDistance"
+type="number"
+min="0.01"
+step="0.01"
+value="0.80">
+
+<div class="fdGrid">
+
+<div>
+
+<small>Altura da câmera</small>
+
+<div class="fdBig" id="fdCameraHeight"></div>
+
+</div>
+
+<div>
+
+<small>Distância horizontal</small>
+
+<div class="fdBig" id="fdHorizontal"></div>
+
+</div>
+
+</div>
+
+<svg id="fdAngleDiagram"
+viewBox="0 0 340 280"></svg>
+
+<p id="fdAngleAdvice"></p>
+
+<p class="fdWarning" id="fdAngleWarning"></p>
+
+</section>
+
+<section>
+
+<h2>03 · Lens & Framing</h2>
+
+<div id="fdOpticalControls">
+
+<label>Distância focal real · mm</label>
+
+<select id="fdLens">
+
+<option value="15">15 mm</option>
+
+<option value="24">24 mm</option>
+
+<option value="28">28 mm</option>
+
+<option value="35" selected>35 mm</option>
+
+<option value="50">50 mm</option>
+
+<option value="60">60 mm</option>
+
+<option value="85">85 mm</option>
+
+<option value="90">90 mm</option>
+
+<option value="100">100 mm Macro</option>
+
+<option value="105">105 mm Macro</option>
+
+<option value="135">135 mm</option>
+
+</select>
+
+<label>Abertura</label>
+
+<select id="fdAperture">
+
+<option value="1.4">f/1.4</option>
+
+<option value="1.8">f/1.8</option>
+
+<option value="2">f/2</option>
+
+<option value="2.8">f/2.8</option>
+
+<option value="4">f/4</option>
+
+<option value="5.6" selected>f/5.6</option>
+
+<option value="8">f/8</option>
+
+<option value="11">f/11</option>
+
+<option value="16">f/16</option>
+
+<option value="22">f/22</option>
+
+</select>
+
+<label>Orientação da câmera</label>
+
+<select id="fdOrientation">
+
+<option value="horizontal">Horizontal</option>
+
+<option value="vertical">Vertical</option>
+
+</select>
+
+<label>Largura desejada do enquadramento
+no plano perpendicular à câmera · cm</label>
+
+<input id="fdFrameWidth"
+type="number"
+min="1"
+step="1"
+value="40">
+
+<div class="fdGrid">
+
+<div>
+
+<small>Distância estimada</small>
+
+<div class="fdBig" id="fdOpticalDistance"></div>
+
+</div>
+
+<div>
+
+<small>Altura do enquadramento</small>
+
+<div class="fdBig" id="fdFrameHeight"></div>
+
+</div>
+
+<div>
+
+<small>Profundidade de campo</small>
+
+<div class="fdBig" id="fdDOF"></div>
+
+</div>
+
+<div>
+
+<small>Distância focal equivalente</small>
+
+<div class="fdBig" id="fdEquivalentLens"></div>
+
+</div>
+
+</div>
+
+<button class="fdButton" id="fdApplyDistance">
+
+Usar distância calculada no diagrama
+
+</button>
+
+<p id="fdLensAdvice"></p>
+
+<p class="fdWarning" id="fdLensWarning"></p>
+
+</div>
+
+<div id="fdCompactControls" hidden>
+
+<div class="fdResult">
+
+<strong>Equipamento de lente integrada</strong>
+
+<p id="fdCompactAdvice"></p>
+
+</div>
+
+<p>
+
+A distância exata depende do campo
+de visão, modo de captura, crop,
+distância mínima de foco e lente
+efetivamente utilizados.
+
+</p>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>04 · Food Lighting Studio</h2>
+
+<label>Fonte principal</label>
+
+<select id="fdLightSource">
+
+<option value="window">Luz natural / Janela</option>
+
+<option value="led">LED contínuo</option>
+
+<option value="flash">Flash</option>
+
+<option value="mixed">Luz mista</option>
+
+</select>
+
+<label>Posicionamento horizontal da luz</label>
+
+<select id="fdLightPosition">
+
+<option value="0">0° · Frontal</option>
+
+<option value="45">45° · Frontal lateral</option>
+
+<option value="90" selected>90° · Lateral direita</option>
+
+<option value="135">135° · Contraluz lateral</option>
+
+<option value="180">180° · Contraluz</option>
+
+<option value="-90">-90° · Lateral esquerda</option>
+
+<option value="-135">-135° · Contraluz esquerda</option>
+
+</select>
+
+<label>Inclinação vertical da luz</label>
+
+<select id="fdLightAngle">
+
+<option value="0">0°</option>
+
+<option value="15">15°</option>
+
+<option value="30">30°</option>
+
+<option value="45" selected>45°</option>
+
+<option value="60">60°</option>
+
+<option value="75">75°</option>
+
+</select>
+
+<label>Distância horizontal da luz
+ao alimento · metros</label>
+
+<input id="fdLightDistance"
+type="number"
+min="0.01"
+step="0.01"
+value="0.70">
+
+<label>Modificador de luz</label>
+
+<select id="fdModifier">
+
+<option value="softbox">Softbox</option>
+
+<option value="strip">Stripbox</option>
+
+<option value="umbrella">Guarda-chuva translúcido</option>
+
+<option value="diffuser">Painel difusor</option>
+
+<option value="bare">Luz direta</option>
+
+<option value="grid">Grid / Colmeia</option>
+
+</select>
+
+<label>Tamanho aproximado do modificador · cm</label>
+
+<input id="fdModifierSize"
+type="number"
+min="1"
+value="60">
+
+<label>Controle de preenchimento</label>
+
+<select id="fdFill">
+
+<option value="white">Rebatedor branco</option>
+
+<option value="silver">Rebatedor prata</option>
+
+<option value="black">Preenchimento negativo / Placa preta</option>
+
+<option value="second">Segunda fonte de luz</option>
+
+<option value="none">Sem preenchimento</option>
+
+</select>
+
+<button class="fdButton" id="fdApplyLight">
+
+Aplicar iluminação recomendada
+
+</button>
+
+<div class="fdGrid">
+
+<div>
+
+<small>Altura do centro da luz</small>
+
+<div class="fdBig" id="fdLightHeight"></div>
+
+</div>
+
+<div>
+
+<small>Distância direta da luz</small>
+
+<div class="fdBig" id="fdLightDirect"></div>
+
+</div>
+
+</div>
+
+<div class="fdResult">
+
+<p>Tamanho angular aproximado da fonte:
+
+<strong id="fdAngularSize"></strong></p>
+
+<p>Característica da luz:
+
+<strong id="fdLightQuality"></strong></p>
+
+</div>
+
+<h3>Vista superior</h3>
+
+<svg id="fdLightTop"
+viewBox="0 0 340 340"></svg>
+
+<h3>Vista lateral radial da luz</h3>
+
+<svg id="fdLightSide"
+viewBox="0 0 340 260"></svg>
+
+<p id="fdLightingAdvice"></p>
+
+<p class="fdWarning" id="fdLightingWarning"></p>
+
+</section>
+
+<section>
+
+<h2>05 · Exposure & Motion</h2>
+
+<label>Movimento gastronômico</label>
+
+<select id="fdAction">
+
+<option value="still">Prato estático</option>
+
+<option value="hands">Mãos em movimento</option>
+
+<option value="pour">Líquido sendo servido</option>
+
+<option value="steam">Vapor</option>
+
+<option value="splash">Splash / Respingos</option>
+
+<option value="flour">Farinha / Açúcar em suspensão</option>
+
+<option value="cut">Corte de ingredientes</option>
+
+<option value="fire">Chama / Flambagem</option>
+
+</select>
+
+<label>Suporte da câmera</label>
+
+<select id="fdSupport">
+
+<option value="tripod">Tripé</option>
+
+<option value="overhead">Suporte zenital</option>
+
+<option value="hand">Mão livre</option>
+
+<option value="gimbal">Gimbal</option>
+
+<option value="slider">Slider / Dolly</option>
+
+</select>
+
+<label>FPS de captura</label>
+
+<select id="fdFPS">
+
+<option value="24">24</option>
+
+<option value="25" selected>25</option>
+
+<option value="30">30</option>
+
+<option value="50">50</option>
+
+<option value="60">60</option>
+
+<option value="100">100</option>
+
+<option value="120">120</option>
+
+</select>
+
+<label>Shutter angle</label>
+
+<select id="fdShutterAngle">
+
+<option value="90">90°</option>
+
+<option value="180" selected>180°</option>
+
+<option value="270">270°</option>
+
+<option value="360">360°</option>
+
+</select>
+
+<label>Frequência elétrica</label>
+
+<select id="fdFrequency">
+
+<option value="50">50 Hz</option>
+
+<option value="60">60 Hz</option>
+
+</select>
+
+<div class="fdGrid">
+
+<div>
+
+<small>Obturador de referência</small>
+
+<div class="fdBig" id="fdShutter"></div>
+
+</div>
+
+<div>
+
+<small>Abertura sugerida</small>
+
+<div class="fdBig" id="fdSuggestedAp"></div>
+
+</div>
+
+</div>
+
+<div class="fdResult">
+
+<p>ISO:
+
+<strong id="fdISO"></strong></p>
+
+<p>White Balance:
+
+<strong id="fdWB"></strong></p>
+
+<p>Foco:
+
+<strong id="fdFocus"></strong></p>
+
+</div>
+
+<p id="fdExposureAdvice"></p>
+
+<p class="fdWarning" id="fdExposureWarning"></p>
+
+</section>
+
+<section>
+
+<h2>06 · Food Styling</h2>
+
+<div class="fdResult">
+
+<p>Apresentação:
+
+<strong id="fdStyling"></strong></p>
+
+<p>Louça:
+
+<strong id="fdPlate"></strong></p>
+
+<p>Fundo:
+
+<strong id="fdBackground"></strong></p>
+
+<p>Textura:
+
+<strong id="fdTexture"></strong></p>
+
+<p>Paleta:
+
+<strong id="fdPaletteName"></strong></p>
+
+</div>
+
+<div id="fdPalette"
+style="display:flex;gap:6px;margin-top:16px">
+
+</div>
+
+<h3>Composição</h3>
+
+<label>Organização visual</label>
+
+<select id="fdComposition">
+
+<option value="thirds">Regra dos terços</option>
+
+<option value="center">Composição central</option>
+
+<option value="diagonal">Diagonal</option>
+
+<option value="negative">Espaço negativo</option>
+
+<option value="triangle">Composição triangular</option>
+
+</select>
+
+<svg id="fdCompositionDiagram"
+viewBox="0 0 340 260"></svg>
+
+<p id="fdCompositionAdvice"></p>
+
+<p id="fdStylingAdvice"></p>
+
+</section>
+
+<section>
+
+<h2>07 · Macro & Focus Stacking</h2>
+
+<p>
+
+Planejamento de detalhes,
+texturas e fotografia macro
+com lentes compatíveis.
+
+</p>
+
+<label>Magnificação real da lente</label>
+
+<select id="fdMagnification">
+
+<option value="0.1">0.1×</option>
+
+<option value="0.25">0.25×</option>
+
+<option value="0.5" selected>0.5×</option>
+
+<option value="1">1×</option>
+
+<option value="1.4">1.4×</option>
+
+<option value="2">2×</option>
+
+</select>
+
+<label>Abertura nominal</label>
+
+<select id="fdMacroAp">
+
+<option value="2.8">f/2.8</option>
+
+<option value="4">f/4</option>
+
+<option value="5.6">f/5.6</option>
+
+<option value="8" selected>f/8</option>
+
+<option value="11">f/11</option>
+
+<option value="16">f/16</option>
+
+</select>
+
+<label>Profundidade do detalhe · mm</label>
+
+<input id="fdMacroDepth"
+type="number"
+min="0.1"
+step="0.1"
+value="10">
+
+<label>Sobreposição entre planos de foco</label>
+
+<select id="fdOverlap">
+
+<option value="0.2">20%</option>
+
+<option value="0.3" selected>30%</option>
+
+<option value="0.5">50%</option>
+
+<option value="0.7">70%</option>
+
+</select>
+
+<div class="fdGrid">
+
+<div>
+
+<small>Campo horizontal do sensor</small>
+
+<div class="fdBig" id="fdMacroField"></div>
+
+</div>
+
+<div>
+
+<small>Profundidade de campo</small>
+
+<div class="fdBig" id="fdMacroDOF"></div>
+
+</div>
+
+<div>
+
+<small>Abertura efetiva aproximada</small>
+
+<div class="fdBig" id="fdEffectiveAp"></div>
+
+</div>
+
+<div>
+
+<small>Fotografias estimadas</small>
+
+<div class="fdBig" id="fdStackFrames"></div>
+
+</div>
+
+</div>
+
+<div class="fdResult">
+
+<p>Passo entre planos de foco:
+
+<strong id="fdStackStep"></strong></p>
+
+</div>
+
+<p class="fdWarning" id="fdMacroWarning"></p>
+
+</section>
+
+<section>
+
+<h2>08 · Food Cinematography</h2>
+
+<label>Movimento de câmera</label>
+
+<select id="fdMovement">
+
+<option value="static">Plano estático</option>
+
+<option value="push">Push In</option>
+
+<option value="pull">Pull Out</option>
+
+<option value="slide">Slider lateral</option>
+
+<option value="orbit">Orbit</option>
+
+<option value="reveal">Reveal</option>
+
+<option value="top">Zenital de preparação</option>
+
+</select>
+
+<label>Duração do plano · segundos</label>
+
+<input id="fdClipDuration"
+type="number"
+min="0.1"
+step="0.1"
+value="8">
+
+<label>Deslocamento da câmera · metros</label>
+
+<input id="fdMoveDistance"
+type="number"
+min="0"
+step="0.01"
+value="0.30">
+
+<label>Raio da órbita · metros</label>
+
+<input id="fdOrbitRadius"
+type="number"
+min="0.01"
+step="0.01"
+value="0.60">
+
+<label>Amplitude orbital · graus</label>
+
+<input id="fdOrbitAngle"
+type="number"
+min="0"
+value="90">
+
+<label>FPS da timeline</label>
+
+<select id="fdTimeline">
+
+<option value="24">24</option>
+
+<option value="25" selected>25</option>
+
+<option value="30">30</option>
+
+<option value="60">60</option>
+
+</select>
+
+<div class="fdGrid">
+
+<div>
+
+<small>Velocidade média da câmera</small>
+
+<div class="fdBig" id="fdMoveSpeed"></div>
+
+</div>
+
+<div>
+
+<small>Velocidade de reprodução</small>
+
+<div class="fdBig" id="fdPlayback"></div>
+
+</div>
+
+</div>
+
+<div class="fdResult">
+
+<p>Duração conformada à timeline:
+
+<strong id="fdFinalDuration"></strong></p>
+
+<p>Distância orbital:
+
+<strong id="fdOrbitDistance"></strong></p>
+
+</div>
+
+<p id="fdMovementAdvice"></p>
+
+<p class="fdWarning">
+
+Velocidades médias teóricas.
+Considere aceleração, frenagem
+e limites do equipamento.
+
+</p>
+
+<h3>Sequência de filmagem</h3>
+
+<div id="fdShotList"></div>
+
+</section>
+
+<section>
+
+<h2>09 · Commercial Delivery</h2>
+
+<label>Formato final</label>
+
+<select id="fdFormat">
+
+<option value="169">16:9 · Vídeo / YouTube</option>
+
+<option value="916">9:16 · Reels / Shorts</option>
+
+<option value="45">4:5 · Instagram</option>
+
+<option value="11">1:1 · Delivery / Redes</option>
+
+<option value="32">3:2 · Fotografia</option>
+
+<option value="43">4:3 · Cardápio digital</option>
+
+<option value="239">2.39:1 · Cinema</option>
+
+</select>
+
+<label>Largura original · pixels</label>
+
+<input id="fdSourceWidth"
+type="number"
+min="2"
+value="6000">
+
+<label>Altura original · pixels</label>
+
+<input id="fdSourceHeight"
+type="number"
+min="2"
+value="4000">
+
+<div class="fdGrid">
+
+<div>
+
+<small>Resolução após recorte</small>
+
+<div class="fdBig" id="fdCropResolution"></div>
+
+</div>
+
+<div>
+
+<small>Área preservada</small>
+
+<div class="fdBig" id="fdCropArea"></div>
+
+</div>
+
+</div>
+
+<svg id="fdCropDiagram"
+viewBox="0 0 340 240"></svg>
+
+<p id="fdDeliveryAdvice"></p>
+
+<p class="fdWarning" id="fdDeliveryWarning"></p>
+
+</section>
+
+<section>
+
+<h2>10 · Shooting Checklist</h2>
+
+<div id="fdChecklist"></div>
+
+<button class="fdButton" id="fdResetChecklist">
+
+Limpar checklist
+
+</button>
+
+</section>
+
+<p style="text-align:center;color:#888;font-size:11px">
+
+Studio Assistant · Food Photography Assistant
+
+<br>
+
+Beta Edition · Early Access
+
+</p>
+
+`;
+
+const el=id=>document.getElementById(id);
+
+const val=id=>el(id).value;
+
+function num(id){
+
+const node=el(id);
+
+if(!node||node.value.trim()==='')return NaN;
+
+return Number(node.value);
+
+}
+
+function put(id,value){
+
+const node=el(id);
+
+if(node)node.textContent=value;
+
+}
+
+function positive(n){
+
+return Number.isFinite(n)&&n>0;
+
+}
+
+function nonnegative(n){
+
+return Number.isFinite(n)&&n>=0;
+
+}
+
+function fmt(n,d=2){
+
+return Number.isFinite(n)?
+
+Number(n.toFixed(d)).toLocaleString(
+
+'pt-BR',
+
+{maximumFractionDigits:d}
+
+):'—';
+
+}
+
+function shutter(t){
+
+if(!positive(t))return '—';
+
+return t>=1?
+
+fmt(t,3)+' s':
+
+'1/'+fmt(1/t,2);
+
+}
+
+const sensors={
+
+canon:{w:22.3,h:14.9,crop:1.6,coc:.019},
+
+apsc:{w:23.6,h:15.7,crop:1.5,coc:.020},
+
+full:{w:36,h:24,crop:1,coc:.030},
+
+m43:{w:17.3,h:13,crop:2,coc:.015}
+
+};
+
+const cameraAdvice={
+
+canon:'Controle manual, RAW e lente adequada. Lentes de 35 mm e 50 mm são bons pontos de partida em APS-C.',
+
+apsc:'Use exposição manual e controle a perspectiva com distância e lente.',
+
+full:'Explore lentes de 50 mm, 85 mm e macro conforme o enquadramento.',
+
+m43:'Considere o campo de visão e a profundidade de campo do formato.',
+
+pocket:'Use o gimbal para movimentos suaves. Prefira a lente principal e confirme a distância mínima de foco.',
+
+action5:'Abertura fixa f/2.8. Priorize planos amplos, POV e preparação zenital.',
+
+action6:'Explore POV, preparação e planos amplos. Confirme abertura, foco e modos disponíveis.',
+
+nano:'Ideal para ângulos discretos e preparação em primeira pessoa. Evite calor excessivo.',
+
+'360':'Use para experiências imersivas e bastidores. Observe costura e distância mínima.',
+
+phone:'Priorize a câmera principal, luz controlada e exposição travada. Evite zoom digital excessivo.'
+
+};
+
+const subjects={
+
+fine:{
+
+name:'Alta gastronomia',
+
+angle:45,
+
+light:135,
+
+ap:5.6,
+
+styling:'Precisão, equilíbrio e espaço negativo.',
+
+plate:'Louça discreta com área livre.',
+
+texture:'Realçar acabamento, molhos e detalhes.',
+
+advice:'Preserve a intenção original do chef e a estrutura do empratamento.'
+
+},
+
+burger:{
+
+name:'Hambúrguer / Sanduíche',
+
+angle:15,
+
+light:90,
+
+ap:5.6,
+
+styling:'Organizar camadas e preservar volume.',
+
+plate:'Prato simples ou superfície neutra.',
+
+texture:'Realçar pão, carne, queijo e vegetais.',
+
+advice:'Fotografe em ângulo baixo para mostrar as camadas. Evite comprimir o alimento.'
+
+},
+
+pizza:{
+
+name:'Pizza',
+
+angle:90,
+
+light:135,
+
+ap:8,
+
+styling:'Distribuição visual equilibrada dos ingredientes.',
+
+plate:'Tábua ou superfície adequada.',
+
+texture:'Realçar borda, queijo e cobertura.',
+
+advice:'Use zenital para a pizza inteira e ângulo baixo para destacar a borda.'
+
+},
+
+pasta:{
+
+name:'Massas / Risoto',
+
+angle:45,
+
+light:135,
+
+ap:5.6,
+
+styling:'Preservar brilho natural e movimento.',
+
+plate:'Prato com contraste adequado.',
+
+texture:'Realçar cremosidade e acabamento.',
+
+advice:'Finalize e fotografe rapidamente para preservar a aparência real do prato.'
+
+},
+
+soup:{
+
+name:'Sopas / Cremes',
+
+angle:75,
+
+light:135,
+
+ap:8,
+
+styling:'Valorizar superfície e guarnição.',
+
+plate:'Tigela com borda limpa.',
+
+texture:'Realçar cremosidade sem reflexos excessivos.',
+
+advice:'Ângulos altos mostram a superfície. Use contraluz lateral para vapor.'
+
+},
+
+meat:{
+
+name:'Carnes',
+
+angle:30,
+
+light:90,
+
+ap:5.6,
+
+styling:'Evidenciar corte e estrutura.',
+
+plate:'Louça neutra ou tábua adequada.',
+
+texture:'Realçar crosta, fibras e suculência.',
+
+advice:'Luz lateral evidencia textura. Preserve o ponto real da carne.'
+
+},
+
+fish:{
+
+name:'Peixes / Frutos do mar',
+
+angle:45,
+
+light:135,
+
+ap:5.6,
+
+styling:'Valorizar frescor e delicadeza.',
+
+plate:'Louça clara ou neutra.',
+
+texture:'Realçar brilho natural e estrutura.',
+
+advice:'Controle reflexos e evite saturação excessiva.'
+
+},
+
+salad:{
+
+name:'Saladas',
+
+angle:60,
+
+light:135,
+
+ap:8,
+
+styling:'Distribuir cores, folhas e volumes.',
+
+plate:'Tigela ou prato de contraste suave.',
+
+texture:'Realçar frescor e diversidade.',
+
+advice:'Fotografe antes que folhas e ervas percam estrutura.'
+
+},
+
+dessert:{
+
+name:'Sobremesas',
+
+angle:45,
+
+light:90,
+
+ap:4,
+
+styling:'Valorizar camadas e acabamento.',
+
+plate:'Louça delicada.',
+
+texture:'Realçar cremosidade e crocância.',
+
+advice:'Planeje o enquadramento antes de servir sobremesas sensíveis à temperatura.'
+
+},
+
+cake:{
+
+name:'Bolos / Confeitaria',
+
+angle:15,
+
+light:90,
+
+ap:5.6,
+
+styling:'Evidenciar altura e camadas.',
+
+plate:'Base simples ou boleira.',
+
+texture:'Realçar cobertura, miolo e decoração.',
+
+advice:'Use ângulo frontal baixo para bolos altos e detalhes em macro.'
+
+},
+
+bread:{
+
+name:'Pães / Panificação',
+
+angle:30,
+
+light:90,
+
+ap:5.6,
+
+styling:'Mostrar cortes e estrutura natural.',
+
+plate:'Tábua ou tecido neutro.',
+
+texture:'Realçar crosta e alvéolos.',
+
+advice:'Luz lateral rasante ajuda a revelar a textura da crosta.'
+
+},
+
+coffee:{
+
+name:'Café / Bebidas quentes',
+
+angle:45,
+
+light:135,
+
+ap:4,
+
+styling:'Preservar espuma e apresentação.',
+
+plate:'Xícara com superfície limpa.',
+
+texture:'Realçar espuma e vapor.',
+
+advice:'Use fundo escuro e contraluz para tornar o vapor mais visível.'
+
+},
+
+drink:{
+
+name:'Drinks / Coquetéis',
+
+angle:15,
+
+light:135,
+
+ap:5.6,
+
+styling:'Organizar gelo, guarnição e transparência.',
+
+plate:'Copo limpo e apropriado.',
+
+texture:'Realçar condensação e líquido.',
+
+advice:'Contraluz difusa destaca transparência. Use placas para controlar reflexos.'
+
+},
+
+wine:{
+
+name:'Vinho / Taças',
+
+angle:0,
+
+light:180,
+
+ap:8,
+
+styling:'Preservar limpeza e simetria.',
+
+plate:'Taça adequada ao vinho.',
+
+texture:'Realçar transparência e contornos.',
+
+advice:'Use difusão atrás da taça e placas pretas ou brancas para desenhar suas bordas.'
+
+},
+
+bottle:{
+
+name:'Garrafas / Embalagens',
+
+angle:0,
+
+light:90,
+
+ap:8,
+
+styling:'Alinhar rótulo e embalagem.',
+
+plate:'Base neutra.',
+
+texture:'Controlar reflexos e legibilidade.',
+
+advice:'Use fontes grandes ou stripboxes para criar reflexos contínuos e controlados.'
+
+},
+
+ingredients:{
+
+name:'Ingredientes',
+
+angle:90,
+
+light:90,
+
+ap:8,
+
+styling:'Organizar formas e cores.',
+
+plate:'Recipientes simples.',
+
+texture:'Realçar características naturais.',
+
+advice:'Use zenital para organização visual e macro para detalhes.'
+
+},
+
+table:{
+
+name:'Mesa posta',
+
+angle:90,
+
+light:135,
+
+ap:8,
+
+styling:'Organizar relações entre pratos e objetos.',
+
+plate:'Conjunto coerente de louças.',
+
+texture:'Equilibrar tecidos e superfícies.',
+
+advice:'Planeje o enquadramento completo antes de posicionar os alimentos.'
+
+},
+
+detail:{
+
+name:'Texturas / Macro',
+
+angle:30,
+
+light:90,
+
+ap:8,
+
+styling:'Isolar o detalhe relevante.',
+
+plate:'Fundo discreto.',
+
+texture:'Priorizar microcontraste.',
+
+advice:'Controle foco, vibração e difração. Considere focus stacking para objetos estáticos.'
+
+}
+
+};
+
+const styles={
+
+natural:{
+
+background:'Madeira clara, pedra ou tecido neutro.',
+
+palette:['#eee6d8','#b9a58b','#75866a','#57473b'],
+
+name:'Neutros naturais',
+
+advice:'Mantenha cores e aparência próximas da realidade.'
+
+},
+
+dark:{
+
+background:'Madeira escura, ardósia ou fundo fosco.',
+
+palette:['#202020','#48352d','#87623e','#c0a16b'],
+
+name:'Escuros e terrosos',
+
+advice:'Use preenchimento negativo e controle a luz que atinge o fundo.'
+
+},
+
+bright:{
+
+background:'Branco, creme ou cinza muito claro.',
+
+palette:['#ffffff','#f2eadf','#d9d9d1','#a9bda2'],
+
+name:'Claros e suaves',
+
+advice:'Use fonte difusa e rebatedor branco. Proteja detalhes nas altas luzes.'
+
+},
+
+rustic:{
+
+background:'Madeira, linho e cerâmica artesanal.',
+
+palette:['#70513a','#ac865c','#d5bd91','#687052'],
+
+name:'Terrosos rústicos',
+
+advice:'Use texturas com moderação para não competir com o alimento.'
+
+},
+
+minimal:{
+
+background:'Superfície lisa com poucos elementos.',
+
+palette:['#f4f1eb','#c8c4ba','#888b83','#343735'],
+
+name:'Neutros minimalistas',
+
+advice:'Retire elementos que não contribuem para a composição.'
+
+},
+
+luxury:{
+
+background:'Pedra, tecido refinado ou superfície escura.',
+
+palette:['#232323','#514238','#c6a36d','#ece5d7'],
+
+name:'Contraste sofisticado',
+
+advice:'Priorize precisão, espaço negativo e reflexos controlados.'
+
+},
+
+commercial:{
+
+background:'Fundo consistente com a identidade da marca.',
+
+palette:['#f5f0e6','#e3b76d','#a44e35','#596e43'],
+
+name:'Cores comerciais de referência',
+
+advice:'Mantenha consistência entre produtos e fidelidade às porções.'
+
+}
+
+};
+
+const actions={
+
+still:{speed:125,advice:'Controle o foco e use tripé quando possível.'},
+
+hands:{speed:250,advice:'Antecipe o movimento das mãos e mantenha o foco na área de trabalho.'},
+
+pour:{speed:500,advice:'Prepare o enquadramento e use recipiente auxiliar para repetir o movimento.'},
+
+steam:{speed:250,advice:'Use contraluz lateral e fundo mais escuro para destacar o vapor.'},
+
+splash:{speed:2000,advice:'Proteja câmera e iluminação. Flash de curta duração pode congelar o movimento.'},
+
+flour:{speed:1000,advice:'Use contraluz e pequenas quantidades. Mantenha partículas longe de chamas e fontes quentes.'},
+
+cut:{speed:500,advice:'Planeje a posição da câmera sem interferir no uso seguro da faca.'},
+
+fire:{speed:500,advice:'Use distância segura, equipamento protegido e controle profissional da chama.'}
+
+};
+
+const movements={
+
+static:'Mantenha a câmera imóvel e deixe o alimento ou as mãos conduzirem o movimento.',
+
+push:'Aproxime-se lentamente para destacar textura e apresentação.',
+
+pull:'Afaste-se para revelar a mesa e o contexto do prato.',
+
+slide:'Desloque lateralmente para criar parallax entre ingredientes e fundo.',
+
+orbit:'Mantenha raio, altura e velocidade consistentes ao redor do prato.',
+
+reveal:'Use um elemento em primeiro plano para revelar gradualmente o alimento.',
+
+top:'Posicione a câmera acima da bancada com suporte adequado e seguro.'
+
+};
+
+const purposes={
+
+editorial:'Crie uma narrativa visual. Combine plano principal, contexto e detalhes.',
+
+menu:'Padronize distância, iluminação, fundo, porção e enquadramento entre os pratos.',
+
+delivery:'Mostre claramente a porção e os ingredientes efetivamente entregues.',
+
+advertising:'Confirme briefing, identidade da marca, espaço para texto e formatos de entrega.',
+
+social:'Planeje versões verticais e horizontais sem comprometer o alimento principal.',
+
+recipe:'Registre ingredientes, etapas, técnicas e resultado final em sequência compreensível.',
+
+portfolio:'Valorize técnica, identidade culinária e acabamento do chef.'
+
+};
+
+const ratios={
+
+169:16/9,
+
+916:9/16,
+
+45:4/5,
+
+11:1,
+
+32:3/2,
+
+43:4/3,
+
+239:2.39
+
+};
+
+let opticalDistance=NaN;
+
+let lastShotKey='';
+
+function updateAngle(){
+
+const a=num('fdAngle')*Math.PI/180;
+
+const table=num('fdTableHeight');
+
+const foodHeight=num('fdFoodHeight')/100;
+
+const distance=num('fdDistance');
+
+if(!nonnegative(table)||
+
+!nonnegative(foodHeight)||
+
+!positive(distance)){
+
+put('fdCameraHeight','—');
+
+put('fdHorizontal','—');
+
+put('fdAngleWarning','Informe medidas válidas.');
+
+el('fdAngleDiagram').innerHTML='';
+
+return;
+
+}
+
+const target=table+foodHeight;
+
+const height=target+distance*Math.sin(a);
+
+const horizontal=distance*Math.cos(a);
+
+put('fdCameraHeight',fmt(height,3)+' m');
+
+put('fdHorizontal',fmt(horizontal,3)+' m');
+
+const scale=Math.min(
+
+180/Math.max(height,.1),
+
+205/Math.max(horizontal,.1)
+
+);
+
+const tx=260;
+
+const ty=235-target*scale;
+
+const cx=tx-horizontal*scale;
+
+const cy=235-height*scale;
+
+const tableY=235-table*scale;
+
+el('fdAngleDiagram').innerHTML=`
+
+<line x1="15" y1="235"
+x2="325" y2="235"
+stroke="#777"/>
+
+<rect x="180" y="${tableY}"
+width="145" height="7"
+fill="#8d745b"/>
+
+<line x1="195" y1="${tableY+7}"
+x2="195" y2="235"
+stroke="#777" stroke-width="4"/>
+
+<line x1="310" y1="${tableY+7}"
+x2="310" y2="235"
+stroke="#777" stroke-width="4"/>
+
+<ellipse cx="${tx}" cy="${tableY-3}"
+rx="36" ry="5"
+fill="#ddd"/>
+
+<circle cx="${tx}" cy="${ty}"
+r="8" fill="#b5d99a"/>
+
+<line x1="${cx}" y1="${cy}"
+x2="${tx}" y2="${ty}"
+stroke="#dca66b"
+stroke-width="2"
+stroke-dasharray="5 4"/>
+
+<rect x="${cx-17}" y="${cy-12}"
+width="34" height="24" rx="5"
+fill="#dca66b"/>
+
+<circle cx="${cx}" cy="${cy}"
+r="7" fill="#191d22"/>
+
+<line x1="30" y1="${cy}"
+x2="30" y2="235"
+stroke="#aaa"
+stroke-dasharray="4 4"/>
+
+<text x="40" y="${Math.max(18,cy-8)}"
+fill="#dca66b" font-size="12">
+
+${fmt(height,2)} m
+
+</text>
+
+<text x="170" y="257"
+text-anchor="middle"
+fill="#ddd" font-size="12">
+
+Câmera · ${val('fdAngle')}°
+
+</text>
+
+<text x="170" y="272"
+text-anchor="middle"
+fill="#aaa" font-size="10">
+
+Vista lateral esquemática
+
+</text>
+
+`;
+
+const deg=num('fdAngle');
+
+put('fdAngleAdvice',
+
+deg===90?
+
+'Zenital: adequado para pratos planos, ingredientes e mesa posta.':
+
+deg<=15?
+
+'Ângulo baixo: valoriza altura, camadas e volume.':
+
+deg>=60?
+
+'Ângulo alto: valoriza a superfície e a distribuição dos elementos.':
+
+'Diagonal: combina superfície, volume e profundidade.');
+
+put('fdAngleWarning',
+
+height>3?
+
+'Altura elevada. Verifique o alcance e a estabilidade do suporte.':
+
+deg>=75?
+
+'Utilize suporte zenital dimensionado para a carga, com fixação e segurança adequadas.':
+
+'Altura calculada até o centro óptico da câmera.');
+
+}
+
+function updateOptics(){
+
+const camera=val('fdCamera');
+
+const sensor=sensors[camera];
+
+el('fdOpticalControls').hidden=!sensor;
+
+el('fdCompactControls').hidden=!!sensor;
+
+opticalDistance=NaN;
+
+if(!sensor){
+
+put('fdCompactAdvice',cameraAdvice[camera]);
+
+return;
+
+}
+
+const f=num('fdLens');
+
+const ap=num('fdAperture');
+
+const width=num('fdFrameWidth')*10;
+
+const vertical=val('fdOrientation')==='vertical';
+
+const sw=vertical?sensor.h:sensor.w;
+
+const sh=vertical?sensor.w:sensor.h;
+
+if(!positive(width)||!positive(f)||!positive(ap)){
+
+['fdOpticalDistance','fdFrameHeight',
+
+'fdDOF','fdEquivalentLens']
+
+.forEach(id=>put(id,'—'));
+
+put('fdLensWarning','Informe valores válidos.');
+
+return;
+
+}
+
+const m=sw/width;
+
+const u=f*(1+1/m);
+
+const K=f*f/(ap*sensor.coc);
+
+const H=K+f;
+
+const near=K*u/(K+u-f);
+
+const far=u>=H?
+
+Infinity:
+
+K*u/(K-u+f);
+
+const dof=far-near;
+
+opticalDistance=u/1000;
+
+put('fdOpticalDistance',
+
+fmt(opticalDistance,3)+' m');
+
+put('fdFrameHeight',
+
+fmt(width*sh/sw/10,1)+' cm');
+
+put('fdDOF',
+
+Number.isFinite(dof)?
+
+fmt(dof/10,2)+' cm':'Infinita ao fundo');
+
+put('fdEquivalentLens',
+
+fmt(f*sensor.crop,1)+' mm');
+
+put('fdLensAdvice',
+
+f<=24?
+
+'Campo amplo. Evite aproximar excessivamente a câmera para não exagerar a perspectiva.':
+
+f<=50?
+
+'Distância focal versátil para pratos, composição e preparação.':
+
+'Distância focal longa, útil para detalhes e isolamento do fundo.');
+
+put('fdLensWarning',
+
+m>=.1?
+
+'Enquadramento próximo. Confirme magnificação máxima e distância mínima de foco da lente. A estimativa óptica pode variar.':
+
+'Distância medida aproximadamente a partir do plano principal da lente. O campo calculado é perpendicular ao eixo óptico, não a área projetada sobre a mesa.');
+
+}
+
+function updateLighting(){
+
+const subject=subjects[val('fdSubject')];
+
+const styleName=val('fdStyle');
+
+const az=num('fdLightPosition')*Math.PI/180;
+
+const angle=num('fdLightAngle')*Math.PI/180;
+
+const distance=num('fdLightDistance');
+
+const table=num('fdTableHeight');
+
+const target=table+num('fdFoodHeight')/100;
+
+const size=num('fdModifierSize')/100;
+
+const fill=val('fdFill');
+
+if(!positive(distance)||
+
+!nonnegative(target)||
+
+!positive(size)){
+
+['fdLightHeight','fdLightDirect',
+
+'fdAngularSize','fdLightQuality']
+
+.forEach(id=>put(id,'—'));
+
+put('fdLightingWarning','Informe medidas válidas.');
+
+el('fdLightTop').innerHTML='';
+
+el('fdLightSide').innerHTML='';
+
+return;
+
+}
+
+const height=target+distance*Math.tan(angle);
+
+const direct=distance/Math.cos(angle);
+
+const angular=2*Math.atan(size/(2*direct))*180/Math.PI;
+
+put('fdLightHeight',fmt(height,3)+' m');
+
+put('fdLightDirect',fmt(direct,3)+' m');
+
+put('fdAngularSize',fmt(angular,1)+'°');
+
+put('fdLightQuality',
+
+angular>=45?
+
+'Fonte relativamente grande':
+
+angular>=20?
+
+'Fonte de tamanho intermediário':
+
+'Fonte relativamente pequena');
+
+const x=170+105*Math.sin(az);
+
+const y=150+105*Math.cos(az);
+
+const rx=170-105*Math.sin(az);
+
+const ry=150-105*Math.cos(az);
+
+let fillDrawing='';
+
+if(fill!=='none'){
+
+const fillColor=
+
+fill==='black'?'#555':
+
+fill==='silver'?'#c2c7ce':
+
+fill==='second'?'#79b9ed':'#eee';
+
+fillDrawing=`
+
+<line x1="${rx}" y1="${ry}"
+x2="170" y2="150"
+stroke="${fillColor}"
+stroke-dasharray="4 4"/>
+
+<rect x="${rx-21}" y="${ry-9}"
+width="42" height="18"
+rx="3" fill="${fillColor}"
+stroke="#999"/>
+
+<text x="${rx}" y="${ry+25}"
+text-anchor="middle"
+fill="#ccc" font-size="10">
+
+${fill==='black'?'NEGATIVO':
+
+fill==='second'?'FILL':'REBATEDOR'}
+
+</text>
+
+`;
+
+}
+
+el('fdLightTop').innerHTML=`
+
+<rect x="65" y="65"
+width="210" height="180"
+rx="12" fill="#30343a"/>
+
+<circle cx="170" cy="150"
+r="42" fill="#e5e0d5"/>
+
+<circle cx="170" cy="150"
+r="30" fill="#a18d62"/>
+
+<circle cx="162" cy="143"
+r="10" fill="#b5d99a"/>
+
+<circle cx="183" cy="157"
+r="8" fill="#c77851"/>
+
+<line x1="${x}" y1="${y}"
+x2="170" y2="150"
+stroke="#dca66b"
+stroke-width="2"
+stroke-dasharray="5 4"/>
+
+<rect x="${x-22}" y="${y-11}"
+width="44" height="22"
+rx="4" fill="#dca66b"/>
+
+<text x="${x}" y="${y-17}"
+text-anchor="middle"
+fill="#dca66b" font-size="11">
+
+KEY
+
+</text>
+
+${fillDrawing}
+
+<rect x="151" y="285"
+width="38" height="25"
+rx="5" fill="#79b9ed"/>
+
+<circle cx="170" cy="297"
+r="7" fill="#191d22"/>
+
+<text x="170" y="328"
+text-anchor="middle"
+fill="#aaa" font-size="11">
+
+CÂMERA · VISTA SUPERIOR
+
+</text>
+
+`;
+
+const scale=Math.min(
+
+175/Math.max(height,.1),
+
+210/distance
+
+);
+
+const px=265;
+
+const py=225-target*scale;
+
+const lx=px-distance*scale;
+
+const ly=225-height*scale;
+
+const tableY=225-table*scale;
+
+el('fdLightSide').innerHTML=`
+
+<line x1="15" y1="225"
+x2="325" y2="225"
+stroke="#777"/>
+
+<rect x="205" y="${tableY}"
+width="115" height="7"
+fill="#8d745b"/>
+
+<circle cx="${px}" cy="${py}"
+r="10" fill="#b5d99a"/>
+
+<rect x="${lx-18}" y="${ly-10}"
+width="36" height="20"
+rx="4" fill="#dca66b"/>
+
+<line x1="${lx}" y1="${ly}"
+x2="${px}" y2="${py}"
+stroke="#dca66b"
+stroke-width="2"
+stroke-dasharray="5 4"/>
+
+<line x1="${lx}" y1="${ly+10}"
+x2="${lx}" y2="225"
+stroke="#777" stroke-width="3"/>
+
+<text x="${lx}" y="${ly-17}"
+text-anchor="middle"
+fill="#dca66b" font-size="12">
+
+${fmt(height,2)} m
+
+</text>
+
+<text x="170" y="246"
+text-anchor="middle"
+fill="#aaa" font-size="11">
+
+Inclinação vertical · ${val('fdLightAngle')}°
+
+</text>
+
+`;
+
+let advice=subject.advice+' ';
+
+if(styleName==='dark'){
+
+advice+='Controle o fundo com placas pretas e luz direcionada.';
+
+}else if(styleName==='bright'){
+
+advice+='Use difusão ampla e preenchimento branco.';
+
+}else{
+
+advice+='Ajuste o preenchimento para preservar volume e textura.';
+
+}
+
+put('fdLightingAdvice',advice);
+
+const warnings=[];
+
+if(height>3){
+
+warnings.push('A luz ultrapassa 3 metros de altura.');
+
+}
+
+if(val('fdModifier')==='bare'){
+
+warnings.push('Sem difusão, a fonte efetiva pode ser menor que o tamanho informado.');
+
+}
+
+if(val('fdLightSource')==='mixed'){
+
+warnings.push('Luzes com temperaturas de cor diferentes podem gerar dominantes difíceis de corrigir.');
+
+}
+
+warnings.push('Diagramas esquemáticos. A vista superior não representa distâncias em escala.');
+
+put('fdLightingWarning',warnings.join(' '));
+
+}
+
+function updateExposure(){
+
+const photo=val('fdMode')==='photo';
+
+const action=val('fdAction');
+
+const a=actions[action];
+
+const subject=subjects[val('fdSubject')];
+
+const source=val('fdLightSource');
+
+const support=val('fdSupport');
+
+const camera=val('fdCamera');
+
+const fps=num('fdFPS');
+
+const angle=num('fdShutterAngle');
+
+const frequency=num('fdFrequency');
+
+let t;
+
+const warnings=[];
+
+if(photo){
+
+t=1/a.speed;
+
+if(action==='still'&&
+
+['tripod','overhead'].includes(support)){
+
+t=1/60;
+
+}
+
+if(source==='flash'){
+
+t=1/125;
+
+warnings.push(
+
+'Confirme a velocidade de sincronismo. Para congelar splash ou partículas, a duração efetiva do flash pode ser mais importante que o obturador.'
+
+);
+
+}
+
+}else{
+
+t=angle/(360*fps);
+
+if(fps===24&&angle===180)t=1/50;
+
+if(['led','mixed'].includes(source)){
+
+const candidates=[];
+
+for(let n=1;n<=12;n++){
+
+const candidate=n/(2*frequency);
+
+if(candidate<=1/fps+1e-9){
+
+candidates.push(candidate);
+
+}
+
+}
+
+if(candidates.length){
+
+t=candidates.reduce((best,candidate)=>
+
+Math.abs(Math.log2(candidate/t))<
+
+Math.abs(Math.log2(best/t))?
+
+candidate:best
+
+);
+
+warnings.push(
+
+'Obturador ajustado como referência para reduzir flicker. Teste a iluminação real.'
+
+);
+
+}else{
+
+warnings.push(
+
+'FPS incompatível com exposição de ciclo completo nesta frequência. Teste flicker.'
+
+);
+
+}
+
+}
+
+if(source==='flash'){
+
+warnings.push(
+
+'Flash fotográfico convencional não substitui iluminação contínua para vídeo.'
+
+);
+
+}
+
+if(['splash','flour','pour'].includes(action)&&fps<50){
+
+warnings.push(
+
+'Considere FPS mais alto para slow motion, desde que haja luz suficiente.'
+
+);
+
+}
+
+}
+
+put('fdShutter',shutter(t));
+
+put('fdSuggestedAp',
+
+camera==='action5'?
+
+'f/2.8 fixa':
+
+sensors[camera]?
+
+'f/'+fmt(subject.ap,1):
+
+'Conforme câmera');
+
+put('fdISO',
+
+photo?
+
+'ISO baixo quando possível; ajuste após medir a exposição':
+
+'ISO base ou menor ISO adequado ao perfil e à luz');
+
+put('fdWB',
+
+source==='window'?
+
+'Medir luz natural; 5600 K como referência inicial':
+
+source==='flash'?
+
+'5500 K como referência inicial':
+
+'Medir a fonte ou usar cartão cinza');
+
+put('fdFocus',
+
+action==='still'?
+
+'Foco preciso no detalhe principal; manual ou AF-S':
+
+'AF contínuo ou foco manual previamente marcado');
+
+put('fdExposureAdvice',a.advice);
+
+warnings.push(
+
+'Exposição sugerida, não medida. Confirme histograma, zebras e capacidade do equipamento.'
+
+);
+
+put('fdExposureWarning',warnings.join(' '));
+
+}
+
+function updateStyling(){
+
+const s=subjects[val('fdSubject')];
+
+const st=styles[val('fdStyle')];
+
+put('fdStyling',s.styling);
+
+put('fdPlate',s.plate);
+
+put('fdBackground',st.background);
+
+put('fdTexture',s.texture);
+
+put('fdPaletteName',st.name);
+
+put('fdStylingAdvice',
+
+st.advice+' Preserve a aparência real dos alimentos e respeite higiene e segurança alimentar.');
+
+el('fdPalette').innerHTML='';
+
+st.palette.forEach(color=>{
+
+const swatch=document.createElement('div');
+
+swatch.style.background=color;
+
+swatch.style.height='42px';
+
+swatch.style.flex='1';
+
+swatch.style.borderRadius='7px';
+
+swatch.style.border='1px solid #555';
+
+el('fdPalette').appendChild(swatch);
+
+});
+
+const comp=val('fdComposition');
+
+let guide='';
+
+let x=170;
+
+let y=130;
+
+let advice='';
+
+if(comp==='thirds'){
+
+x=120;
+
+y=100;
+
+guide=`
+
+<path d="M120 25 V235 M220 25 V235
+M20 95 H320 M20 165 H320"
+stroke="#aaa"
+stroke-dasharray="5 4"/>
+
+`;
+
+advice='Posicione o elemento principal próximo de uma interseção dos terços.';
+
+}else if(comp==='center'){
+
+guide=`
+
+<path d="M170 25 V235 M20 130 H320"
+stroke="#aaa"
+stroke-dasharray="5 4"/>
+
+`;
+
+advice='Composição central funciona bem para pratos simétricos e apresentações precisas.';
+
+}else if(comp==='diagonal'){
+
+guide=`
+
+<path d="M35 220 L305 40"
+stroke="#aaa"
+stroke-dasharray="5 4"/>
+
+<circle cx="65" cy="200"
+r="18" fill="#7c8c70"/>
+
+<circle cx="280" cy="60"
+r="18" fill="#7c8c70"/>
+
+`;
+
+advice='Distribua elementos ao longo de uma diagonal para criar direção visual.';
+
+}else if(comp==='negative'){
+
+x=100;
+
+guide=`
+
+<rect x="185" y="40"
+width="120" height="180"
+rx="5" fill="none"
+stroke="#aaa"
+stroke-dasharray="5 4"/>
+
+<text x="245" y="130"
+text-anchor="middle"
+fill="#aaa" font-size="10">
+
+ESPAÇO LIVRE
+
+</text>
+
+`;
+
+advice='Reserve área para texto, marca ou respiro visual.';
+
+}else{
+
+guide=`
+
+<path d="M170 50 L75 200 L265 200 Z"
+fill="none" stroke="#aaa"
+stroke-dasharray="5 4"/>
+
+<circle cx="75" cy="200"
+r="18" fill="#7c8c70"/>
+
+<circle cx="265" cy="200"
+r="18" fill="#7c8c70"/>
+
+`;
+
+advice='Organize três elementos com pesos visuais equilibrados.';
+
+}
+
+el('fdCompositionDiagram').innerHTML=`
+
+<rect x="20" y="25"
+width="300" height="210"
+rx="7" fill="${st.palette[1]}"/>
+
+${guide}
+
+<circle cx="${x}" cy="${y}"
+r="45" fill="#eee9dd"/>
+
+<circle cx="${x}" cy="${y}"
+r="33" fill="#a08b66"/>
+
+<circle cx="${x-10}" cy="${y-7}"
+r="12" fill="#748760"/>
+
+<circle cx="${x+10}" cy="${y+9}"
+r="10" fill="#bd7050"/>
+
+`;
+
+put('fdCompositionAdvice',advice);
+
+}
+
+function updateMacro(){
+
+const sensor=sensors[val('fdCamera')];
+
+const m=num('fdMagnification');
+
+const ap=num('fdMacroAp');
+
+const depth=num('fdMacroDepth');
+
+const overlap=num('fdOverlap');
+
+if(!sensor||
+
+!positive(m)||
+
+!positive(ap)||
+
+!positive(depth)||
+
+overlap<0||overlap>=1){
+
+['fdMacroField','fdMacroDOF',
+
+'fdEffectiveAp','fdStackFrames',
+
+'fdStackStep']
+
+.forEach(id=>put(id,'—'));
+
+put('fdMacroWarning',
+
+sensor?
+
+'Informe valores válidos.':
+
+'Cálculo disponível para formatos de sensor e magnificação óptica conhecidos.');
+
+return;
+
+}
+
+const field=sensor.w/m;
+
+const effective=ap*(1+m);
+
+const dof=2*ap*sensor.coc*(1+m)/(m*m);
+
+const step=dof*(1-overlap);
+
+const frames=1+Math.ceil(
+
+Math.max(0,depth-dof)/step
+
+);
+
+put('fdMacroField',fmt(field,2)+' mm');
+
+put('fdMacroDOF',fmt(dof,3)+' mm');
+
+put('fdEffectiveAp','f/'+fmt(effective,1));
+
+put('fdStackFrames',fmt(frames,0));
+
+put('fdStackStep',fmt(step,3)+' mm');
+
+put('fdMacroWarning',
+
+(effective>=16?
+
+'A abertura efetiva elevada pode aumentar a difração. ':'')+
+
+'Modelo macro aproximado, assumindo magnificação pupilar igual a 1. Confirme a magnificação real da lente. Focus stacking exige alimento estático e iluminação consistente.');
+
+}
+
+function updateCinema(){
+
+const movement=val('fdMovement');
+
+const duration=num('fdClipDuration');
+
+const distance=num('fdMoveDistance');
+
+const radius=num('fdOrbitRadius');
+
+const angle=num('fdOrbitAngle');
+
+const fps=num('fdFPS');
+
+const timeline=num('fdTimeline');
+
+const validOrbit=positive(radius)&&nonnegative(angle);
+
+const arc=validOrbit?
+
+radius*angle*Math.PI/180:NaN;
+
+let path=distance;
+
+if(['static','top'].includes(movement))path=0;
+
+if(movement==='orbit')path=arc;
+
+put('fdMoveSpeed',
+
+positive(duration)&&nonnegative(path)?
+
+fmt(path/duration*1000,1)+' mm/s':'—');
+
+put('fdOrbitDistance',
+
+validOrbit?fmt(arc,3)+' m':'—');
+
+put('fdPlayback',
+
+fmt(timeline/fps*100,1)+'%');
+
+put('fdFinalDuration',
+
+positive(duration)?
+
+fmt(duration*fps/timeline)+' s':'—');
+
+put('fdMovementAdvice',
+
+movements[movement]+
+
+' A duração final pressupõe conformar todos os frames capturados à timeline.');
+
+const key=val('fdSubject')+'-'+val('fdPurpose');
+
+if(lastShotKey!==key){
+
+lastShotKey=key;
+
+const shots=[
+
+'Plano de apresentação dos ingredientes',
+
+'Plano geral da bancada',
+
+'Detalhe da preparação',
+
+'Movimento das mãos',
+
+'Plano de textura',
+
+'Finalização do prato',
+
+'Hero shot do alimento pronto',
+
+'Plano de encerramento'
+
+];
+
+if(val('fdPurpose')==='menu'){
+
+shots.splice(0,shots.length,
+
+'Plano principal padronizado',
+
+'Plano complementar',
+
+'Detalhe dos ingredientes',
+
+'Conferência da porção e apresentação');
+
+}
+
+if(['drink','wine','coffee'].includes(val('fdSubject'))){
+
+shots.splice(3,0,
+
+'Líquido sendo servido',
+
+'Detalhe do copo ou da taça');
+
+}
+
+el('fdShotList').innerHTML='';
+
+shots.forEach(shot=>{
+
+const row=document.createElement('label');
+
+row.className='fdCheck';
+
+const check=document.createElement('input');
+
+check.type='checkbox';
+
+row.appendChild(check);
+
+row.appendChild(document.createTextNode(shot));
+
+el('fdShotList').appendChild(row);
+
+});
+
+}
+
+}
+
+function updateDelivery(){
+
+const w=Math.floor(num('fdSourceWidth'));
+
+const h=Math.floor(num('fdSourceHeight'));
+
+const ratio=ratios[val('fdFormat')];
+
+put('fdDeliveryAdvice',purposes[val('fdPurpose')]);
+
+if(!positive(w)||!positive(h)||w<2||h<2){
+
+put('fdCropResolution','—');
+
+put('fdCropArea','—');
+
+put('fdDeliveryWarning','Informe resolução válida.');
+
+el('fdCropDiagram').innerHTML='';
+
+return;
+
+}
+
+let cw=w;
+
+let ch=h;
+
+if(w/h>ratio){
+
+cw=h*ratio;
+
+}else{
+
+ch=w/ratio;
+
+}
+
+cw=Math.floor(cw/2)*2;
+
+ch=Math.floor(ch/2)*2;
+
+if(cw<2||ch<2){
+
+put('fdCropResolution','—');
+
+put('fdCropArea','—');
+
+put('fdDeliveryWarning','Resolução insuficiente.');
+
+el('fdCropDiagram').innerHTML='';
+
+return;
+
+}
+
+const area=cw*ch/(w*h)*100;
+
+put('fdCropResolution',
+
+fmt(cw,0)+' × '+fmt(ch,0));
+
+put('fdCropArea',fmt(area,1)+'%');
+
+const scale=Math.min(290/w,185/h);
+
+const sw=w*scale;
+
+const sh=h*scale;
+
+const fw=cw*scale;
+
+const fh=ch*scale;
+
+el('fdCropDiagram').innerHTML=`
+
+<rect x="${(340-sw)/2}"
+y="${(220-sh)/2}"
+width="${sw}" height="${sh}"
+fill="#353b44" stroke="#777"/>
+
+<rect x="${(340-fw)/2}"
+y="${(220-fh)/2}"
+width="${fw}" height="${fh}"
+fill="#8d6949" stroke="#dca66b"
+stroke-width="2"/>
+
+<text x="170" y="230"
+text-anchor="middle"
+fill="#aaa" font-size="10">
+
+Área preservada após recorte central
+
+</text>
+
+`;
+
+put('fdDeliveryWarning',
+
+area<50?
+
+'O recorte elimina mais da metade da imagem. Considere fotografar na orientação final.':
+
+'Confirme as especificações de entrega solicitadas pelo cliente ou plataforma.');
+
+}
+
+function update(){
+
+const subject=subjects[val('fdSubject')];
+
+put('fdSubjectName',subject.name);
+
+put('fdSubjectAdvice',subject.advice);
+
+put('fdCameraAdvice',cameraAdvice[val('fdCamera')]);
+
+updateAngle();
+
+updateOptics();
+
+updateLighting();
+
+updateExposure();
+
+updateStyling();
+
+updateMacro();
+
+updateCinema();
+
+updateDelivery();
+
+}
+
+el('fdApplyAngle').addEventListener('click',()=>{
+
+el('fdAngle').value=
+
+String(subjects[val('fdSubject')].angle);
+
+update();
+
+});
+
+el('fdApplyDistance').addEventListener('click',()=>{
+
+if(positive(opticalDistance)){
+
+el('fdDistance').value=
+
+opticalDistance.toFixed(3);
+
+update();
+
+}
+
+});
+
+el('fdApplyLight').addEventListener('click',()=>{
+
+const subject=subjects[val('fdSubject')];
+
+el('fdLightPosition').value=String(subject.light);
+
+el('fdLightAngle').value=
+
+['wine','drink','bottle'].includes(val('fdSubject'))?
+
+'15':'45';
+
+el('fdFill').value=
+
+val('fdStyle')==='dark'?'black':'white';
+
+el('fdModifier').value='softbox';
+
+update();
+
+});
+
+const checklist=[
+
+'Definir finalidade comercial e briefing.',
+
+'Escolher prato e conceito visual.',
+
+'Selecionar louças e fundo.',
+
+'Organizar ingredientes e utensílios.',
+
+'Preparar iluminação antes de finalizar o alimento.',
+
+'Conferir altura e estabilidade da câmera.',
+
+'Fixar suporte zenital com segurança.',
+
+'Selecionar lente e enquadramento.',
+
+'Conferir foco e profundidade de campo.',
+
+'Controlar reflexos e sombras.',
+
+'Medir exposição.',
+
+'Configurar balanço de branco.',
+
+'Testar flicker para vídeo.',
+
+'Limpar bordas dos pratos e taças.',
+
+'Preservar textura e temperatura adequadas.',
+
+'Manter higiene e segurança alimentar.',
+
+'Fotografar o prato principal.',
+
+'Registrar detalhes e planos complementares.',
+
+'Conferir fidelidade de cores e porções.',
+
+'Verificar formatos de entrega.',
+
+'Criar backup dos arquivos.'
+
+];
+
+checklist.forEach(item=>{
+
+const row=document.createElement('label');
+
+row.className='fdCheck';
+
+const check=document.createElement('input');
+
+check.type='checkbox';
+
+row.appendChild(check);
+
+row.appendChild(document.createTextNode(item));
+
+el('fdChecklist').appendChild(row);
+
+});
+
+el('fdResetChecklist').addEventListener('click',()=>{
+
+food.querySelectorAll('input[type=checkbox]')
+
+.forEach(check=>check.checked=false);
+
+});
+
+food.addEventListener('input',update);
+
+food.addEventListener('change',update);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+
+nav.hidden=false;
+
+[
+
+'studioCamera',
+
+'studioNature',
+
+'studioFilter',
+
+'studioNight',
+
+'studioMacro',
+
+'studioMotion',
+
+'studioStreet',
+
+'studioCinema',
+
+'studioDJI'
+
+].forEach(id=>{
+
+const node=el(id);
+
+if(node)node.hidden=true;
+
+});
+
+food.hidden=false;
+
+update();
+
+window.scrollTo(0,0);
+
+});
+
+const back=el('studioBack');
+
+if(back){
+
+back.addEventListener('click',()=>{
+
+food.hidden=true;
+
+});
+
+}
+
+modules.querySelectorAll('button').forEach(button=>{
+
+if(button!==tile){
+
+button.addEventListener('click',()=>{
+
+food.hidden=true;
+
+});
+
+}
+
+});
+
+update();
+
+})();
+</script>
