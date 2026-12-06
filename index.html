@@ -36904,6 +36904,284 @@ setTimeout(install,1000);
 
 })();
 </script>
-?"Aguardando conferência"
 
-?"":"";
+<script>
+(function(){
+"use strict";
+
+if(document.getElementById("saProgressV44")) return;
+
+const style=document.createElement("style");
+style.id="saProgressV44";
+style.textContent=`
+.saCheckProgress,
+.saFinalProgress,
+#saChecklistDiagnostic,
+#saDiagnosticWindow{
+display:none!important;
+}
+.sa44Progress{
+display:block!important;
+margin:14px 0 20px;
+padding:12px;
+border:1px solid rgba(128,128,128,.25);
+border-radius:10px;
+background:rgba(128,128,128,.06);
+}
+.sa44Header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:9px;
+font-size:13px;
+}
+.sa44Percent{
+font-size:20px;
+font-weight:700;
+}
+.sa44Track{
+height:8px;
+width:100%;
+background:rgba(128,128,128,.22);
+border-radius:10px;
+overflow:hidden;
+}
+.sa44Fill{
+height:100%;
+width:0%;
+border-radius:10px;
+transition:width .25s ease;
+}
+.sa44Status{
+font-size:12px;
+margin-top:8px;
+opacity:.8;
+}
+`;
+
+document.head.appendChild(style);
+
+const entries=new Map();
+
+const modules=[
+"studioNature",
+"studioNight",
+"studioMacro",
+"studioMotion",
+"studioStreet",
+"studioCinema",
+"studioDJI",
+"studioFood",
+"studioSlider"
+];
+
+function getColor(heading){
+const color=getComputedStyle(heading).color;
+const rgb=color.match(/[\d.]+/g);
+
+if(rgb&&rgb.length>=3){
+const values=rgb.slice(0,3).map(Number);
+if(Math.max(...values)-Math.min(...values)>18){
+return color;
+}
+}
+return "#79c5b7";
+}
+
+function addProgress(heading,boxes){
+
+if(!heading||!boxes.length) return;
+if(entries.has(heading)) return;
+
+const color=getColor(heading);
+const progress=document.createElement("div");
+
+progress.className="sa44Progress";
+
+progress.innerHTML=`
+<div class="sa44Header">
+<span class="sa44Count"></span>
+<span class="sa44Percent"></span>
+</div>
+<div class="sa44Track"
+role="progressbar"
+aria-valuemin="0"
+aria-valuemax="100"
+aria-valuenow="0">
+<div class="sa44Fill"></div>
+</div>
+<div class="sa44Status"></div>
+`;
+
+const count=progress.querySelector(".sa44Count");
+const percent=progress.querySelector(".sa44Percent");
+const track=progress.querySelector(".sa44Track");
+const fill=progress.querySelector(".sa44Fill");
+const status=progress.querySelector(".sa44Status");
+
+percent.style.color=color;
+fill.style.background=color;
+
+heading.insertAdjacentElement("afterend",progress);
+
+function refresh(){
+
+const total=boxes.length;
+const completed=boxes.filter(box=>box.checked).length;
+const value=Math.round(completed/total*100);
+
+count.textContent=completed+" de "+total+" itens";
+percent.textContent=value+"%";
+fill.style.width=value+"%";
+track.setAttribute("aria-valuenow",String(value));
+
+if(completed===total){
+status.textContent="Checklist concluído";
+}else if(completed===0){
+status.textContent="Aguardando conferência";
+}else{
+status.textContent=(total-completed)+" itens restantes";
+}
+
+}
+
+entries.set(heading,refresh);
+refresh();
+
+}
+
+function addShotProgress(panel,boxes,id){
+
+if(!boxes.length) return;
+
+let heading=document.getElementById(id);
+
+if(!heading){
+
+const first=boxes[0].closest("label");
+
+if(!first) return;
+
+heading=document.createElement("h3");
+heading.id=id;
+heading.textContent="Progresso dos planos";
+heading.style.fontSize="14px";
+
+first.parentElement.insertBefore(heading,first);
+
+}
+
+addProgress(heading,boxes);
+
+}
+
+function install(){
+
+modules.forEach(id=>{
+
+const panel=document.getElementById(id);
+
+if(!panel) return;
+
+const headings=Array.from(
+panel.querySelectorAll("h2,h3")
+).filter(heading=>
+/check\s*list/i.test(heading.textContent)
+);
+
+headings.forEach(heading=>{
+
+const root=heading.closest("section");
+
+if(!root) return;
+
+let boxes=Array.from(
+root.querySelectorAll('input[type="checkbox"]')
+);
+
+if(id==="studioCinema"){
+boxes=boxes.filter(box=>
+/^ciCheck\d+$/.test(box.id)
+);
+}
+
+addProgress(heading,boxes);
+
+});
+
+});
+
+const cinema=document.getElementById("studioCinema");
+
+if(cinema){
+
+const shots=Array.from(
+cinema.querySelectorAll(
+'input[type="checkbox"][id^="ciShot"]'
+)
+);
+
+addShotProgress(cinema,shots,"sa44CinemaShots");
+
+}
+
+const food=document.getElementById("studioFood");
+
+if(food){
+
+const heading=Array.from(
+food.querySelectorAll("h2,h3")
+).find(node=>
+/check\s*list/i.test(node.textContent)
+);
+
+const production=heading?
+heading.closest("section"):null;
+
+if(production){
+
+const shots=Array.from(
+food.querySelectorAll('input[type="checkbox"]')
+).filter(box=>!production.contains(box));
+
+addShotProgress(food,shots,"sa44FoodShots");
+
+}
+
+}
+
+refreshAll();
+
+}
+
+function refreshAll(){
+
+entries.forEach(refresh=>refresh());
+
+}
+
+document.addEventListener("change",refreshAll);
+
+document.addEventListener("input",refreshAll);
+
+document.addEventListener("click",()=>{
+
+setTimeout(refreshAll,0);
+setTimeout(refreshAll,150);
+
+});
+
+document.addEventListener(
+"visibilitychange",refreshAll
+);
+
+window.addEventListener("pageshow",install);
+
+install();
+
+setTimeout(install,300);
+setTimeout(install,1000);
+
+})();
+</script>
