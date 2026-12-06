@@ -8401,3 +8401,1693 @@ update();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const nature=document.getElementById('studioNature');
+
+if(!nature)return;
+
+const original=Array.from(nature.children);
+
+const panel=document.createElement('section');
+
+panel.innerHTML=`
+
+<h2 style="color:#b5d99a">
+Equipamento
+</h2>
+
+<label>Selecione sua câmera</label>
+
+<select id="natureEquipment">
+
+<option value="canon">Canon EOS R10</option>
+
+<option value="mirrorless">Outras mirrorless</option>
+
+<option value="pocket">DJI Osmo Pocket 4 Pro</option>
+
+<option value="action6">DJI Osmo Action 6</option>
+
+<option value="action5">DJI Osmo Action 5 Pro</option>
+
+<option value="nano">DJI Osmo Nano</option>
+
+<option value="360">DJI Osmo 360</option>
+
+<option value="drone">DJI Drone</option>
+
+</select>
+
+<p id="ndCameraAdvice"></p>
+
+`;
+
+nature.prepend(panel);
+
+const dji=document.createElement('div');
+
+dji.id='natureDJI';
+
+dji.hidden=true;
+
+nature.appendChild(dji);
+
+const style=document.createElement('style');
+
+style.textContent=`
+
+#studioNature [hidden]{
+display:none!important
+}
+
+`;
+
+document.head.appendChild(style);
+
+dji.innerHTML=`
+
+<section>
+
+<h2 style="color:#b5d99a">
+DJI · Nature Shooting
+</h2>
+
+<p id="ndCameraName"
+style="font-size:23px;color:#b5d99a">
+</p>
+
+<label>Modo de captura</label>
+
+<select id="ndMode">
+
+<option value="video">Filmagem</option>
+
+<option value="photo">Fotografia</option>
+
+</select>
+
+<label>Assunto</label>
+
+<select id="ndScene">
+
+<option value="birdstill">Pássaros pousados</option>
+
+<option value="feeding">Pássaros no comedouro</option>
+
+<option value="birdflight">Pássaros em voo</option>
+
+<option value="wings">Movimento rápido das asas</option>
+
+<option value="animal">Animais selvagens</option>
+
+<option value="running">Animais em movimento</option>
+
+<option value="landscape">Paisagens</option>
+
+<option value="waterfall">Cachoeiras e rios</option>
+
+<option value="underwater">Filmagem subaquática</option>
+
+<option value="flower">Flores</option>
+
+<option value="insect">Insetos</option>
+
+<option value="forest">Florestas</option>
+
+<option value="bike">Trilhas e MTB</option>
+
+<option value="sunrise">Nascer e pôr do sol</option>
+
+<option value="aerial">Filmagem aérea</option>
+
+<option value="immersive">Natureza em 360°</option>
+
+</select>
+
+<label>Condições de iluminação</label>
+
+<select id="ndLight">
+
+<option value="sun">Sol intenso</option>
+
+<option value="cloud">Nublado</option>
+
+<option value="shade">Sombra</option>
+
+<option value="deep">Sombra intensa</option>
+
+<option value="gold">Golden Hour</option>
+
+<option value="blue">Blue Hour</option>
+
+<option value="night">Noite</option>
+
+</select>
+
+<label>Posicionamento da câmera</label>
+
+<select id="ndSupport">
+
+<option value="tripod">Tripé</option>
+
+<option value="fixed">Suporte fixo · Comedouro</option>
+
+<option value="hand">Na mão</option>
+
+<option value="body">Peitoral ou suporte corporal</option>
+
+<option value="bike">Suporte na bicicleta</option>
+
+<option value="gimbal">Gimbal</option>
+
+<option value="pole">Bastão</option>
+
+<option value="air">Drone em voo</option>
+
+</select>
+
+<div id="ndVideoOptions">
+
+<label>Objetivo da filmagem</label>
+
+<select id="ndPurpose">
+
+<option value="cinema">Cinematográfico</option>
+
+<option value="natural">Movimento natural</option>
+
+<option value="freeze">Movimento bem definido</option>
+
+<option value="slow">Slow Motion</option>
+
+<option value="lowlight">Baixa luminosidade</option>
+
+</select>
+
+<label>Preferência de FPS</label>
+
+<select id="ndFPS">
+
+<option value="auto">Recomendação automática</option>
+
+<option value="24">24 fps</option>
+
+<option value="25">25 fps</option>
+
+<option value="30">30 fps</option>
+
+<option value="50">50 fps</option>
+
+<option value="60">60 fps</option>
+
+<option value="100">100 fps</option>
+
+<option value="120">120 fps</option>
+
+</select>
+
+<label>FPS da edição final</label>
+
+<select id="ndTimeline">
+
+<option value="24">24 fps</option>
+
+<option value="25">25 fps</option>
+
+<option value="30" selected>30 fps</option>
+
+<option value="60">60 fps</option>
+
+</select>
+
+<label>Ângulo do obturador</label>
+
+<select id="ndAngle">
+
+<option value="90">90° · Movimento definido</option>
+
+<option value="180" selected>180° · Cinematográfico</option>
+
+<option value="270">270° · Desfoque intenso</option>
+
+<option value="360">360° · Desfoque máximo</option>
+
+</select>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">
+Configuração inicial
+</h2>
+
+<p>Resolução de referência</p>
+
+<strong id="ndResolution"
+style="font-size:26px;color:#b5d99a">
+</strong>
+
+<div id="ndFPSResult">
+
+<p>Quadros por segundo</p>
+
+<strong id="ndFPSValue"
+style="font-size:32px;color:#b5d99a">
+</strong>
+
+<p>Potencial de câmera lenta</p>
+
+<strong id="ndSlow"
+style="font-size:28px;color:#b5d99a">
+</strong>
+
+</div>
+
+<p>Obturador</p>
+
+<strong id="ndShutter"
+style="font-size:36px;color:#b5d99a">
+</strong>
+
+<p>Abertura</p>
+
+<strong id="ndAperture"></strong>
+
+<p>ISO</p>
+
+<strong id="ndISO"
+style="font-size:24px;color:#b5d99a">
+</strong>
+
+<p>Compensação de exposição</p>
+
+<strong id="ndEV"></strong>
+
+<p>Balanço de branco inicial</p>
+
+<strong id="ndWB"
+style="font-size:28px;color:#b5d99a">
+</strong>
+
+<p>Perfil de cor ou formato</p>
+
+<strong id="ndColor"></strong>
+
+<p>Textura e redução de ruído</p>
+
+<strong id="ndTexture"></strong>
+
+<p id="ndExposureWarning"
+style="color:#efbd70">
+</p>
+
+<small>
+
+As configurações são referências iniciais.
+
+Confirme a disponibilidade de cada recurso
+no modelo, modo e firmware utilizados.
+
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">
+Estabilização e campo de visão
+</h2>
+
+<p>Estabilização</p>
+
+<strong id="ndStabilization"></strong>
+
+<p>Campo de visão</p>
+
+<strong id="ndFOV"></strong>
+
+<p>Foco</p>
+
+<strong id="ndFocus"></strong>
+
+<p>Posicionamento</p>
+
+<strong id="ndPosition"></strong>
+
+<p id="ndMotionWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+<div id="ndFeederBox" hidden>
+
+<section>
+
+<h2 style="color:#b5d99a">
+Bird Feeder Assistant
+</h2>
+
+<p>
+
+Configurações para câmeras próximas
+ao comedouro de pássaros.
+
+</p>
+
+<label>Distância entre câmera e pássaro · cm</label>
+
+<input id="ndBirdDistance"
+type="number"
+min="5"
+max="500"
+step="5"
+value="50">
+
+<label>Comportamento predominante</label>
+
+<select id="ndBehavior">
+
+<option value="still">Pousado e relativamente imóvel</option>
+
+<option value="feeding">Alimentação e movimento da cabeça</option>
+
+<option value="arrival">Chegada e saída do comedouro</option>
+
+<option value="wings">Movimento das asas</option>
+
+</select>
+
+<label>Posição da câmera</label>
+
+<select id="ndFeederPosition">
+
+<option value="outside">Externa · Próxima ao comedouro</option>
+
+<option value="inside">Interna · Atrás do vidro</option>
+
+<option value="above">Superior</option>
+
+<option value="side">Lateral</option>
+
+</select>
+
+<label>Iluminação do comedouro</label>
+
+<select id="ndFeederLight">
+
+<option value="same">Conforme iluminação geral</option>
+
+<option value="shade">Sombra constante</option>
+
+<option value="sun">Sol direto</option>
+
+<option value="variable">Alternância entre sol e sombra</option>
+
+</select>
+
+<p>Obturador para registrar detalhes do movimento</p>
+
+<strong id="ndBirdShutter"
+style="font-size:34px;color:#b5d99a">
+</strong>
+
+<p>FPS de referência para filmagem</p>
+
+<strong id="ndBirdFPS"
+style="font-size:28px;color:#b5d99a">
+</strong>
+
+<p id="ndBirdAdvice"></p>
+
+<p id="ndDistanceWarning"
+style="color:#efbd70">
+</p>
+
+<p id="ndGlassAdvice"></p>
+
+<p id="ndFeederLightAdvice"></p>
+
+<svg viewBox="0 0 340 220"
+style="width:100%;height:auto">
+
+<rect x="18" y="65"
+width="55" height="38"
+rx="7"
+fill="#24272c"
+stroke="#b5d99a"
+stroke-width="2"/>
+
+<circle cx="45" cy="84"
+r="13"
+fill="none"
+stroke="#b5d99a"
+stroke-width="2"/>
+
+<path d="M73 73L245 40
+M73 95L245 145"
+stroke="#b5d99a"
+stroke-dasharray="5 5"
+opacity=".5"/>
+
+<path d="M105 145H310"
+stroke="#aaa"
+stroke-width="4"/>
+
+<ellipse cx="238" cy="110"
+rx="30" ry="22"
+fill="#b5d99a"
+fill-opacity=".35"
+stroke="#b5d99a"/>
+
+<circle cx="260" cy="87"
+r="15"
+fill="#b5d99a"/>
+
+<path d="M274 84L291 89L274 94Z"
+fill="#efbd70"/>
+
+<circle cx="265" cy="83"
+r="2.5"
+fill="#15171a"/>
+
+<path d="M225 129V145
+M245 129V145"
+stroke="#efbd70"
+stroke-width="2"/>
+
+<path d="M45 110V175
+M238 150V175
+M45 175H238"
+stroke="#b5d99a"
+stroke-dasharray="4 4"/>
+
+<text x="142" y="197"
+id="ndBirdDiagramDistance"
+fill="#b5d99a"
+font-size="14"
+text-anchor="middle">
+</text>
+
+<text x="170" y="215"
+fill="#aaa"
+font-size="10"
+text-anchor="middle">
+
+Representação esquemática
+
+</text>
+
+</svg>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#b5d99a">
+Filtros ND e ND/PL
+</h2>
+
+<p>
+
+Meça a exposição correta sem filtro,
+mantendo o ISO e a abertura selecionados.
+
+</p>
+
+<label>Obturador medido sem filtro</label>
+
+<select id="ndBase">
+
+<option value="8000">1/8000</option>
+
+<option value="4000">1/4000</option>
+
+<option value="2000">1/2000</option>
+
+<option value="1000" selected>1/1000</option>
+
+<option value="500">1/500</option>
+
+<option value="250">1/250</option>
+
+<option value="125">1/125</option>
+
+<option value="100">1/100</option>
+
+<option value="60">1/60</option>
+
+<option value="50">1/50</option>
+
+<option value="30">1/30</option>
+
+</select>
+
+<p>Obturador desejado</p>
+
+<strong id="ndTarget"
+style="font-size:26px;color:#b5d99a">
+</strong>
+
+<p>Redução de luz necessária</p>
+
+<strong id="ndStops"
+style="font-size:28px;color:#b5d99a">
+</strong>
+
+<p>Filtro de referência</p>
+
+<strong id="ndFilter"
+style="font-size:36px;color:#b5d99a">
+</strong>
+
+<p id="ndFilterAdvice"></p>
+
+<p id="ndFilterWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">
+Composição e técnica
+</h2>
+
+<p id="ndComposition"></p>
+
+<p id="ndCameraTips"></p>
+
+<p id="ndLightTips"></p>
+
+<p id="ndSceneWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">
+Checklist de natureza
+</h2>
+
+<label>
+<input type="checkbox">
+Baterias carregadas
+</label>
+
+<label>
+<input type="checkbox">
+Cartões de memória disponíveis
+</label>
+
+<label>
+<input type="checkbox">
+Lentes limpas
+</label>
+
+<label>
+<input type="checkbox">
+Fixação segura da câmera
+</label>
+
+<label>
+<input type="checkbox">
+Distância mínima de foco conferida
+</label>
+
+<label>
+<input type="checkbox">
+Obturador e FPS conferidos
+</label>
+
+<label>
+<input type="checkbox">
+Perfil de cor conferido
+</label>
+
+<label>
+<input type="checkbox">
+Balanço de branco conferido
+</label>
+
+<label>
+<input type="checkbox">
+Estabilização conferida
+</label>
+
+<label>
+<input type="checkbox">
+Filtro adequado
+</label>
+
+<label>
+<input type="checkbox">
+Teste de exposição realizado
+</label>
+
+<label>
+<input type="checkbox">
+Proteção contra água e poeira conferida
+</label>
+
+<label>
+<input type="checkbox">
+Distância segura dos animais
+</label>
+
+<label>
+<input type="checkbox">
+Respeito às regras da reserva natural
+</label>
+
+</section>
+
+`;
+
+function el(id){
+
+return document.getElementById(id);
+
+}
+
+function put(id,value){
+
+el(id).textContent=value;
+
+}
+
+function fmt(n,d=1){
+
+if(!Number.isFinite(n))return '—';
+
+return Number(n.toFixed(d))
+.toString().replace('.',',');
+
+}
+
+const cameras={
+
+canon:{
+
+name:'Canon EOS R10',
+
+advice:'Fotografia e filmagem de natureza com lentes intercambiáveis.'
+
+},
+
+mirrorless:{
+
+name:'Mirrorless',
+
+advice:'Calculadoras ópticas e configurações para câmeras com lentes intercambiáveis.'
+
+},
+
+pocket:{
+
+name:'DJI Osmo Pocket 4 Pro',
+
+advice:'Filmagens suaves de paisagens, animais próximos e detalhes.',
+
+aperture:'Conforme a abertura disponível no equipamento.',
+
+stabilization:'Gimbal mecânico.',
+
+fov:'Campo de visão nativo. Evite zoom digital excessivo.',
+
+focus:'Autofoco ou foco fixado no assunto, quando disponível.',
+
+tips:'Proteja o gimbal contra impactos, chuva e poeira. Não utilize submersa sem proteção específica compatível.'
+
+},
+
+action6:{
+
+name:'DJI Osmo Action 6',
+
+advice:'Comedouro, trilhas, MTB, água e perspectivas próximas.',
+
+aperture:'Selecione a abertura disponível conforme luz e profundidade de campo.',
+
+stabilization:'Estabilização eletrônica compatível com o modo.',
+
+fov:'Amplo ou corrigido conforme a composição.',
+
+focus:'Confira a distância mínima de foco e a nitidez do assunto.',
+
+tips:'Utilize suporte firme e confira a vedação antes de exposição à água.'
+
+},
+
+action5:{
+
+name:'DJI Osmo Action 5 Pro',
+
+advice:'Comedouro, atividades externas e filmagens dinâmicas.',
+
+aperture:'Fixa · f/2.8',
+
+stabilization:'RockSteady ou estabilização compatível.',
+
+fov:'Amplo para ação. Corrigido para paisagens, quando disponível.',
+
+focus:'Foco fixo. Respeite a distância mínima de foco.',
+
+tips:'Evite aproximação excessiva do assunto e confira a nitidez antes de gravar.'
+
+},
+
+nano:{
+
+name:'DJI Osmo Nano',
+
+advice:'Perspectivas discretas, comedouro e filmagens próximas.',
+
+aperture:'Abertura fixa do equipamento.',
+
+stabilization:'Estabilização eletrônica, quando disponível.',
+
+fov:'Campo amplo para perspectivas próximas.',
+
+focus:'Confira a distância mínima de foco do equipamento.',
+
+tips:'Confira a fixação magnética, a autonomia e a temperatura durante gravações prolongadas.'
+
+},
+
+'360':{
+
+name:'DJI Osmo 360',
+
+advice:'Paisagens imersivas e liberdade de reenquadramento.',
+
+aperture:'Abertura fixa das lentes.',
+
+stabilization:'Estabilização e nivelamento compatíveis com a captura.',
+
+fov:'Captura esférica no modo 360°.',
+
+focus:'Confira a distância mínima e as zonas de costura.',
+
+tips:'Mantenha ambas as lentes limpas e protegidas. Evite assuntos próximos à zona de costura.'
+
+},
+
+drone:{
+
+name:'DJI Drone',
+
+advice:'Paisagens aéreas e movimentos cinematográficos.',
+
+aperture:'Depende do modelo e da câmera selecionada.',
+
+stabilization:'Gimbal e estabilização do drone.',
+
+fov:'Conforme a câmera e distância focal disponíveis.',
+
+focus:'Autofoco ou foco manual, conforme o modelo.',
+
+tips:'Confira vento, autonomia, retorno automático, espaço aéreo e regras locais.'
+
+}
+
+};
+
+const scenes={
+
+birdstill:{
+
+speed:250,
+
+fps:30,
+
+position:'Tripé ou suporte fixo, na altura do pássaro.',
+
+composition:'Procure fundo limpo e espaço na direção do olhar.'
+
+},
+
+feeding:{
+
+speed:500,
+
+fps:60,
+
+position:'Suporte fixo próximo ao comedouro, sem interferir na alimentação.',
+
+composition:'Enquadre o pássaro e preserve espaço para movimentos da cabeça.'
+
+},
+
+birdflight:{
+
+speed:2000,
+
+fps:60,
+
+position:'Posição que permita acompanhar a trajetória.',
+
+composition:'Deixe espaço na direção do voo.'
+
+},
+
+wings:{
+
+speed:2000,
+
+fps:120,
+
+position:'Suporte firme e enquadramento amplo.',
+
+composition:'Preserve espaço suficiente para a abertura das asas.'
+
+},
+
+animal:{
+
+speed:500,
+
+fps:30,
+
+position:'Mantenha distância segura e evite perturbar o animal.',
+
+composition:'Inclua o habitat para contextualizar o comportamento.'
+
+},
+
+running:{
+
+speed:1000,
+
+fps:60,
+
+position:'Suporte estável ou acompanhamento controlado.',
+
+composition:'Deixe espaço na direção do deslocamento.'
+
+},
+
+landscape:{
+
+speed:125,
+
+fps:24,
+
+position:'Tripé ou movimento lento e controlado.',
+
+composition:'Explore primeiro plano, plano intermediário e fundo.'
+
+},
+
+waterfall:{
+
+speed:250,
+
+fps:30,
+
+position:'Tripé firme, protegido contra respingos.',
+
+composition:'Explore o movimento da água e os elementos ao redor.'
+
+},
+
+underwater:{
+
+speed:500,
+
+fps:60,
+
+position:'Proteção subaquática compatível e suporte seguro.',
+
+composition:'Aproxime-se somente dentro dos limites seguros e ópticos.'
+
+},
+
+flower:{
+
+speed:250,
+
+fps:30,
+
+position:'Tripé baixo ou suporte estável.',
+
+composition:'Observe luz lateral, textura e separação do fundo.'
+
+},
+
+insect:{
+
+speed:1000,
+
+fps:60,
+
+position:'Suporte estável, sem perturbar o inseto.',
+
+composition:'Observe a distância mínima de foco. Uma câmera de ação não substitui uma lente macro.'
+
+},
+
+forest:{
+
+speed:125,
+
+fps:24,
+
+position:'Tripé ou movimento suave entre as árvores.',
+
+composition:'Explore camadas, linhas naturais e raios de luz.'
+
+},
+
+bike:{
+
+speed:1000,
+
+fps:60,
+
+position:'Suporte seguro na bicicleta ou no corpo.',
+
+composition:'Preserve o horizonte e a visibilidade da trilha.'
+
+},
+
+sunrise:{
+
+speed:125,
+
+fps:24,
+
+position:'Tripé ou movimento cinematográfico lento.',
+
+composition:'Explore silhuetas, cores e transições de luminosidade.'
+
+},
+
+aerial:{
+
+speed:500,
+
+fps:30,
+
+position:'Drone autorizado, com trajetória planejada.',
+
+composition:'Explore perspectivas elevadas, padrões e profundidade.'
+
+},
+
+immersive:{
+
+speed:250,
+
+fps:30,
+
+position:'Bastão ou suporte estável compatível.',
+
+composition:'Observe o ambiente em todas as direções e planeje o reenquadramento.'
+
+}
+
+};
+
+const lights={
+
+sun:{
+
+wb:5600,
+
+iso:'ISO mínimo disponível',
+
+tips:'Proteja as altas luzes e avalie o uso de filtro ND.'
+
+},
+
+cloud:{
+
+wb:6500,
+
+iso:'ISO baixo, conforme exposição',
+
+tips:'A luz difusa favorece detalhes de penas, pelos e vegetação.'
+
+},
+
+shade:{
+
+wb:7500,
+
+iso:'ISO conforme exposição',
+
+tips:'Evite ND desnecessário. Confira detalhes nas sombras.'
+
+},
+
+deep:{
+
+wb:7500,
+
+iso:'ISO conforme exposição e ruído',
+
+tips:'Priorize luminosidade e reduza o FPS quando o movimento permitir.'
+
+},
+
+gold:{
+
+wb:5500,
+
+iso:'ISO baixo a moderado',
+
+tips:'Explore luz lateral, contraluz e tons quentes.'
+
+},
+
+blue:{
+
+wb:4500,
+
+iso:'ISO conforme exposição',
+
+tips:'Use suporte estável e evite movimentos bruscos.'
+
+},
+
+night:{
+
+wb:4000,
+
+iso:'ISO conforme exposição e ruído',
+
+tips:'Evite ND e confira a qualidade do modo noturno disponível.'
+
+}
+
+};
+
+const behaviors={
+
+still:{
+
+speed:250,
+
+fps:30,
+
+advice:'Priorize detalhes das penas e exposição adequada.'
+
+},
+
+feeding:{
+
+speed:500,
+
+fps:60,
+
+advice:'Obturadores mais rápidos ajudam a definir movimentos da cabeça e do bico.'
+
+},
+
+arrival:{
+
+speed:1000,
+
+fps:60,
+
+advice:'Deixe espaço para aproximação e saída do pássaro.'
+
+},
+
+wings:{
+
+speed:2000,
+
+fps:120,
+
+advice:'FPS elevado permite câmera lenta. Obturadores rápidos ajudam a registrar detalhes das asas, mas exigem mais luz.'
+
+}
+
+};
+
+const filters=[
+
+{factor:1,name:'Sem ND'},
+
+{factor:2,name:'ND2'},
+
+{factor:4,name:'ND4'},
+
+{factor:8,name:'ND8'},
+
+{factor:16,name:'ND16'},
+
+{factor:32,name:'ND32'},
+
+{factor:64,name:'ND64'},
+
+{factor:128,name:'ND128'},
+
+{factor:256,name:'ND256'},
+
+{factor:512,name:'ND512'},
+
+{factor:1000,name:'ND1000'}
+
+];
+
+function updateNatureDJI(){
+
+const model=el('natureEquipment').value;
+
+const camera=cameras[model];
+
+const isDJI=
+model!=='canon'&&model!=='mirrorless';
+
+original.forEach(section=>{
+
+section.hidden=isDJI;
+
+});
+
+dji.hidden=!isDJI;
+
+put('ndCameraAdvice',camera.advice);
+
+if(!isDJI){
+
+if(model==='canon'){
+
+const sensor=el('natSensor');
+
+if(sensor&&sensor.value!=='1.6'){
+
+sensor.value='1.6';
+
+sensor.dispatchEvent(
+new Event('change',{bubbles:true})
+);
+
+}
+
+}
+
+return;
+
+}
+
+const mode=el('ndMode').value;
+
+const video=mode==='video';
+
+const scene=el('ndScene').value;
+
+const light=el('ndLight').value;
+
+const support=el('ndSupport').value;
+
+const purpose=el('ndPurpose').value;
+
+const fpsChoice=el('ndFPS').value;
+
+const timeline=Number(
+el('ndTimeline').value
+);
+
+const angle=Number(
+el('ndAngle').value
+);
+
+const s=scenes[scene];
+
+const l=lights[light];
+
+const feeder=
+['birdstill','feeding','wings'].includes(scene)||
+support==='fixed';
+
+const behavior=behaviors[
+el('ndBehavior').value
+];
+
+const lowlight=
+['deep','blue','night'].includes(light)||
+purpose==='lowlight';
+
+const fast=
+['birdflight','wings','running','bike']
+.includes(scene);
+
+const fixed=
+['tripod','fixed'].includes(support);
+
+el('ndVideoOptions').hidden=!video;
+
+el('ndFPSResult').hidden=!video;
+
+el('ndFeederBox').hidden=!feeder;
+
+let fps=s.fps;
+
+if(feeder&&scene!=='wings'){
+
+fps=behavior.fps;
+
+}
+
+if(purpose==='slow'){
+
+fps=120;
+
+}
+
+if(purpose==='cinema'&&!fast&&!feeder){
+
+fps=24;
+
+}
+
+if(lowlight&&purpose!=='slow'){
+
+fps=30;
+
+}
+
+if(fpsChoice!=='auto'){
+
+fps=Number(fpsChoice);
+
+}
+
+let denominator=s.speed;
+
+if(video){
+
+denominator=360*fps/angle;
+
+if(fps===24&&angle===180){
+
+denominator=50;
+
+}
+
+if(purpose==='freeze'){
+
+denominator=Math.max(
+denominator,
+feeder?behavior.speed:s.speed
+);
+
+}
+
+if(
+!fixed&&
+['action6','action5','nano','360']
+.includes(model)&&
+fast&&!lowlight
+){
+
+denominator=Math.max(
+denominator,100
+);
+
+}
+
+}else if(feeder){
+
+denominator=scene==='wings'
+?2000
+:behavior.speed;
+
+}
+
+const exposure=1/denominator;
+
+put('ndCameraName',camera.name);
+
+put('ndResolution',
+
+video
+?model==='360'
+?'360° · Maior resolução compatível com o FPS'
+:'4K, se disponível no modo e FPS escolhidos'
+:'Maior resolução fotográfica adequada ao assunto, se disponível'
+
+);
+
+put('ndFPSValue',fps+' fps');
+
+const slow=fps/timeline;
+
+put('ndSlow',
+
+slow>1
+?fmt(slow,2)+'x mais lento · Interpretando todos os quadros'
+:slow===1
+?'Velocidade normal'
+:'FPS de captura inferior ao FPS da edição'
+
+);
+
+put('ndShutter',
+
+'1/'+fmt(denominator)+' s'
+
+);
+
+put('ndAperture',camera.aperture);
+
+put('ndISO',l.iso);
+
+put('ndEV',
+
+light==='sun'
+?'−0,3 EV como teste em exposição automática'
+:'0 EV como ponto de partida em exposição automática'
+
+);
+
+put('ndWB',l.wb+' K');
+
+put('ndColor',
+
+video
+?lowlight
+?'Normal ou Log, conforme exposição e modo disponível.'
+:'D-Log M, se disponível no modo selecionado.'
+:'RAW, quando disponível; caso contrário, JPEG.'
+
+);
+
+put('ndTexture',
+
+lowlight
+?'Redução de ruído moderada. Preserve detalhes finos.'
+:'Textura e nitidez moderadas. Evite processamento excessivo.'
+
+);
+
+let exposureWarning=
+'Confirme os limites de resolução, FPS, obturador e perfil de cor do equipamento.';
+
+if(video&&fps>=100){
+
+exposureWarning+=
+' FPS elevado exige mais luz e pode limitar outros recursos.';
+
+}
+
+if(lowlight&&denominator>=500){
+
+exposureWarning+=
+' O obturador rápido pode exigir ISO elevado e produzir ruído.';
+
+}
+
+if(video&&purpose==='freeze'){
+
+exposureWarning+=
+' Obturadores rápidos produzem movimento mais definido, porém menos fluido.';
+
+}
+
+put('ndExposureWarning',exposureWarning);
+
+put('ndStabilization',
+
+fixed&&model!=='pocket'&&model!=='drone'
+?'Considere desligar a estabilização eletrônica em suporte imóvel, se o modo permitir.'
+:camera.stabilization
+
+);
+
+put('ndFOV',camera.fov);
+
+put('ndFocus',camera.focus);
+
+put('ndPosition',s.position);
+
+let motionWarning='';
+
+if(fast&&!fixed&&model!=='pocket'){
+
+motionWarning=
+'Obturadores lentos podem prejudicar a estabilização eletrônica durante movimentos rápidos.';
+
+}
+
+if(model==='pocket'&&support==='bike'){
+
+motionWarning=
+'Evite vibrações e impactos que possam danificar o gimbal. Prefira uma câmera de ação para MTB.';
+
+}
+
+put('ndMotionWarning',motionWarning);
+
+const birdDistance=el('ndBirdDistance').valueAsNumber;
+
+const validDistance=
+Number.isFinite(birdDistance)&&
+birdDistance>=5&&birdDistance<=500;
+
+put('ndBirdShutter',
+
+'1/'+behavior.speed+' s'
+
+);
+
+put('ndBirdFPS',
+
+behavior.fps+' fps'
+
+);
+
+put('ndBirdAdvice',behavior.advice);
+
+put('ndBirdDiagramDistance',
+
+validDistance
+?fmt(birdDistance)+' cm'
+:'Distância inválida'
+
+);
+
+let distanceWarning=
+'Confira a distância mínima de foco específica da câmera e do modo utilizado.';
+
+if(!validDistance){
+
+distanceWarning=
+'Informe uma distância válida entre 5 e 500 cm.';
+
+}else if(birdDistance<30){
+
+distanceWarning+=
+' A câmera está muito próxima. Há risco de perda de foco e distorção.';
+
+}
+
+if(model==='360'){
+
+distanceWarning+=
+' Assuntos próximos podem apresentar problemas de costura.';
+
+}
+
+put('ndDistanceWarning',distanceWarning);
+
+const feederPosition=el('ndFeederPosition').value;
+
+put('ndGlassAdvice',
+
+feederPosition==='inside'
+?'Atrás do vidro: limpe ambas as superfícies, aproxime a lente do vidro e reduza reflexos internos.'
+:feederPosition==='above'
+?'Posição superior: mantenha espaço para movimentos das asas.'
+:feederPosition==='side'
+?'Posição lateral: favorece detalhes do bico, dos olhos e das penas.'
+:'Posição externa: proteja a câmera e mantenha o acesso ao comedouro livre.'
+
+);
+
+const feederLight=el('ndFeederLight').value;
+
+const feederAdvice={
+
+same:'Utilize a iluminação geral selecionada como referência.',
+
+shade:'Sombra constante: evite ND desnecessário e monitore o ISO.',
+
+sun:'Sol direto: proteja as altas luzes e observe a temperatura da câmera.',
+
+variable:'Sol e sombra: considere ISO Auto, se disponível, e monitore mudanças de exposição.'
+
+};
+
+put('ndFeederLightAdvice',
+
+feederAdvice[feederLight]
+
+);
+
+const base=Number(
+el('ndBase').value
+);
+
+const factor=base*exposure;
+
+const stops=Math.log2(factor);
+
+const closest=filters.reduce((a,b)=>
+
+Math.abs(Math.log2(b.factor/factor))<
+Math.abs(Math.log2(a.factor/factor))
+?b:a
+
+);
+
+put('ndTarget',
+
+'1/'+fmt(denominator)+' s'
+
+);
+
+put('ndStops',
+
+factor>1
+?fmt(stops,2)+' stops'
+:'0 stops'
+
+);
+
+put('ndFilter',
+
+factor>1
+?closest.name
+:'Sem ND'
+
+);
+
+put('ndFilterAdvice',
+
+factor>1
+?'Fator calculado: '+fmt(factor,2)+
+'x. Confira a exposição com o filtro instalado.'
+:'Não é necessário reduzir a luz para atingir este obturador.'
+
+);
+
+let filterWarning='';
+
+if(factor<1){
+
+filterWarning=
+'É necessária mais luz ou uma alteração de ISO, abertura ou obturador.';
+
+}
+
+if(factor>1000){
+
+filterWarning+=
+' O resultado ultrapassa a faixa de filtros da tabela.';
+
+}
+
+if(lowlight){
+
+filterWarning+=
+' Evite filtros ND desnecessários em baixa luminosidade.';
+
+}
+
+if(model==='360'){
+
+filterWarning+=
+' Utilize apenas acessórios compatíveis com captura 360°.';
+
+}
+
+if(['waterfall','underwater','landscape']
+.includes(scene)){
+
+filterWarning+=
+' ND/PL pode ajudar a controlar reflexos, mas seu efeito depende do ângulo da luz.';
+
+}
+
+put('ndFilterWarning',filterWarning);
+
+put('ndComposition',s.composition);
+
+put('ndCameraTips',camera.tips);
+
+put('ndLightTips',l.tips);
+
+let sceneWarning='';
+
+if(scene==='underwater'){
+
+sceneWarning=
+'Confirme a resistência à água, a profundidade permitida e a necessidade de caixa estanque para o equipamento.';
+
+}
+
+if(scene==='aerial'&&model!=='drone'){
+
+sceneWarning=
+'Para filmagem aérea, selecione um drone adequado e autorizado.';
+
+}
+
+if(scene==='immersive'&&model!=='360'){
+
+sceneWarning=
+'Para captura esférica completa, selecione a câmera 360°.';
+
+}
+
+if(model==='drone'){
+
+sceneWarning+=
+' Não aproxime o drone de animais ou ninhos. Respeite as restrições de voo e as regras da reserva.';
+
+}
+
+if(['birdflight','animal','running']
+.includes(scene)&&model!=='drone'){
+
+sceneWarning+=
+' Câmeras de campo amplo podem não oferecer alcance suficiente para animais distantes. Considere a Canon com teleobjetiva.';
+
+}
+
+put('ndSceneWarning',sceneWarning);
+
+}
+
+el('natureEquipment').addEventListener(
+'change',updateNatureDJI
+);
+
+dji.addEventListener(
+'input',updateNatureDJI
+);
+
+dji.addEventListener(
+'change',updateNatureDJI
+);
+
+updateNatureDJI();
+
+})();
+</script>
