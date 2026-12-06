@@ -17207,3 +17207,2752 @@ update();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+const nav=document.getElementById('studioNav');
+
+if(!home||!nav)return;
+if(document.getElementById('studioDJI'))return;
+
+const modules=home.querySelector('.studioModules');
+if(!modules)return;
+
+const color='#79b9ed';
+
+const tile=document.createElement('button');
+
+tile.id='openDJI';
+tile.className='studioTile';
+
+tile.innerHTML=`
+
+<svg viewBox="0 0 64 64"
+style="width:52px;height:52px"
+fill="none" stroke="${color}"
+stroke-width="2.5">
+
+<rect x="5" y="15"
+width="54" height="36" rx="7"/>
+
+<circle cx="40" cy="33" r="12"/>
+
+<circle cx="40" cy="33" r="7"/>
+
+<rect x="11" y="22"
+width="12" height="19" rx="3"/>
+
+<path d="M15 10 H29"/>
+
+</svg>
+
+<strong style="color:${color}">
+
+DJI Camera Assistant
+
+</strong>
+
+<small>
+
+Action · Pocket · Nano · 360 · Drone
+
+</small>
+
+`;
+
+modules.appendChild(tile);
+
+const dji=document.createElement('div');
+
+dji.id='studioDJI';
+dji.hidden=true;
+
+document.body.appendChild(dji);
+
+const style=document.createElement('style');
+
+style.textContent=`
+
+#studioDJI{
+
+max-width:800px;
+margin:auto;
+padding:16px;
+color:#e5e5e5;
+
+}
+
+#studioDJI[hidden],
+#studioDJI [hidden]{
+
+display:none!important;
+
+}
+
+#studioDJI h1,
+#studioDJI h2{
+
+color:#79b9ed;
+
+}
+
+#studioDJI section{
+
+background:#22262c;
+border:1px solid #393e46;
+border-radius:16px;
+padding:18px;
+margin:16px 0;
+
+}
+
+#studioDJI label{
+
+display:block;
+margin:15px 0 7px;
+font-size:13px;
+color:#ccc;
+
+}
+
+#studioDJI select,
+#studioDJI input[type=number],
+#studioDJI input[type=text]{
+
+width:100%;
+box-sizing:border-box;
+padding:12px;
+background:#171a1e;
+color:#eee;
+border:1px solid #484d55;
+border-radius:9px;
+font-size:16px;
+
+}
+
+#studioDJI p{
+
+font-size:13px;
+line-height:1.65;
+
+}
+
+#studioDJI .djResult{
+
+background:#292e34;
+padding:15px;
+border-radius:12px;
+margin-top:15px;
+
+}
+
+#studioDJI .djResult strong{
+
+color:#79b9ed;
+
+}
+
+#studioDJI .djBig{
+
+color:#79b9ed;
+font-size:26px;
+font-weight:bold;
+margin:8px 0;
+
+}
+
+#studioDJI .djGrid{
+
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:16px;
+
+}
+
+#studioDJI .djGrid>div{
+
+background:#292e34;
+padding:13px;
+border-radius:12px;
+
+}
+
+#studioDJI small{
+
+font-size:11px;
+color:#aaa;
+
+}
+
+#studioDJI .djWarning{
+
+color:#efbd70;
+font-size:12px;
+
+}
+
+#studioDJI .djButton{
+
+width:100%;
+padding:12px;
+margin-top:12px;
+border:0;
+border-radius:9px;
+background:#79b9ed;
+color:#171a1e;
+font-weight:bold;
+
+}
+
+#studioDJI svg{
+
+width:100%;
+height:auto;
+background:#191d22;
+border-radius:12px;
+margin-top:15px;
+
+}
+
+#studioDJI .djCheck{
+
+display:flex;
+align-items:center;
+gap:10px;
+
+}
+
+#studioDJI .djCheck input{
+
+width:18px;
+height:18px;
+flex-shrink:0;
+
+}
+
+#studioDJI pre{
+
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+font-size:13px;
+line-height:1.7;
+color:#ddd;
+
+}
+
+`;
+
+document.head.appendChild(style);
+
+dji.innerHTML=`
+
+<h1>DJI Camera Assistant</h1>
+
+<p>
+
+Planejamento de captura,
+exposição, filtros, movimento,
+perfis de cor e autonomia
+para o ecossistema DJI.
+
+</p>
+
+<section>
+
+<h2>01 · Camera Selection</h2>
+
+<label>Equipamento</label>
+
+<select id="djCamera">
+
+<option value="action5">Osmo Action 5 Pro</option>
+
+<option value="action6">Osmo Action 6</option>
+
+<option value="nano">Osmo Nano</option>
+
+<option value="pocket">Osmo Pocket</option>
+
+<option value="360">Osmo 360</option>
+
+<option value="drone">DJI Drone</option>
+
+</select>
+
+<label>Modelo / geração específica</label>
+
+<input id="djModel"
+type="text"
+placeholder="Ex.: Pocket 4 Pro">
+
+<div class="djResult">
+
+<strong id="djCameraName"></strong>
+
+<p id="djCameraDescription"></p>
+
+</div>
+
+<label>Modo de captura</label>
+
+<select id="djMode">
+
+<option value="video">Vídeo</option>
+
+<option value="photo">Fotografia</option>
+
+</select>
+
+<label>Cenário</label>
+
+<select id="djScene">
+
+<option value="travel">Viagem</option>
+
+<option value="street">Rua / Walking</option>
+
+<option value="bike">Ciclismo / POV</option>
+
+<option value="sport">Esporte / Squash</option>
+
+<option value="bird">Pássaros pousados</option>
+
+<option value="feeder">Comedouro de pássaros</option>
+
+<option value="flight">Pássaros em voo</option>
+
+<option value="wings">Movimento das asas</option>
+
+<option value="wildlife">Vida selvagem</option>
+
+<option value="landscape">Paisagem</option>
+
+<option value="water">Água / Cachoeira</option>
+
+<option value="underwater">Subaquático</option>
+
+<option value="studio">Estúdio / Self tape</option>
+
+<option value="music">Música / Performance</option>
+
+<option value="food">Gastronomia</option>
+
+<option value="product">Produto / Detalhes</option>
+
+<option value="architecture">Arquitetura</option>
+
+<option value="night">Rua noturna</option>
+
+<option value="stars">Céu estrelado</option>
+
+<option value="sunset">Nascer / Pôr do sol</option>
+
+<option value="aerial">Filmagem aérea</option>
+
+<option value="immersive">Vídeo imersivo 360</option>
+
+</select>
+
+<label>Iluminação</label>
+
+<select id="djLight">
+
+<option value="sun">Sol direto</option>
+
+<option value="cloud">Nublado</option>
+
+<option value="shade">Sombra</option>
+
+<option value="deep">Sombra profunda</option>
+
+<option value="gold">Golden Hour</option>
+
+<option value="blue">Blue Hour</option>
+
+<option value="indoor">Interior</option>
+
+<option value="night">Noite</option>
+
+</select>
+
+<label>Suporte</label>
+
+<select id="djSupport">
+
+<option value="hand">Mão livre</option>
+
+<option value="tripod">Tripé</option>
+
+<option value="fixed">Montagem fixa</option>
+
+<option value="body">Peitoral / Corpo</option>
+
+<option value="bike">Bicicleta</option>
+
+<option value="pole">Bastão / Selfie stick</option>
+
+<option value="gimbal">Gimbal</option>
+
+<option value="air">Voo</option>
+
+</select>
+
+<label>Objetivo visual</label>
+
+<select id="djPurpose">
+
+<option value="cinema">Cinematográfico</option>
+
+<option value="natural">Movimento natural</option>
+
+<option value="freeze">Congelar movimento</option>
+
+<option value="slow">Slow motion</option>
+
+<option value="quality">Qualidade em pouca luz</option>
+
+<option value="stable">Priorizar estabilização</option>
+
+</select>
+
+</section>
+
+<section>
+
+<h2>02 · Capture Settings</h2>
+
+<label>FPS</label>
+
+<select id="djFPS">
+
+<option value="auto">Sugestão automática</option>
+
+<option value="24">24</option>
+
+<option value="25">25</option>
+
+<option value="30">30</option>
+
+<option value="50">50</option>
+
+<option value="60">60</option>
+
+<option value="100">100</option>
+
+<option value="120">120</option>
+
+<option value="240">240</option>
+
+</select>
+
+<label>Shutter angle</label>
+
+<select id="djAngle">
+
+<option value="90">90°</option>
+
+<option value="180" selected>180°</option>
+
+<option value="270">270°</option>
+
+<option value="360">360°</option>
+
+</select>
+
+<label>Frequência elétrica</label>
+
+<select id="djFrequency">
+
+<option value="50">50 Hz</option>
+
+<option value="60">60 Hz</option>
+
+</select>
+
+<label>Iluminação artificial</label>
+
+<select id="djArtificial">
+
+<option value="no">Não</option>
+
+<option value="yes">Sim</option>
+
+</select>
+
+<label>Abertura disponível · f/</label>
+
+<input id="djAperture"
+type="number"
+min="0.5"
+step="0.1"
+value="2.8">
+
+<label>ISO máximo escolhido</label>
+
+<select id="djISOMax">
+
+<option value="100">100</option>
+
+<option value="200">200</option>
+
+<option value="400">400</option>
+
+<option value="800" selected>800</option>
+
+<option value="1600">1600</option>
+
+<option value="3200">3200</option>
+
+<option value="6400">6400</option>
+
+<option value="12800">12800</option>
+
+</select>
+
+<div class="djGrid">
+
+<div>
+
+<small>FPS sugerido</small>
+
+<div class="djBig" id="djFPSResult"></div>
+
+</div>
+
+<div>
+
+<small>Obturador sugerido</small>
+
+<div class="djBig" id="djShutter"></div>
+
+</div>
+
+<div>
+
+<small>White Balance</small>
+
+<div class="djBig" id="djWB"></div>
+
+</div>
+
+<div>
+
+<small>Shutter angle efetivo</small>
+
+<div class="djBig" id="djEffectiveAngle"></div>
+
+</div>
+
+</div>
+
+<div class="djResult">
+
+<p>Resolução:
+
+<strong id="djResolution"></strong></p>
+
+<p>Abertura:
+
+<strong id="djApertureResult"></strong></p>
+
+<p>ISO:
+
+<strong id="djISOResult"></strong></p>
+
+<p>EV:
+
+<strong id="djEV"></strong></p>
+
+<p>Perfil de cor:
+
+<strong id="djProfileAdvice"></strong></p>
+
+<p>Formato:
+
+<strong id="djFormatAdvice"></strong></p>
+
+</div>
+
+<p class="djWarning" id="djCaptureWarning"></p>
+
+</section>
+
+<section>
+
+<h2>03 · Stabilization & FOV</h2>
+
+<div class="djResult">
+
+<p>Estabilização:
+
+<strong id="djStabilization"></strong></p>
+
+<p>Campo de visão:
+
+<strong id="djFOV"></strong></p>
+
+<p>Movimento:
+
+<strong id="djMovement"></strong></p>
+
+<p>Foco:
+
+<strong id="djFocus"></strong></p>
+
+<p>Textura:
+
+<strong id="djTexture"></strong></p>
+
+<p>Redução de ruído:
+
+<strong id="djNoise"></strong></p>
+
+</div>
+
+<p id="djSupportAdvice"></p>
+
+<p class="djWarning" id="djSupportWarning"></p>
+
+</section>
+
+<section>
+
+<h2>04 · ND Filter Assistant</h2>
+
+<label>Obturador medido sem filtro · 1/x</label>
+
+<input id="djBase"
+type="number"
+min="1"
+value="1000">
+
+<label>Filtro disponível</label>
+
+<select id="djND">
+
+<option value="1">Sem filtro</option>
+
+<option value="2">ND2</option>
+
+<option value="4">ND4</option>
+
+<option value="8">ND8</option>
+
+<option value="16">ND16</option>
+
+<option value="32" selected>ND32</option>
+
+<option value="64">ND64</option>
+
+<option value="128">ND128</option>
+
+<option value="256">ND256</option>
+
+<option value="512">ND512</option>
+
+<option value="1000">ND1000</option>
+
+</select>
+
+<div class="djGrid">
+
+<div>
+
+<small>Stops necessários</small>
+
+<div class="djBig" id="djStops"></div>
+
+</div>
+
+<div>
+
+<small>Filtro sugerido</small>
+
+<div class="djBig" id="djNDResult"></div>
+
+</div>
+
+</div>
+
+<div class="djResult">
+
+<p>Obturador equivalente com filtro:
+
+<strong id="djNDShutter"></strong></p>
+
+<p>Diferença de exposição:
+
+<strong id="djNDEV"></strong></p>
+
+</div>
+
+<svg id="djNDDiagram"
+viewBox="0 0 340 150"></svg>
+
+<p id="djNDAdvice"></p>
+
+<p class="djWarning" id="djNDWarning"></p>
+
+<p>
+
+A medição sem filtro deve utilizar
+a mesma abertura e o mesmo ISO
+da configuração pretendida.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>05 · Color & Image Quality</h2>
+
+<label>Perfil de gravação</label>
+
+<select id="djProfile">
+
+<option value="auto">Sugestão automática</option>
+
+<option value="normal">Normal</option>
+
+<option value="dlogm">D-Log M</option>
+
+<option value="dlog">D-Log</option>
+
+<option value="hlg">HLG</option>
+
+<option value="night">Modo noturno dedicado</option>
+
+</select>
+
+<label>Textura disponível na câmera</label>
+
+<select id="djTextureSetting">
+
+<option value="-2">-2</option>
+
+<option value="-1" selected>-1</option>
+
+<option value="0">0</option>
+
+<option value="1">+1</option>
+
+<option value="2">+2</option>
+
+</select>
+
+<label>Redução de ruído disponível</label>
+
+<select id="djNoiseSetting">
+
+<option value="-2">-2</option>
+
+<option value="-1" selected>-1</option>
+
+<option value="0">0</option>
+
+<option value="1">+1</option>
+
+<option value="2">+2</option>
+
+</select>
+
+<label>Destino do vídeo</label>
+
+<select id="djDelivery">
+
+<option value="rec709">SDR / Rec.709</option>
+
+<option value="hdr">HDR</option>
+
+<option value="managed">Color Management</option>
+
+</select>
+
+<div class="djResult">
+
+<p>Perfil selecionado:
+
+<strong id="djColorResult"></strong></p>
+
+<p>Textura:
+
+<strong id="djTextureResult"></strong></p>
+
+<p>Redução de ruído:
+
+<strong id="djNoiseResult"></strong></p>
+
+<p>Transformação técnica:
+
+<strong id="djLUT"></strong></p>
+
+</div>
+
+<p id="djColorAdvice"></p>
+
+<p class="djWarning" id="djColorWarning"></p>
+
+</section>
+
+<section>
+
+<h2>06 · Bird Feeder Assistant</h2>
+
+<p>
+
+Planejamento de gravação
+em comedouros e observação
+de pequenos animais.
+
+</p>
+
+<label>Posição da câmera</label>
+
+<select id="djBirdPosition">
+
+<option value="outside">Exterior do comedouro</option>
+
+<option value="inside">Interior do comedouro</option>
+
+<option value="above">Acima do comedouro</option>
+
+<option value="side">Lateral</option>
+
+</select>
+
+<label>Distância ao pássaro · centímetros</label>
+
+<input id="djBirdDistance"
+type="number"
+min="1"
+value="50">
+
+<label>Comportamento</label>
+
+<select id="djBirdBehavior">
+
+<option value="still">Pousado</option>
+
+<option value="feeding">Alimentando-se</option>
+
+<option value="arrival">Chegada / Partida</option>
+
+<option value="wings">Movimento das asas</option>
+
+</select>
+
+<label>Distância mínima de foco conhecida · cm</label>
+
+<input id="djMinFocus"
+type="number"
+min="0"
+value="0">
+
+<p>
+
+Use zero se a distância mínima
+de foco do equipamento for desconhecida.
+
+</p>
+
+<div class="djGrid">
+
+<div>
+
+<small>FPS de referência</small>
+
+<div class="djBig" id="djBirdFPS"></div>
+
+</div>
+
+<div>
+
+<small>Obturador de referência</small>
+
+<div class="djBig" id="djBirdShutter"></div>
+
+</div>
+
+</div>
+
+<svg id="djBirdDiagram"
+viewBox="0 0 340 230"></svg>
+
+<p id="djBirdAdvice"></p>
+
+<p class="djWarning" id="djBirdWarning"></p>
+
+</section>
+
+<section>
+
+<h2>07 · Slow Motion</h2>
+
+<label>FPS da timeline</label>
+
+<select id="djTimeline">
+
+<option value="24">24</option>
+
+<option value="25">25</option>
+
+<option value="30" selected>30</option>
+
+<option value="50">50</option>
+
+<option value="60">60</option>
+
+</select>
+
+<label>Duração da captura · segundos</label>
+
+<input id="djDuration"
+type="number"
+min="0.1"
+step="0.1"
+value="10">
+
+<div class="djGrid">
+
+<div>
+
+<small>Velocidade de reprodução</small>
+
+<div class="djBig" id="djPlayback"></div>
+
+</div>
+
+<div>
+
+<small>Duração final</small>
+
+<div class="djBig" id="djSlowDuration"></div>
+
+</div>
+
+</div>
+
+<p id="djSlowAdvice"></p>
+
+</section>
+
+<section>
+
+<h2>08 · Zoom & Digital Crop</h2>
+
+<label>Resolução horizontal original · pixels</label>
+
+<input id="djSourceW"
+type="number"
+min="2"
+value="3840">
+
+<label>Resolução vertical original · pixels</label>
+
+<input id="djSourceH"
+type="number"
+min="2"
+value="2160">
+
+<label>Fator de zoom digital</label>
+
+<select id="djZoom">
+
+<option value="1">1×</option>
+
+<option value="1.5">1.5×</option>
+
+<option value="2">2×</option>
+
+<option value="3">3×</option>
+
+<option value="4">4×</option>
+
+<option value="5">5×</option>
+
+<option value="10">10×</option>
+
+<option value="18">18×</option>
+
+</select>
+
+<div class="djResult">
+
+<p>Resolução teórica antes de ampliação:</p>
+
+<div class="djBig" id="djZoomResolution"></div>
+
+<p>Área original preservada:
+
+<strong id="djZoomArea"></strong></p>
+
+</div>
+
+<svg id="djZoomDiagram"
+viewBox="0 0 340 230"></svg>
+
+<p class="djWarning" id="djZoomWarning"></p>
+
+<p>
+
+Modelo de recorte digital simples.
+Não representa necessariamente
+o processamento interno, super-resolução,
+zoom óptico ou modos específicos da DJI.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>09 · Night & Noise Assistant</h2>
+
+<label>Obturador original · 1/x</label>
+
+<input id="djNoiseBase"
+type="number"
+min="1"
+value="50">
+
+<label>Novo obturador · 1/x</label>
+
+<input id="djNoiseTarget"
+type="number"
+min="1"
+value="100">
+
+<label>ISO original</label>
+
+<input id="djNoiseISO"
+type="number"
+min="1"
+value="800">
+
+<div class="djGrid">
+
+<div>
+
+<small>ISO equivalente</small>
+
+<div class="djBig" id="djNoiseEquivalent"></div>
+
+</div>
+
+<div>
+
+<small>Variação de ISO</small>
+
+<div class="djBig" id="djNoiseStops"></div>
+
+</div>
+
+</div>
+
+<p id="djNightAdvice"></p>
+
+<p class="djWarning" id="djNightWarning"></p>
+
+</section>
+
+<section>
+
+<h2>10 · Battery & Storage</h2>
+
+<label>Autonomia estimada por bateria · minutos</label>
+
+<input id="djBattery"
+type="number"
+min="1"
+value="90">
+
+<label>Número de baterias</label>
+
+<input id="djBatteryCount"
+type="number"
+min="1"
+step="1"
+value="2">
+
+<label>Reserva por bateria · %</label>
+
+<input id="djBatteryReserve"
+type="number"
+min="0"
+max="90"
+value="20">
+
+<label>Bitrate médio · Mbps</label>
+
+<input id="djBitrate"
+type="number"
+min="1"
+value="100">
+
+<label>Armazenamento disponível · GB</label>
+
+<input id="djStorage"
+type="number"
+min="1"
+value="128">
+
+<label>Tempo de gravação planejado · minutos</label>
+
+<input id="djRecording"
+type="number"
+min="1"
+value="60">
+
+<div class="djGrid">
+
+<div>
+
+<small>Autonomia útil estimada</small>
+
+<div class="djBig" id="djBatteryResult"></div>
+
+</div>
+
+<div>
+
+<small>Tempo limitado pela mídia</small>
+
+<div class="djBig" id="djStorageTime"></div>
+
+</div>
+
+</div>
+
+<div class="djResult">
+
+<p>Espaço necessário:
+
+<strong id="djStorageRequired"></strong></p>
+
+<p>Limite teórico da sessão:
+
+<strong id="djSessionLimit"></strong></p>
+
+</div>
+
+<p class="djWarning" id="djResourceWarning"></p>
+
+<p>
+
+Valores de planejamento informados
+pelo usuário, não especificações
+oficiais de autonomia.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>11 · Custom Preset</h2>
+
+<label>Nome da configuração</label>
+
+<input id="djPresetName"
+type="text"
+value="C1 · Cinema">
+
+<label>Posição desejada</label>
+
+<select id="djPresetSlot">
+
+<option value="C1">C1</option>
+
+<option value="C2">C2</option>
+
+<option value="C3">C3</option>
+
+<option value="C4">C4</option>
+
+<option value="custom">Personalizado</option>
+
+</select>
+
+<div class="djResult">
+
+<pre id="djPresetSummary"></pre>
+
+</div>
+
+<button class="djButton" id="djCopyPreset">
+
+Copiar configuração
+
+</button>
+
+<button class="djButton" id="djSavePreset">
+
+Salvar neste dispositivo
+
+</button>
+
+<button class="djButton" id="djLoadPreset">
+
+Carregar configuração salva
+
+</button>
+
+<button class="djButton" id="djDeletePreset">
+
+Excluir configuração salva
+
+</button>
+
+<p id="djPresetStatus"></p>
+
+<p class="djWarning">
+
+O preset é uma referência de planejamento.
+Não configura a câmera remotamente.
+A disponibilidade de C1, C2 e outros
+atalhos depende do equipamento.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>12 · DJI Shooting Checklist</h2>
+
+<div id="djChecklist"></div>
+
+<button class="djButton" id="djResetChecklist">
+
+Limpar checklist
+
+</button>
+
+</section>
+
+<p style="text-align:center;color:#888;font-size:11px">
+
+Studio Assistant · DJI Camera Assistant
+
+<br>
+
+Beta Edition · Early Access
+
+<br>
+
+Ferramenta independente, sem afiliação oficial à DJI.
+
+</p>
+
+`;
+
+const el=id=>document.getElementById(id);
+
+const val=id=>el(id).value;
+
+function num(id){
+
+const node=el(id);
+
+if(!node||node.value.trim()==='')return NaN;
+
+return Number(node.value);
+
+}
+
+function put(id,value){
+
+const node=el(id);
+
+if(node)node.textContent=value;
+
+}
+
+function positive(n){
+
+return Number.isFinite(n)&&n>0;
+
+}
+
+function fmt(n,d=2){
+
+return Number.isFinite(n)?
+
+Number(n.toFixed(d)).toLocaleString(
+
+'pt-BR',
+
+{maximumFractionDigits:d}
+
+):'—';
+
+}
+
+function signed(n){
+
+return (n>0?'+':'')+fmt(n);
+
+}
+
+function shutter(t){
+
+if(!positive(t))return '—';
+
+return t>=1?
+
+fmt(t,3)+' s':
+
+'1/'+fmt(1/t,2);
+
+}
+
+const cameras={
+
+action5:{
+
+name:'Osmo Action 5 Pro',
+
+description:'Câmera de ação com abertura fixa f/2.8. Adequada para POV, esportes, viagens e montagens fixas.',
+
+aperture:'f/2.8 fixa',
+
+resolution:'4K, conforme FPS e modo disponíveis',
+
+stabilization:'RockSteady ou modo de horizonte compatível',
+
+focus:'Foco fixo; respeite a distância mínima de foco',
+
+fov:'Wide para ação; corrigido para arquitetura',
+
+profile:'dlogm'
+
+},
+
+action6:{
+
+name:'Osmo Action 6',
+
+description:'Câmera de ação para produção cinematográfica, POV, natureza e esporte. Confira os controles de abertura disponíveis no modo escolhido.',
+
+aperture:'Conforme abertura e modo disponíveis',
+
+resolution:'4K ou resolução compatível com o modo',
+
+stabilization:'Estabilização eletrônica compatível',
+
+focus:'Respeite a faixa de foco especificada',
+
+fov:'Amplo ou corrigido conforme a cena',
+
+profile:'dlogm'
+
+},
+
+nano:{
+
+name:'Osmo Nano',
+
+description:'Câmera compacta para POV, ângulos discretos e montagens leves. Observe autonomia, aquecimento e fixação.',
+
+aperture:'Conforme especificação do equipamento',
+
+resolution:'4K quando suportado no modo',
+
+stabilization:'Estabilização eletrônica compatível',
+
+focus:'Respeite a distância mínima de foco',
+
+fov:'Amplo para POV',
+
+profile:'dlogm'
+
+},
+
+pocket:{
+
+name:'Osmo Pocket',
+
+description:'Câmera com gimbal integrado, adequada para viagens, entrevistas, estúdio e movimentos cinematográficos suaves.',
+
+aperture:'Conforme modelo e modo',
+
+resolution:'4K quando disponível',
+
+stabilization:'Gimbal mecânico integrado',
+
+focus:'AF contínuo ou foco travado conforme a cena',
+
+fov:'Lente principal; evitar zoom digital excessivo',
+
+profile:'dlogm'
+
+},
+
+'360':{
+
+name:'Osmo 360',
+
+description:'Captura imersiva com reenquadramento posterior. Observe costura, orientação e distância dos sujeitos.',
+
+aperture:'Conforme modelo',
+
+resolution:'Resolução esférica compatível com o FPS',
+
+stabilization:'Estabilização 360 compatível',
+
+focus:'Respeite a distância mínima e a zona de costura',
+
+fov:'360° ou modo de lente única compatível',
+
+profile:'dlogm'
+
+},
+
+drone:{
+
+name:'DJI Drone',
+
+description:'Cinematografia aérea com planejamento de trajetória, autonomia, vento e segurança.',
+
+aperture:'Fixa ou variável conforme modelo',
+
+resolution:'4K ou resolução compatível com a câmera',
+
+stabilization:'Gimbal integrado',
+
+focus:'AF ou foco manual conforme modelo',
+
+fov:'Lente principal ou câmera adequada',
+
+profile:'normal'
+
+}
+
+};
+
+const scenes={
+
+travel:{name:'Viagem',fps:24,speed:125,fast:false},
+
+street:{name:'Rua / Walking',fps:25,speed:250,fast:false},
+
+bike:{name:'Ciclismo / POV',fps:60,speed:1000,fast:true},
+
+sport:{name:'Esporte / Squash',fps:60,speed:1000,fast:true},
+
+bird:{name:'Pássaros pousados',fps:30,speed:250,fast:false},
+
+feeder:{name:'Comedouro',fps:60,speed:500,fast:true},
+
+flight:{name:'Pássaros em voo',fps:60,speed:2000,fast:true},
+
+wings:{name:'Movimento das asas',fps:120,speed:2000,fast:true},
+
+wildlife:{name:'Vida selvagem',fps:30,speed:500,fast:false},
+
+landscape:{name:'Paisagem',fps:24,speed:125,fast:false},
+
+water:{name:'Água / Cachoeira',fps:30,speed:500,fast:false},
+
+underwater:{name:'Subaquático',fps:30,speed:500,fast:false},
+
+studio:{name:'Estúdio / Self tape',fps:25,speed:125,fast:false},
+
+music:{name:'Música / Performance',fps:25,speed:125,fast:false},
+
+food:{name:'Gastronomia',fps:30,speed:250,fast:false},
+
+product:{name:'Produto / Detalhes',fps:24,speed:125,fast:false},
+
+architecture:{name:'Arquitetura',fps:24,speed:125,fast:false},
+
+night:{name:'Rua noturna',fps:25,speed:125,fast:false},
+
+stars:{name:'Céu estrelado',fps:24,speed:125,fast:false},
+
+sunset:{name:'Nascer / Pôr do sol',fps:24,speed:125,fast:false},
+
+aerial:{name:'Filmagem aérea',fps:30,speed:500,fast:false},
+
+immersive:{name:'Vídeo imersivo',fps:30,speed:250,fast:false}
+
+};
+
+const wb={
+
+sun:5600,
+
+cloud:6500,
+
+shade:7500,
+
+deep:7500,
+
+gold:5500,
+
+blue:4500,
+
+indoor:4500,
+
+night:4000
+
+};
+
+const profiles={
+
+normal:'Normal',
+
+dlogm:'D-Log M',
+
+dlog:'D-Log',
+
+hlg:'HLG',
+
+night:'Modo noturno dedicado'
+
+};
+
+const filters=[
+
+1,2,4,8,16,32,64,128,256,512,1000
+
+];
+
+const birdPresets={
+
+still:{fps:30,speed:250},
+
+feeding:{fps:60,speed:500},
+
+arrival:{fps:60,speed:1000},
+
+wings:{fps:120,speed:2000}
+
+};
+
+let lastSettings={};
+
+function update(){
+
+const camera=val('djCamera');
+
+const c=cameras[camera];
+
+const model=val('djModel').trim();
+
+const mode=val('djMode');
+
+const photo=mode==='photo';
+
+const scene=val('djScene');
+
+const s=scenes[scene];
+
+const light=val('djLight');
+
+const support=val('djSupport');
+
+const purpose=val('djPurpose');
+
+const frequency=num('djFrequency');
+
+const angle=num('djAngle');
+
+const lowLight=['deep','blue','night'].includes(light);
+
+const fixed=['tripod','fixed'].includes(support);
+
+const moving=['hand','body','bike','pole'].includes(support);
+
+const action=['action5','action6','nano','360'].includes(camera);
+
+put('djCameraName',c.name+(model?' · '+model:''));
+
+put('djCameraDescription',c.description);
+
+let fps=s.fps;
+
+if(purpose==='cinema'&&!s.fast)fps=24;
+
+if(purpose==='slow')fps=120;
+
+if(purpose==='quality')fps=frequency===50?25:30;
+
+if(['studio','music'].includes(scene)){
+
+fps=frequency===50?25:30;
+
+}
+
+if(scene==='sport'){
+
+fps=frequency===50?50:60;
+
+}
+
+if(val('djFPS')!=='auto'){
+
+fps=num('djFPS');
+
+}
+
+let exposure=angle/(360*fps);
+
+let minDenom=0;
+
+const warnings=[];
+
+if(photo){
+
+exposure=1/s.speed;
+
+if(fixed&&['landscape','architecture','product'].includes(scene)){
+
+exposure=1/60;
+
+}
+
+if(fixed&&scene==='stars'){
+
+exposure=10;
+
+warnings.push(
+
+'Exposição experimental para estrelas. Confirme limite de obturador, distância focal, movimento aparente e modo disponível.'
+
+);
+
+}
+
+}else{
+
+if(purpose==='freeze')minDenom=s.speed;
+
+if(purpose==='stable')minDenom=200;
+
+if(action&&moving&&s.fast&&purpose!=='quality'){
+
+minDenom=Math.max(minDenom,100);
+
+}
+
+if(minDenom>0){
+
+exposure=Math.min(exposure,1/minDenom);
+
+}
+
+if(val('djArtificial')==='yes'){
+
+const candidates=[];
+
+for(let n=1;n<=12;n++){
+
+const t=n/(2*frequency);
+
+if(t<=1/fps+1e-9&&
+
+(minDenom===0||t<=1/minDenom+1e-9)){
+
+candidates.push(t);
+
+}
+
+}
+
+if(candidates.length){
+
+exposure=candidates.reduce((best,t)=>
+
+Math.abs(Math.log2(t/exposure))<
+
+Math.abs(Math.log2(best/exposure))?
+
+t:best
+
+);
+
+warnings.push(
+
+'Obturador ajustado à frequência elétrica. Teste flicker real, especialmente com LEDs.'
+
+);
+
+}else{
+
+warnings.push(
+
+'Não há ciclo completo compatível com os parâmetros escolhidos. Teste outra combinação de FPS e obturador.'
+
+);
+
+}
+
+}else if(fps===24&&angle===180&&minDenom===0){
+
+exposure=1/50;
+
+}
+
+}
+
+if(!photo&&fps>=100){
+
+warnings.push(
+
+'Confirme se o equipamento oferece esse FPS com a resolução, perfil de cor e estabilização desejados.'
+
+);
+
+}
+
+if(!photo&&lowLight&&fps>=50){
+
+warnings.push(
+
+'FPS elevado em pouca luz pode aumentar a necessidade de ISO e o ruído.'
+
+);
+
+}
+
+const ap=num('djAperture');
+
+const maxISO=num('djISOMax');
+
+const aperture=camera==='action5'?
+
+'f/2.8 fixa':
+
+positive(ap)?
+
+'f/'+fmt(ap,1)+' informada · '+c.aperture:
+
+c.aperture;
+
+let profile=val('djProfile');
+
+if(profile==='auto'){
+
+profile=photo?'normal':c.profile;
+
+}
+
+const ev=light==='sun'?
+
+'-0,3 EV como teste em exposição automática':
+
+'0 EV como ponto de partida';
+
+put('djFPSResult',photo?'Foto':fps+' FPS');
+
+put('djShutter',shutter(exposure));
+
+put('djWB',wb[light]+' K');
+
+put('djEffectiveAngle',
+
+photo?'—':fmt(exposure*fps*360,1)+'°');
+
+put('djResolution',
+
+photo?
+
+'Maior resolução fotográfica adequada; RAW se disponível':
+
+c.resolution);
+
+put('djApertureResult',aperture);
+
+put('djISOResult',
+
+'ISO mínimo adequado até '+maxISO+
+
+', se suportado. Confirme exposição.');
+
+put('djEV',ev);
+
+put('djProfileAdvice',
+
+photo?'RAW ou JPEG conforme disponibilidade':
+
+profiles[profile]+' · se suportado');
+
+put('djFormatAdvice',
+
+camera==='360'?
+
+'360° ou lente única, conforme objetivo':
+
+'16:9 ou orientação final desejada');
+
+warnings.push(
+
+'Valores de referência, não garantia de compatibilidade. Confirme no modelo e firmware utilizados.'
+
+);
+
+put('djCaptureWarning',warnings.join(' '));
+
+let stabilization=c.stabilization;
+
+if(fixed&&action){
+
+stabilization=
+
+'Desativar estabilização eletrônica quando apropriado e permitido';
+
+}
+
+if(camera==='pocket'&&fixed){
+
+stabilization=
+
+'Gimbal ativo; orientação travada quando disponível';
+
+}
+
+put('djStabilization',stabilization);
+
+put('djFOV',c.fov);
+
+put('djFocus',c.focus);
+
+put('djMovement',
+
+fixed?
+
+'Plano fixo e composição controlada':
+
+'Movimentos suaves, sem mudanças bruscas');
+
+put('djTexture',
+
+'Neutra ou reduzida, conforme disponibilidade');
+
+put('djNoise',
+
+lowLight?
+
+'Equilibrar redução de ruído e preservação de detalhes':
+
+'Baixa ou moderada, se ajustável');
+
+put('djSupportAdvice',
+
+support==='bike'?
+
+'Fixe a câmera com segurança e confira vibração. Não opere controles durante a condução.':
+
+support==='air'?
+
+'Planeje vento, obstáculos, autonomia e retorno seguro.':
+
+fixed?
+
+'Trave enquadramento, exposição e balanço de branco quando apropriado.':
+
+'Teste o suporte e a estabilidade antes da gravação.');
+
+put('djSupportWarning',
+
+action&&moving&&exposure>1/100?
+
+'Exposição relativamente longa pode produzir borrão que prejudica a estabilização eletrônica.':
+
+'Verifique a compatibilidade entre estabilização, resolução e FPS.');
+
+const base=num('djBase');
+
+const nd=num('djND');
+
+let ndRecommended='—';
+
+if(positive(base)&&positive(nd)){
+
+const factor=base*exposure;
+
+const stops=Math.log2(factor);
+
+const best=filters.reduce((a,b)=>
+
+Math.abs(Math.log2(b/factor))<
+
+Math.abs(Math.log2(a/factor))?b:a
+
+);
+
+ndRecommended=
+
+factor<=1||best===1?
+
+'Sem ND':'ND'+best;
+
+const actual=nd/base;
+
+const difference=Math.log2(exposure/actual);
+
+put('djStops',fmt(stops));
+
+put('djNDResult',ndRecommended);
+
+put('djNDShutter',shutter(actual));
+
+put('djNDEV',signed(difference)+' EV');
+
+put('djNDAdvice',
+
+factor<1?
+
+'Não há luz suficiente para o obturador pretendido. Retire o ND e ajuste a exposição.':
+
+'Use a densidade calculada como referência e confira histograma ou zebras.');
+
+put('djNDWarning',
+
+difference>.3?
+
+'Filtro selecionado mais fraco que o necessário. Risco de superexposição.':
+
+difference<-.3?
+
+'Filtro selecionado mais forte que o necessário. Risco de subexposição.':
+
+'Densidade próxima do objetivo.');
+
+const targetBar=Math.max(0,Math.min(10,stops))*26;
+
+const filterBar=Math.max(0,Math.min(10,Math.log2(nd)))*26;
+
+el('djNDDiagram').innerHTML=`
+
+<text x="30" y="23"
+fill="#ddd" font-size="11">
+
+DENSIDADE NECESSÁRIA
+
+</text>
+
+<rect x="30" y="34"
+width="260" height="22"
+rx="5" fill="#353b44"/>
+
+<rect x="30" y="34"
+width="${targetBar}" height="22"
+rx="5" fill="#79b9ed"/>
+
+<text x="30" y="80"
+fill="#ddd" font-size="11">
+
+FILTRO SELECIONADO
+
+</text>
+
+<rect x="30" y="90"
+width="260" height="22"
+rx="5" fill="#353b44"/>
+
+<rect x="30" y="90"
+width="${filterBar}" height="22"
+rx="5" fill="#efbd70"/>
+
+<text x="170" y="135"
+text-anchor="middle"
+fill="#aaa" font-size="10">
+
+Escala visual de 0 a 10 stops
+
+</text>
+
+`;
+
+}else{
+
+['djStops','djNDResult','djNDShutter','djNDEV']
+
+.forEach(id=>put(id,'—'));
+
+put('djNDAdvice','Informe uma medição válida.');
+
+put('djNDWarning','');
+
+el('djNDDiagram').innerHTML='';
+
+}
+
+put('djColorResult',profiles[profile]);
+
+put('djTextureResult',val('djTextureSetting'));
+
+put('djNoiseResult',val('djNoiseSetting'));
+
+const delivery=val('djDelivery');
+
+let lut;
+
+if(photo){
+
+lut='Não aplicável diretamente ao fluxo RAW fotográfico';
+
+}else if(delivery==='managed'){
+
+lut='Identificar gamma e gamut de origem';
+
+}else if(delivery==='hdr'){
+
+lut='Transformação apropriada ao formato HDR de destino';
+
+}else if(profile==='dlogm'||profile==='dlog'){
+
+lut=profiles[profile]+' → Rec.709 compatível';
+
+}else if(profile==='hlg'){
+
+lut='Transformação HLG → SDR apropriada';
+
+}else{
+
+lut='Não aplicar LUT Log automaticamente';
+
+}
+
+put('djLUT',lut);
+
+put('djColorAdvice',
+
+'Trave o balanço de branco para manter consistência. Corrija exposição e cor antes de desenvolver o estilo criativo.');
+
+put('djColorWarning',
+
+'Confirme se perfil, textura e redução de ruído podem ser combinados no modo escolhido. D-Log e D-Log M não são equivalentes.');
+
+const behavior=birdPresets[val('djBirdBehavior')];
+
+const birdDistance=num('djBirdDistance');
+
+const minFocus=num('djMinFocus');
+
+const position=val('djBirdPosition');
+
+put('djBirdFPS',behavior.fps+' FPS');
+
+put('djBirdShutter','1/'+behavior.speed);
+
+const birdPositions={
+
+outside:[55,130],
+
+inside:[240,130],
+
+above:[170,40],
+
+side:[285,130]
+
+};
+
+const [bx,by]=birdPositions[position];
+
+el('djBirdDiagram').innerHTML=`
+
+<rect x="100" y="100"
+width="140" height="70"
+rx="6" fill="#353b44"/>
+
+<rect x="105" y="164"
+width="130" height="8"
+fill="#b19a78"/>
+
+<ellipse cx="170" cy="140"
+rx="25" ry="15"
+fill="#b5d99a"/>
+
+<circle cx="190" cy="126"
+r="12" fill="#b5d99a"/>
+
+<path d="M201 126 L214 130 L201 133 Z"
+fill="#efbd70"/>
+
+<circle cx="194" cy="123"
+r="2" fill="#171a1e"/>
+
+<path d="M147 141 L128 130 L140 151 Z"
+fill="#b5d99a"/>
+
+<line x1="${bx}" y1="${by}"
+x2="170" y2="140"
+stroke="#79b9ed"
+stroke-dasharray="5 4"/>
+
+<rect x="${bx-17}" y="${by-12}"
+width="34" height="24"
+rx="5" fill="#79b9ed"/>
+
+<circle cx="${bx}" cy="${by}"
+r="7" fill="#171a1e"/>
+
+<text x="170" y="205"
+fill="#ddd"
+text-anchor="middle"
+font-size="12">
+
+Distância informada: ${fmt(birdDistance,1)} cm
+
+</text>
+
+<text x="170" y="221"
+fill="#aaa"
+text-anchor="middle"
+font-size="10">
+
+Diagrama ilustrativo, sem escala
+
+</text>
+
+`;
+
+put('djBirdAdvice',
+
+'Use montagem discreta e estável. Priorize luz suficiente, distância de foco adequada e comportamento natural dos animais.');
+
+put('djBirdWarning',
+
+!positive(birdDistance)?
+
+'Informe uma distância válida.':
+
+!positive(minFocus)?
+
+'Distância mínima de foco desconhecida. Consulte a especificação do equipamento e faça um teste de nitidez.':
+
+birdDistance<minFocus?
+
+'A distância informada está abaixo do limite de foco indicado.':
+
+'A distância supera o limite de foco informado. Confirme nitidez na imagem real.');
+
+const timeline=num('djTimeline');
+
+const duration=num('djDuration');
+
+put('djPlayback',
+
+photo?'—':fmt(timeline/fps*100,1)+'%');
+
+put('djSlowDuration',
+
+!photo&&positive(duration)?
+
+fmt(duration*fps/timeline)+' s':'—');
+
+put('djSlowAdvice',
+
+photo?
+
+'Slow motion disponível para vídeo.':
+
+fps>timeline?
+
+'Conforme todos os frames capturados à timeline para obter a desaceleração calculada.':
+
+fps===timeline?
+
+'Reprodução em velocidade normal.':
+
+'Conformar todos os frames acelera o material.');
+
+const sw=num('djSourceW');
+
+const sh=num('djSourceH');
+
+const zoom=num('djZoom');
+
+if(positive(sw)&&positive(sh)&&positive(zoom)&&
+
+sw>=2&&sh>=2){
+
+const cw=Math.floor(sw/zoom);
+
+const ch=Math.floor(sh/zoom);
+
+const area=100/(zoom*zoom);
+
+put('djZoomResolution',
+
+fmt(cw,0)+' × '+fmt(ch,0));
+
+put('djZoomArea',fmt(area,2)+'%');
+
+const scale=Math.min(290/sw,170/sh);
+
+const w=sw*scale;
+
+const h=sh*scale;
+
+const x=(340-w)/2;
+
+const y=(210-h)/2;
+
+const zw=w/zoom;
+
+const zh=h/zoom;
+
+el('djZoomDiagram').innerHTML=`
+
+<rect x="${x}" y="${y}"
+width="${w}" height="${h}"
+fill="#353b44" stroke="#777"/>
+
+<rect x="${(340-zw)/2}"
+y="${(210-zh)/2}"
+width="${zw}" height="${zh}"
+fill="#79b9ed"
+stroke="#a7d7ff"/>
+
+<text x="170" y="219"
+text-anchor="middle"
+fill="#aaa" font-size="10">
+
+Área de recorte digital · ${zoom}×
+
+</text>
+
+`;
+
+put('djZoomWarning',
+
+camera==='360'?
+
+'O reenquadramento esférico não segue diretamente este modelo de recorte.':
+
+zoom>=3?
+
+'Recorte digital elevado: perda potencial significativa de detalhe. Prefira aproximação física quando segura.':
+
+'Confirme se o zoom disponível é digital, óptico ou híbrido.');
+
+}else{
+
+put('djZoomResolution','—');
+
+put('djZoomArea','—');
+
+el('djZoomDiagram').innerHTML='';
+
+put('djZoomWarning','Informe resolução válida.');
+
+}
+
+const noiseBase=num('djNoiseBase');
+
+const noiseTarget=num('djNoiseTarget');
+
+const noiseISO=num('djNoiseISO');
+
+if([noiseBase,noiseTarget,noiseISO].every(positive)){
+
+const ratio=noiseTarget/noiseBase;
+
+put('djNoiseEquivalent',
+
+fmt(noiseISO*ratio,0));
+
+put('djNoiseStops',
+
+signed(Math.log2(ratio))+' stops');
+
+}else{
+
+put('djNoiseEquivalent','—');
+
+put('djNoiseStops','—');
+
+}
+
+put('djNightAdvice',
+
+'Em pouca luz, reduzir FPS e usar suporte estável pode permitir exposição mais longa e ISO menor.');
+
+put('djNightWarning',
+
+'O ISO equivalente é uma estimativa de exposição, não uma previsão quantitativa de ruído. Modo noturno, Log e estabilização podem ter restrições próprias.');
+
+const battery=num('djBattery');
+
+const batteryCount=num('djBatteryCount');
+
+const reserve=num('djBatteryReserve');
+
+const bitrate=num('djBitrate');
+
+const storage=num('djStorage');
+
+const recording=num('djRecording');
+
+const valid=
+
+[battery,batteryCount,bitrate,storage,recording]
+
+.every(positive)&&
+
+Number.isInteger(batteryCount)&&
+
+Number.isFinite(reserve)&&
+
+reserve>=0&&reserve<=90;
+
+if(valid){
+
+const useful=battery*batteryCount*(1-reserve/100);
+
+const storageTime=storage*8000/(bitrate*60);
+
+const required=bitrate*recording*60/8000;
+
+const limit=Math.min(useful,storageTime);
+
+put('djBatteryResult',fmt(useful,1)+' min');
+
+put('djStorageTime',fmt(storageTime,1)+' min');
+
+put('djStorageRequired',fmt(required)+' GB');
+
+put('djSessionLimit',fmt(limit,1)+' min');
+
+put('djResourceWarning',
+
+recording>limit?
+
+'Recursos insuficientes para a sessão planejada.':
+
+'Recursos teoricamente suficientes. Considere temperatura, troca de baterias, arquivos auxiliares e margem de armazenamento.');
+
+}else{
+
+['djBatteryResult','djStorageTime',
+
+'djStorageRequired','djSessionLimit']
+
+.forEach(id=>put(id,'—'));
+
+put('djResourceWarning','Confira os valores informados.');
+
+}
+
+lastSettings={
+
+camera:c.name,
+
+model:model,
+
+scene:s.name,
+
+mode:photo?'Foto':'Vídeo',
+
+fps:photo?'—':fps,
+
+shutter:shutter(exposure),
+
+aperture:aperture,
+
+isoMax:maxISO,
+
+wb:wb[light],
+
+profile:photo?'RAW / JPEG':profiles[profile],
+
+texture:val('djTextureSetting'),
+
+noise:val('djNoiseSetting'),
+
+stabilization:stabilization,
+
+fov:c.fov,
+
+nd:ndRecommended,
+
+ev:ev
+
+};
+
+const summary=[
+
+'STUDIO ASSISTANT',
+
+val('djPresetName'),
+
+'Posição: '+val('djPresetSlot'),
+
+'',
+
+'Equipamento: '+lastSettings.camera,
+
+'Modelo: '+(model||'Não especificado'),
+
+'Cenário: '+lastSettings.scene,
+
+'Modo: '+lastSettings.mode,
+
+'FPS: '+lastSettings.fps,
+
+'Obturador: '+lastSettings.shutter,
+
+'Abertura: '+lastSettings.aperture,
+
+'ISO máximo escolhido: '+lastSettings.isoMax,
+
+'White Balance: '+lastSettings.wb+' K',
+
+'Perfil: '+lastSettings.profile,
+
+'Textura: '+lastSettings.texture,
+
+'Redução de ruído: '+lastSettings.noise,
+
+'Estabilização: '+lastSettings.stabilization,
+
+'FOV: '+lastSettings.fov,
+
+'Filtro: '+lastSettings.nd,
+
+'EV: '+lastSettings.ev,
+
+'',
+
+'Configuração de referência.',
+
+'Confirmar compatibilidade na câmera.'
+
+].join('\n');
+
+put('djPresetSummary',summary);
+
+}
+
+const fields=Array.from(
+
+dji.querySelectorAll(
+
+'select,input[type=number],input[type=text]'
+
+)
+
+);
+
+function storageKey(){
+
+return 'studioAssistant.dji.preset.'+
+
+val('djCamera')+'.'+val('djPresetSlot');
+
+}
+
+el('djSavePreset').addEventListener('click',()=>{
+
+try{
+
+const values={};
+
+fields.forEach(node=>{
+
+values[node.id]=node.value;
+
+});
+
+localStorage.setItem(
+
+storageKey(),
+
+JSON.stringify({
+
+version:1,
+
+values:values
+
+})
+
+);
+
+put('djPresetStatus',
+
+'Configuração salva neste navegador.');
+
+}catch(error){
+
+put('djPresetStatus',
+
+'Não foi possível salvar. Verifique as permissões do navegador.');
+
+}
+
+});
+
+el('djLoadPreset').addEventListener('click',()=>{
+
+try{
+
+const raw=localStorage.getItem(storageKey());
+
+if(!raw){
+
+put('djPresetStatus',
+
+'Nenhuma configuração salva para esta câmera e posição.');
+
+return;
+
+}
+
+const saved=JSON.parse(raw);
+
+if(!saved.values){
+
+throw new Error('Preset inválido');
+
+}
+
+fields.forEach(node=>{
+
+const value=saved.values[node.id];
+
+if(typeof value==='string'){
+
+if(node.tagName==='SELECT'){
+
+if(Array.from(node.options).some(
+
+option=>option.value===value
+
+)){
+
+node.value=value;
+
+}
+
+}else{
+
+node.value=value;
+
+}
+
+}
+
+});
+
+update();
+
+put('djPresetStatus','Configuração carregada.');
+
+}catch(error){
+
+put('djPresetStatus',
+
+'Não foi possível carregar a configuração.');
+
+}
+
+});
+
+el('djDeletePreset').addEventListener('click',()=>{
+
+try{
+
+if(!window.confirm(
+
+'Excluir o preset salvo desta câmera e posição?'
+
+))return;
+
+localStorage.removeItem(storageKey());
+
+put('djPresetStatus','Preset excluído.');
+
+}catch(error){
+
+put('djPresetStatus',
+
+'Não foi possível excluir o preset.');
+
+}
+
+});
+
+el('djCopyPreset').addEventListener('click',async()=>{
+
+try{
+
+await navigator.clipboard.writeText(
+
+el('djPresetSummary').textContent
+
+);
+
+put('djPresetStatus',
+
+'Configuração copiada.');
+
+}catch(error){
+
+put('djPresetStatus',
+
+'Não foi possível copiar automaticamente. Selecione o texto do resumo para copiar manualmente.');
+
+}
+
+});
+
+const checklist=[
+
+'Conferir modelo e firmware.',
+
+'Limpar lentes e filtros.',
+
+'Conferir cartão ou armazenamento interno.',
+
+'Carregar baterias.',
+
+'Confirmar montagem segura.',
+
+'Selecionar resolução e FPS.',
+
+'Configurar obturador.',
+
+'Verificar abertura disponível.',
+
+'Configurar limite de ISO.',
+
+'Travar White Balance quando apropriado.',
+
+'Selecionar perfil de cor compatível.',
+
+'Conferir textura e redução de ruído.',
+
+'Testar filtro ND.',
+
+'Testar estabilização.',
+
+'Verificar foco e distância mínima.',
+
+'Conferir flicker.',
+
+'Testar áudio.',
+
+'Testar controle remoto, quando utilizado.',
+
+'Gravar clipe de teste.',
+
+'Conferir imagem e áudio gravados.',
+
+'Salvar configuração de referência.',
+
+'Realizar backup após a sessão.'
+
+];
+
+checklist.forEach((item,i)=>{
+
+const row=document.createElement('label');
+
+row.className='djCheck';
+
+const check=document.createElement('input');
+
+check.type='checkbox';
+
+check.id='djCheck'+i;
+
+row.appendChild(check);
+
+row.appendChild(document.createTextNode(item));
+
+el('djChecklist').appendChild(row);
+
+});
+
+el('djResetChecklist').addEventListener('click',()=>{
+
+el('djChecklist')
+
+.querySelectorAll('input[type=checkbox]')
+
+.forEach(node=>node.checked=false);
+
+});
+
+dji.addEventListener('input',update);
+
+dji.addEventListener('change',update);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+
+nav.hidden=false;
+
+[
+
+'studioCamera',
+
+'studioNature',
+
+'studioFilter',
+
+'studioNight',
+
+'studioMacro',
+
+'studioMotion',
+
+'studioStreet',
+
+'studioCinema'
+
+].forEach(id=>{
+
+const node=el(id);
+
+if(node)node.hidden=true;
+
+});
+
+dji.hidden=false;
+
+update();
+
+window.scrollTo(0,0);
+
+});
+
+const back=el('studioBack');
+
+if(back){
+
+back.addEventListener('click',()=>{
+
+dji.hidden=true;
+
+});
+
+}
+
+modules.querySelectorAll('button').forEach(button=>{
+
+if(button!==tile){
+
+button.addEventListener('click',()=>{
+
+dji.hidden=true;
+
+});
+
+}
+
+});
+
+update();
+
+})();
+</script>
