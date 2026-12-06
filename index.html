@@ -10091,3 +10091,1931 @@ updateNatureDJI();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const night=document.getElementById('studioNight');
+
+if(!night)return;
+
+const original=Array.from(night.children);
+
+const originalContainer=document.createElement('div');
+
+originalContainer.id='nightOriginal';
+
+original.forEach(element=>{
+originalContainer.appendChild(element);
+});
+
+night.appendChild(originalContainer);
+
+const panel=document.createElement('section');
+
+panel.innerHTML=`
+
+<h2 style="color:#c6a0ef">
+Equipamento
+</h2>
+
+<label>Selecione sua câmera</label>
+
+<select id="nightEquipment">
+
+<option value="canon">Canon EOS R10</option>
+
+<option value="mirrorless">Outras mirrorless</option>
+
+<option value="pocket">DJI Osmo Pocket 4 Pro</option>
+
+<option value="action6">DJI Osmo Action 6</option>
+
+<option value="action5">DJI Osmo Action 5 Pro</option>
+
+<option value="nano">DJI Osmo Nano</option>
+
+<option value="360">DJI Osmo 360</option>
+
+<option value="drone">DJI Drone</option>
+
+</select>
+
+<p id="dnEquipmentAdvice"></p>
+
+`;
+
+night.prepend(panel);
+
+const dji=document.createElement('div');
+
+dji.id='nightDJI';
+
+dji.hidden=true;
+
+night.appendChild(dji);
+
+const style=document.createElement('style');
+
+style.textContent=`
+
+#studioNight [hidden]{
+display:none!important
+}
+
+`;
+
+document.head.appendChild(style);
+
+dji.innerHTML=`
+
+<section>
+
+<h2 style="color:#c6a0ef">
+DJI · Night Shooting
+</h2>
+
+<p id="dnCameraName"
+style="font-size:25px;color:#c6a0ef">
+</p>
+
+<label>Modo de captura</label>
+
+<select id="dnMode">
+
+<option value="video">Filmagem</option>
+
+<option value="photo">Fotografia</option>
+
+</select>
+
+<label>Cenário</label>
+
+<select id="dnScene">
+
+<option value="city">Cidade à noite</option>
+
+<option value="traffic">Trânsito e luzes urbanas</option>
+
+<option value="trails">Rastros de luz</option>
+
+<option value="stars">Céu estrelado</option>
+
+<option value="moon">Lua</option>
+
+<option value="landscape">Paisagem noturna</option>
+
+<option value="walking">Caminhada noturna</option>
+
+<option value="bike">Pedalada noturna</option>
+
+<option value="blue">Blue Hour</option>
+
+<option value="indoor">Ambiente interno</option>
+
+<option value="nature">Natureza noturna</option>
+
+<option value="cinema">Cinema noturno</option>
+
+<option value="immersive">Noite em 360°</option>
+
+<option value="aerial">Filmagem aérea</option>
+
+<option value="aurora">Aurora</option>
+
+<option value="fireworks">Fogos de artifício</option>
+
+</select>
+
+<label>Quantidade de luz disponível</label>
+
+<select id="dnLight">
+
+<option value="bright">Cidade bem iluminada</option>
+
+<option value="medium">Iluminação moderada</option>
+
+<option value="low">Pouca luz</option>
+
+<option value="dark">Escuridão intensa</option>
+
+<option value="blue">Luz residual do céu</option>
+
+</select>
+
+<label>Tipo de iluminação</label>
+
+<select id="dnSource">
+
+<option value="mixed">Iluminação mista</option>
+
+<option value="led">LED</option>
+
+<option value="tungsten">Tungstênio</option>
+
+<option value="fluorescent">Fluorescente</option>
+
+<option value="natural">Luz natural</option>
+
+<option value="neon">Neon e letreiros</option>
+
+</select>
+
+<label>Suporte da câmera</label>
+
+<select id="dnSupport">
+
+<option value="tripod">Tripé</option>
+
+<option value="fixed">Suporte fixo</option>
+
+<option value="hand">Na mão</option>
+
+<option value="gimbal">Gimbal</option>
+
+<option value="body">Suporte corporal</option>
+
+<option value="bike">Bicicleta</option>
+
+<option value="pole">Bastão</option>
+
+<option value="air">Drone em voo</option>
+
+</select>
+
+<label>Movimento do assunto</label>
+
+<select id="dnMovement">
+
+<option value="still">Imóvel</option>
+
+<option value="slow">Lento</option>
+
+<option value="medium">Moderado</option>
+
+<option value="fast">Rápido</option>
+
+</select>
+
+</section>
+
+<div id="dnVideoControls">
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Configuração de filmagem
+</h2>
+
+<label>Objetivo</label>
+
+<select id="dnPurpose">
+
+<option value="quality">Priorizar qualidade de imagem</option>
+
+<option value="cinema">Movimento cinematográfico</option>
+
+<option value="natural">Movimento natural</option>
+
+<option value="action">Movimento definido</option>
+
+<option value="slow">Slow Motion</option>
+
+</select>
+
+<label>FPS</label>
+
+<select id="dnFPS">
+
+<option value="auto">Recomendação automática</option>
+
+<option value="24">24 fps</option>
+
+<option value="25">25 fps</option>
+
+<option value="30">30 fps</option>
+
+<option value="50">50 fps</option>
+
+<option value="60">60 fps</option>
+
+<option value="100">100 fps</option>
+
+<option value="120">120 fps</option>
+
+</select>
+
+<label>Ângulo do obturador</label>
+
+<select id="dnAngle">
+
+<option value="90">90°</option>
+
+<option value="180" selected>180°</option>
+
+<option value="270">270°</option>
+
+<option value="360">360°</option>
+
+</select>
+
+<label>Perfil de cor preferido</label>
+
+<select id="dnProfile">
+
+<option value="auto">Recomendação automática</option>
+
+<option value="normal">Normal</option>
+
+<option value="log">D-Log M ou Log disponível</option>
+
+<option value="night">Modo noturno dedicado</option>
+
+</select>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Anti-Flicker Assistant
+</h2>
+
+<label>Frequência da rede elétrica</label>
+
+<select id="dnFrequency">
+
+<option value="50">
+50 Hz · África do Sul, Reino Unido e Europa
+</option>
+
+<option value="60">
+60 Hz · Brasil, Estados Unidos e Canadá
+</option>
+
+</select>
+
+<label>Priorizar redução de flicker</label>
+
+<select id="dnAntiFlicker">
+
+<option value="yes">Sim</option>
+
+<option value="no">Não</option>
+
+</select>
+
+<p>Obturadores de referência</p>
+
+<strong id="dnFlickerSpeeds"
+style="font-size:25px;color:#c6a0ef">
+</strong>
+
+<p id="dnFlickerAdvice"></p>
+
+<p id="dnFlickerWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Configuração recomendada
+</h2>
+
+<p>Resolução</p>
+
+<strong id="dnResolution"
+style="font-size:26px;color:#c6a0ef">
+</strong>
+
+<div id="dnFPSBox">
+
+<p>Quadros por segundo</p>
+
+<strong id="dnFPSValue"
+style="font-size:32px;color:#c6a0ef">
+</strong>
+
+</div>
+
+<p>Obturador</p>
+
+<strong id="dnShutter"
+style="font-size:36px;color:#c6a0ef">
+</strong>
+
+<p>Abertura</p>
+
+<strong id="dnAperture"></strong>
+
+<p>ISO inicial para teste</p>
+
+<strong id="dnISO"
+style="font-size:28px;color:#c6a0ef">
+</strong>
+
+<p>Compensação de exposição</p>
+
+<strong id="dnEV"></strong>
+
+<p>Balanço de branco</p>
+
+<strong id="dnWB"
+style="font-size:28px;color:#c6a0ef">
+</strong>
+
+<p>Perfil de cor ou formato</p>
+
+<strong id="dnColor"></strong>
+
+<p>Modo de captura</p>
+
+<strong id="dnCaptureMode"></strong>
+
+<p>Textura</p>
+
+<strong id="dnTexture"></strong>
+
+<p>Redução de ruído</p>
+
+<strong id="dnNoise"></strong>
+
+<p id="dnExposureWarning"
+style="color:#efbd70">
+</p>
+
+<small>
+
+Valores iniciais para teste.
+
+A exposição correta depende da quantidade
+real de luz, abertura, obturador e
+capacidade do sensor.
+
+Confirme os recursos disponíveis no modelo,
+modo e firmware da câmera.
+
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Estabilização e foco
+</h2>
+
+<p>Estabilização</p>
+
+<strong id="dnStabilization"></strong>
+
+<p>Campo de visão</p>
+
+<strong id="dnFOV"></strong>
+
+<p>Foco</p>
+
+<strong id="dnFocus"></strong>
+
+<p>Movimento da câmera</p>
+
+<strong id="dnCameraMovement"></strong>
+
+<p id="dnMotionWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+<div id="dnLongBox" hidden>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Long Exposure Assistant
+</h2>
+
+<label>Obturador medido sem filtro</label>
+
+<select id="dnBase">
+
+<option value="0.001">1/1000 s</option>
+
+<option value="0.002">1/500 s</option>
+
+<option value="0.004">1/250 s</option>
+
+<option value="0.008">1/125 s</option>
+
+<option value="0.0166666667">1/60 s</option>
+
+<option value="0.0333333333">1/30 s</option>
+
+<option value="0.0666666667">1/15 s</option>
+
+<option value="0.125">1/8 s</option>
+
+<option value="0.25">1/4 s</option>
+
+<option value="0.5">1/2 s</option>
+
+<option value="1" selected>1 segundo</option>
+
+<option value="2">2 segundos</option>
+
+<option value="4">4 segundos</option>
+
+<option value="8">8 segundos</option>
+
+<option value="15">15 segundos</option>
+
+<option value="30">30 segundos</option>
+
+</select>
+
+<label>Exposição desejada · segundos</label>
+
+<input id="dnTarget"
+type="number"
+min="0.1"
+max="120"
+step="0.1"
+value="8">
+
+<label>Tempo máximo permitido pela câmera · segundos</label>
+
+<input id="dnMaxExposure"
+type="number"
+min="0.1"
+max="120"
+step="0.1"
+value="30">
+
+<small>
+Informe o limite real do modo utilizado.
+O valor inicial é apenas um exemplo.
+</small>
+
+<p>Diferença de exposição</p>
+
+<strong id="dnStops"
+style="font-size:30px;color:#c6a0ef">
+</strong>
+
+<p>Fator ND necessário</p>
+
+<strong id="dnFactor"
+style="font-size:30px;color:#c6a0ef">
+</strong>
+
+<p>Filtro aproximado</p>
+
+<strong id="dnFilter"
+style="font-size:34px;color:#c6a0ef">
+</strong>
+
+<p id="dnLongAdvice"></p>
+
+<p id="dnLongWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Noise and Motion Assistant
+</h2>
+
+<p>
+
+Compare o efeito relativo de diferentes
+tempos de exposição, mantendo o ISO
+e a abertura constantes.
+
+</p>
+
+<label>Obturador de referência</label>
+
+<select id="dnCompareBase">
+
+<option value="25">1/25</option>
+
+<option value="30">1/30</option>
+
+<option value="50" selected>1/50</option>
+
+<option value="60">1/60</option>
+
+<option value="100">1/100</option>
+
+<option value="120">1/120</option>
+
+<option value="250">1/250</option>
+
+<option value="500">1/500</option>
+
+</select>
+
+<label>Obturador para comparação</label>
+
+<select id="dnCompareTarget">
+
+<option value="25">1/25</option>
+
+<option value="30">1/30</option>
+
+<option value="50">1/50</option>
+
+<option value="60">1/60</option>
+
+<option value="100" selected>1/100</option>
+
+<option value="120">1/120</option>
+
+<option value="250">1/250</option>
+
+<option value="500">1/500</option>
+
+</select>
+
+<label>ISO de referência</label>
+
+<input id="dnCompareISO"
+type="number"
+min="50"
+max="102400"
+step="50"
+value="800">
+
+<p>Diferença de luz</p>
+
+<strong id="dnCompareStops"
+style="font-size:28px;color:#c6a0ef">
+</strong>
+
+<p>ISO equivalente aproximado</p>
+
+<strong id="dnEquivalentISO"
+style="font-size:32px;color:#c6a0ef">
+</strong>
+
+<svg viewBox="0 0 340 150"
+style="width:100%;height:auto">
+
+<text x="15" y="20"
+fill="#aaa"
+font-size="12">
+
+Exposição relativa
+
+</text>
+
+<text x="15" y="45"
+fill="#aaa"
+font-size="11">
+
+Referência
+
+</text>
+
+<rect id="dnBarBase"
+x="15" y="53"
+width="250" height="23"
+rx="5"
+fill="#c6a0ef"/>
+
+<text x="15" y="100"
+fill="#aaa"
+font-size="11">
+
+Comparação
+
+</text>
+
+<rect id="dnBarTarget"
+x="15" y="108"
+width="125" height="23"
+rx="5"
+fill="#79b9ed"/>
+
+<text id="dnBarRatio"
+x="325" y="145"
+fill="#c6a0ef"
+font-size="12"
+text-anchor="end">
+</text>
+
+</svg>
+
+<p id="dnCompareAdvice"></p>
+
+<small>
+
+O cálculo representa equivalência de
+exposição, não uma previsão exata de ruído.
+
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Técnica e composição
+</h2>
+
+<p id="dnSceneTips"></p>
+
+<p id="dnCameraTips"></p>
+
+<p id="dnLightTips"></p>
+
+<p id="dnSceneWarning"
+style="color:#efbd70">
+</p>
+
+</section>
+
+<section>
+
+<h2 style="color:#c6a0ef">
+Checklist noturno
+</h2>
+
+<label>
+<input type="checkbox">
+Baterias carregadas
+</label>
+
+<label>
+<input type="checkbox">
+Cartão de memória disponível
+</label>
+
+<label>
+<input type="checkbox">
+Lentes limpas
+</label>
+
+<label>
+<input type="checkbox">
+Filtro ND removido, quando desnecessário
+</label>
+
+<label>
+<input type="checkbox">
+FPS e obturador conferidos
+</label>
+
+<label>
+<input type="checkbox">
+Frequência elétrica conferida
+</label>
+
+<label>
+<input type="checkbox">
+Teste de flicker realizado
+</label>
+
+<label>
+<input type="checkbox">
+Balanço de branco conferido
+</label>
+
+<label>
+<input type="checkbox">
+ISO e exposição conferidos
+</label>
+
+<label>
+<input type="checkbox">
+Perfil de cor selecionado
+</label>
+
+<label>
+<input type="checkbox">
+Estabilização conferida
+</label>
+
+<label>
+<input type="checkbox">
+Foco conferido
+</label>
+
+<label>
+<input type="checkbox">
+Gravação de teste revisada
+</label>
+
+<label>
+<input type="checkbox">
+Local e deslocamento seguros
+</label>
+
+</section>
+
+`;
+
+function el(id){
+
+return document.getElementById(id);
+
+}
+
+function put(id,value){
+
+el(id).textContent=value;
+
+}
+
+function fmt(n,d=2){
+
+if(!Number.isFinite(n))return '—';
+
+return Number(n.toFixed(d))
+.toString().replace('.',',');
+
+}
+
+function time(t){
+
+if(!Number.isFinite(t)||t<=0){
+
+return '—';
+
+}
+
+return t>=1
+?fmt(t)+' s'
+:'1/'+fmt(1/t)+' s';
+
+}
+
+const cameras={
+
+canon:{
+
+name:'Canon EOS R10',
+
+advice:'Calculadora original de fotografia noturna e astrofotografia.'
+
+},
+
+mirrorless:{
+
+name:'Mirrorless',
+
+advice:'Calculadora original para câmeras de lentes intercambiáveis.'
+
+},
+
+pocket:{
+
+name:'DJI Osmo Pocket 4 Pro',
+
+advice:'Filmagem noturna com movimentos suaves e gimbal mecânico.',
+
+aperture:'Utilize a abertura mais ampla disponível quando necessário.',
+
+stabilization:'Gimbal mecânico. Movimentos lentos e controlados.',
+
+focus:'Autofoco ou foco fixado, conforme o modo.',
+
+fov:'Campo nativo. Evite zoom digital excessivo.',
+
+tips:'Evite movimentos bruscos e mudanças rápidas de direção. Proteja o gimbal.'
+
+},
+
+action6:{
+
+name:'DJI Osmo Action 6',
+
+advice:'Filmagem noturna, POV, caminhada e atividades externas.',
+
+aperture:'Utilize a abertura mais ampla disponível no modo selecionado.',
+
+stabilization:'Estabilização eletrônica compatível com o modo.',
+
+focus:'Confira a nitidez e a distância mínima de foco.',
+
+fov:'Campo amplo ou corrigido, conforme o modo.',
+
+tips:'Compare o modo Normal com o modo noturno dedicado, se disponível.'
+
+},
+
+action5:{
+
+name:'DJI Osmo Action 5 Pro',
+
+advice:'Filmagem noturna e atividades com câmera de ação.',
+
+aperture:'Fixa · f/2.8',
+
+stabilization:'RockSteady ou estabilização compatível.',
+
+focus:'Foco fixo. Confira a nitidez do assunto.',
+
+fov:'Campo amplo ou corrigido, conforme o modo.',
+
+tips:'Compare a qualidade do modo Normal e SuperNight nas mesmas condições.'
+
+},
+
+nano:{
+
+name:'DJI Osmo Nano',
+
+advice:'Filmagem discreta e perspectivas próximas em baixa luminosidade.',
+
+aperture:'Abertura fixa do equipamento.',
+
+stabilization:'Estabilização eletrônica, quando disponível.',
+
+focus:'Confira a distância mínima de foco.',
+
+fov:'Campo de visão nativo.',
+
+tips:'Confira autonomia, temperatura e qualidade de imagem antes de gravações prolongadas.'
+
+},
+
+'360':{
+
+name:'DJI Osmo 360',
+
+advice:'Captura imersiva de cidades e paisagens noturnas.',
+
+aperture:'Abertura fixa das lentes.',
+
+stabilization:'Estabilização e nivelamento compatíveis.',
+
+focus:'Confira as zonas de costura e a distância mínima.',
+
+fov:'Captura esférica no modo 360°.',
+
+tips:'Mantenha ambas as lentes limpas. Observe diferenças de luminosidade entre os dois lados.'
+
+},
+
+drone:{
+
+name:'DJI Drone',
+
+advice:'Paisagens aéreas noturnas, quando o voo for permitido.',
+
+aperture:'Conforme o modelo e a câmera selecionada.',
+
+stabilization:'Gimbal e estabilização do drone.',
+
+focus:'Autofoco ou foco manual, conforme o modelo.',
+
+fov:'Conforme a câmera selecionada.',
+
+tips:'Confira regras de voo noturno, visibilidade, obstáculos, vento e autonomia.'
+
+}
+
+};
+
+const scenes={
+
+city:{
+
+speed:60,
+
+exposure:2,
+
+tips:'Explore reflexos, arquitetura iluminada e contrastes entre luz e sombra.'
+
+},
+
+traffic:{
+
+speed:125,
+
+exposure:4,
+
+tips:'Observe faróis e lanternas. Escolha um local seguro e afastado do trânsito.'
+
+},
+
+trails:{
+
+speed:60,
+
+exposure:8,
+
+tips:'Use tripé e longa exposição fotográfica para criar rastros contínuos.'
+
+},
+
+stars:{
+
+speed:30,
+
+exposure:8,
+
+tips:'Procure céu escuro. Confira o foco nas estrelas e teste exposições progressivas.'
+
+},
+
+moon:{
+
+speed:250,
+
+exposure:0.004,
+
+tips:'A Lua é um assunto iluminado. Proteja suas altas luzes e considere uma teleobjetiva.'
+
+},
+
+landscape:{
+
+speed:30,
+
+exposure:4,
+
+tips:'Explore silhuetas, reflexos e elementos de primeiro plano.'
+
+},
+
+walking:{
+
+speed:100,
+
+exposure:0.01,
+
+tips:'Caminhe suavemente e procure áreas com iluminação suficiente.'
+
+},
+
+bike:{
+
+speed:250,
+
+exposure:0.004,
+
+tips:'Utilize suporte firme e iluminação adequada para segurança.'
+
+},
+
+blue:{
+
+speed:50,
+
+exposure:1,
+
+tips:'Equilibre a luz residual do céu com a iluminação artificial.'
+
+},
+
+indoor:{
+
+speed:60,
+
+exposure:0.033333,
+
+tips:'Observe a direção das luzes e teste possíveis problemas de flicker.'
+
+},
+
+nature:{
+
+speed:125,
+
+exposure:2,
+
+tips:'Preserve o ambiente e evite iluminar ou perturbar animais noturnos.'
+
+},
+
+cinema:{
+
+speed:50,
+
+exposure:0.033333,
+
+tips:'Utilize fontes de luz como elementos da composição e preserve detalhes nas sombras.'
+
+},
+
+immersive:{
+
+speed:60,
+
+exposure:1,
+
+tips:'Observe todas as direções e evite luzes muito próximas das zonas de costura.'
+
+},
+
+aerial:{
+
+speed:100,
+
+exposure:0.033333,
+
+tips:'Planeje movimentos suaves e mantenha distância segura dos obstáculos.'
+
+},
+
+aurora:{
+
+speed:30,
+
+exposure:2,
+
+tips:'Ajuste a exposição conforme a intensidade e velocidade da aurora.'
+
+},
+
+fireworks:{
+
+speed:125,
+
+exposure:2,
+
+tips:'Utilize suporte estável e preserve as altas luzes dos fogos.'
+
+}
+
+};
+
+const lights={
+
+bright:{
+
+iso:400,
+
+tips:'Aproveite as áreas iluminadas e proteja letreiros e outras altas luzes.'
+
+},
+
+medium:{
+
+iso:800,
+
+tips:'Equilibre obturador e ISO. Confira a nitidez das sombras.'
+
+},
+
+low:{
+
+iso:1600,
+
+tips:'Reduza o FPS quando possível e utilize a abertura mais ampla disponível.'
+
+},
+
+dark:{
+
+iso:3200,
+
+tips:'Considere tripé, exposição mais longa ou iluminação adicional.'
+
+},
+
+blue:{
+
+iso:400,
+
+tips:'A luminosidade muda rapidamente. Revise a exposição com frequência.'
+
+}
+
+};
+
+const whiteBalance={
+
+mixed:4200,
+
+led:4500,
+
+tungsten:3200,
+
+fluorescent:4000,
+
+natural:4500,
+
+neon:4000
+
+};
+
+const filters=[
+
+{factor:1,name:'Sem ND'},
+
+{factor:2,name:'ND2'},
+
+{factor:4,name:'ND4'},
+
+{factor:8,name:'ND8'},
+
+{factor:16,name:'ND16'},
+
+{factor:32,name:'ND32'},
+
+{factor:64,name:'ND64'},
+
+{factor:128,name:'ND128'},
+
+{factor:256,name:'ND256'},
+
+{factor:512,name:'ND512'},
+
+{factor:1000,name:'ND1000'}
+
+];
+
+function updateNightDJI(){
+
+const model=el('nightEquipment').value;
+
+const camera=cameras[model];
+
+const isDJI=
+model!=='canon'&&model!=='mirrorless';
+
+originalContainer.hidden=isDJI;
+
+dji.hidden=!isDJI;
+
+put('dnEquipmentAdvice',camera.advice);
+
+if(!isDJI){
+
+if(model==='canon'){
+
+const sensor=el('nightSensor');
+
+if(sensor&&sensor.value!=='canon'){
+
+sensor.value='canon';
+
+sensor.dispatchEvent(
+new Event('change',{bubbles:true})
+);
+
+}
+
+}
+
+return;
+
+}
+
+const video=el('dnMode').value==='video';
+
+const scene=el('dnScene').value;
+
+const light=el('dnLight').value;
+
+const source=el('dnSource').value;
+
+const support=el('dnSupport').value;
+
+const movement=el('dnMovement').value;
+
+const purpose=el('dnPurpose').value;
+
+const profile=el('dnProfile').value;
+
+const fpsChoice=el('dnFPS').value;
+
+const angle=Number(el('dnAngle').value);
+
+const frequency=Number(
+el('dnFrequency').value
+);
+
+const antiFlicker=
+el('dnAntiFlicker').value==='yes';
+
+const artificial=source!=='natural';
+
+const fixed=
+['tripod','fixed'].includes(support);
+
+const movingCamera=!fixed;
+
+const lowlight=
+['low','dark'].includes(light);
+
+const astro=
+['stars','aurora'].includes(scene);
+
+const s=scenes[scene];
+
+const l=lights[light];
+
+el('dnVideoControls').hidden=!video;
+
+el('dnFPSBox').hidden=!video;
+
+el('dnLongBox').hidden=video;
+
+let fps=frequency===50?25:30;
+
+if(purpose==='cinema'){
+
+fps=24;
+
+}
+
+if(purpose==='action'){
+
+fps=frequency===50?50:60;
+
+}
+
+if(purpose==='slow'){
+
+fps=frequency===50?100:120;
+
+}
+
+if(fpsChoice!=='auto'){
+
+fps=Number(fpsChoice);
+
+}
+
+let exposure=s.exposure;
+
+let flickerWarning='';
+
+let motionWarning='';
+
+if(video){
+
+exposure=angle/(360*fps);
+
+if(fps===24&&angle===180){
+
+exposure=1/50;
+
+}
+
+let minDenominator=0;
+
+if(purpose==='action'){
+
+minDenominator=125;
+
+}
+
+if(movement==='fast'){
+
+minDenominator=Math.max(
+minDenominator,125
+);
+
+}
+
+if(
+movingCamera&&
+['action6','action5','nano','360']
+.includes(model)
+){
+
+minDenominator=Math.max(
+minDenominator,
+scene==='bike'?200:100
+);
+
+}
+
+if(minDenominator>0){
+
+exposure=Math.min(
+exposure,
+1/minDenominator
+);
+
+}
+
+if(antiFlicker&&artificial){
+
+const period=1/(2*frequency);
+
+const candidates=[];
+
+for(let n=1;n<=12;n++){
+
+const t=n*period;
+
+if(
+t<=1/fps+0.0000001&&
+(minDenominator===0||
+t<=1/minDenominator+0.0000001)
+){
+
+candidates.push(t);
+
+}
+
+}
+
+if(candidates.length){
+
+exposure=candidates.reduce((a,b)=>
+
+Math.abs(Math.log2(b/exposure))<
+Math.abs(Math.log2(a/exposure))
+?b:a
+
+);
+
+}else{
+
+flickerWarning=
+'Não foi possível conciliar o FPS e a velocidade de movimento com os períodos da iluminação. Faça um teste e considere alterar FPS ou obturador.';
+
+}
+
+}
+
+}else{
+
+if(!fixed){
+
+exposure=Math.min(
+exposure,
+1/s.speed
+);
+
+}
+
+if(movement==='slow'){
+
+exposure=Math.min(exposure,1/125);
+
+}
+
+if(movement==='medium'){
+
+exposure=Math.min(exposure,1/250);
+
+}
+
+if(movement==='fast'){
+
+exposure=Math.min(exposure,1/500);
+
+}
+
+}
+
+let iso=l.iso;
+
+if(video&&fps>=50){
+
+iso*=2;
+
+}
+
+if(video&&fps>=100){
+
+iso*=2;
+
+}
+
+if(!video&&fixed&&movement==='still'&&!astro){
+
+iso=100;
+
+}
+
+if(!video&&astro&&fixed){
+
+iso=1600;
+
+}
+
+if(scene==='moon'){
+
+iso=100;
+
+}
+
+if(scene==='bike'&&lowlight){
+
+motionWarning=
+'Existe conflito entre baixa luminosidade e movimento rápido. Um obturador mais rápido pode exigir ISO elevado.';
+
+}
+
+if(
+movingCamera&&
+['action6','action5','nano','360']
+.includes(model)
+){
+
+motionWarning+=
+' A estabilização eletrônica não elimina o desfoque registrado durante cada exposição.';
+
+}
+
+if(model==='pocket'&&support==='bike'){
+
+motionWarning+=
+' Evite vibrações e impactos no gimbal mecânico.';
+
+}
+
+if(!video&&fixed&&movement!=='still'){
+
+motionWarning+=
+' O tripé estabiliza a câmera, mas não congela o movimento do assunto.';
+
+}
+
+put('dnCameraName',camera.name);
+
+put('dnResolution',
+
+video
+?model==='360'
+?'360° · Resolução compatível com o FPS e modo'
+:'4K, se disponível no modo selecionado'
+:'RAW ou resolução fotográfica adequada, conforme disponibilidade'
+
+);
+
+put('dnFPSValue',fps+' fps');
+
+put('dnShutter',time(exposure));
+
+put('dnAperture',camera.aperture);
+
+put('dnISO',
+
+'ISO '+iso+' · Referência inicial'
+
+);
+
+put('dnEV',
+
+'0 EV inicialmente; ajuste em exposição automática para preservar as altas luzes.'
+
+);
+
+let wb=whiteBalance[source];
+
+if(scene==='blue'){
+
+wb=4500;
+
+}
+
+if(astro){
+
+wb=4000;
+
+}
+
+put('dnWB',wb+' K');
+
+let color='';
+
+let captureMode='';
+
+if(video){
+
+if(profile==='normal'){
+
+color='Normal';
+
+captureMode='Vídeo padrão';
+
+}else if(profile==='log'){
+
+color='D-Log M ou Log disponível';
+
+captureMode='Vídeo padrão compatível com Log';
+
+}else if(profile==='night'){
+
+color='Perfil disponível no modo noturno';
+
+captureMode='Modo noturno dedicado, se disponível';
+
+}else if(lowlight){
+
+color='Normal como referência inicial; compare com Log corretamente exposto.';
+
+captureMode='Compare vídeo padrão e modo noturno dedicado, quando disponível.';
+
+}else{
+
+color='D-Log M, quando disponível e adequadamente exposto.';
+
+captureMode='Vídeo padrão';
+
+}
+
+}else{
+
+color='RAW, quando disponível; caso contrário, JPEG.';
+
+captureMode=fixed
+?'Fotografia com suporte fixo'
+:'Fotografia convencional';
+
+}
+
+put('dnColor',color);
+
+put('dnCaptureMode',captureMode);
+
+put('dnTexture',
+
+'Moderada ou reduzida, se houver ajuste manual. Evite nitidez artificial excessiva.'
+
+);
+
+put('dnNoise',
+
+lowlight
+?'Compare redução moderada e padrão. Observe a perda de detalhes.'
+:'Padrão ou moderada, conforme o equipamento.'
+
+);
+
+let exposureWarning=
+'O ISO sugerido não é uma medição de exposição. Confira o histograma e a imagem real.';
+
+if(video&&fps>=50&&lowlight){
+
+exposureWarning+=
+' FPS elevado reduz o tempo disponível para cada exposição.';
+
+}
+
+if(video&&profile==='log'&&lowlight){
+
+exposureWarning+=
+' Log subexposto pode revelar ruído intenso durante a correção de cor.';
+
+}
+
+if(video&&profile==='night'){
+
+exposureWarning+=
+' Modos noturnos podem restringir FPS, resolução, perfil de cor e controles manuais.';
+
+}
+
+if(video&&astro){
+
+exposureWarning+=
+' Vídeo convencional pode não captar estrelas com qualidade suficiente. Considere fotografia ou timelapse.';
+
+}
+
+if(!video&&fixed){
+
+exposureWarning+=
+' Confirme se o tempo de exposição é suportado pela câmera.';
+
+}
+
+put('dnExposureWarning',exposureWarning);
+
+put('dnFlickerSpeeds',
+
+frequency===50
+?'1/25 · 1/50 · 1/100'
+:'1/30 · 1/60 · 1/120'
+
+);
+
+put('dnFlickerAdvice',
+
+frequency===50
+?'25 ou 50 fps são pontos de partida úteis sob iluminação de 50 Hz.'
+:'30 ou 60 fps são pontos de partida úteis sob iluminação de 60 Hz.'
+
+);
+
+if(artificial){
+
+flickerWarning+=
+' LEDs, dimmers e letreiros podem utilizar frequências diferentes da rede elétrica. Nenhum obturador garante ausência de flicker.';
+
+}else{
+
+flickerWarning+=
+' Em iluminação exclusivamente natural, o ajuste da frequência elétrica normalmente não é necessário.';
+
+}
+
+put('dnFlickerWarning',flickerWarning);
+
+put('dnStabilization',
+
+fixed&&model!=='pocket'&&model!=='drone'
+?'Considere desligar a estabilização eletrônica em suporte imóvel, se permitido.'
+:camera.stabilization
+
+);
+
+put('dnFOV',camera.fov);
+
+put('dnFocus',
+
+astro
+?'Confirme a nitidez em uma estrela ou assunto distante. Use foco manual ou infinito quando disponível e apropriado.'
+:camera.focus
+
+);
+
+put('dnCameraMovement',
+
+fixed
+?'Câmera imóvel e suporte firme.'
+:'Movimentos lentos e controlados sempre que possível.'
+
+);
+
+put('dnMotionWarning',motionWarning);
+
+const base=Number(el('dnBase').value);
+
+const target=el('dnTarget').valueAsNumber;
+
+const maxExposure=el('dnMaxExposure').valueAsNumber;
+
+const valid=
+Number.isFinite(target)&&target>=0.1&&target<=120&&
+Number.isFinite(maxExposure)&&maxExposure>=0.1&&maxExposure<=120;
+
+if(valid){
+
+const factor=target/base;
+
+const stops=Math.log2(factor);
+
+const closest=filters.reduce((a,b)=>
+
+Math.abs(Math.log2(b.factor/factor))<
+Math.abs(Math.log2(a.factor/factor))
+?b:a
+
+);
+
+put('dnStops',
+
+(stops>0?'+':'')+
+fmt(stops)+' stops'
+
+);
+
+put('dnFactor',fmt(factor)+'x');
+
+put('dnFilter',
+
+factor>1
+?closest.name
+:'Sem ND'
+
+);
+
+put('dnLongAdvice',
+
+factor>1
+?'Para prolongar a exposição mantendo ISO e abertura constantes, reduza a luz pelo fator calculado.'
+:'Não é necessário filtro ND para reduzir o tempo de exposição.'
+
+);
+
+let longWarning='';
+
+if(target>maxExposure){
+
+longWarning=
+'O tempo desejado ultrapassa o limite informado para a câmera.';
+
+}
+
+if(!fixed){
+
+longWarning+=
+' Utilize tripé ou suporte fixo para longa exposição.';
+
+}
+
+if(factor>1000){
+
+longWarning+=
+' O fator necessário ultrapassa a tabela de filtros.';
+
+}
+
+if(factor<1){
+
+longWarning+=
+' Para manter a exposição original com um obturador mais rápido, será necessário aumentar a luz, o ISO ou a abertura.';
+
+}
+
+if(astro){
+
+longWarning+=
+' Não utilize ND para fotografar estrelas. O movimento aparente do céu limita a exposição sem rastros.';
+
+}
+
+put('dnLongWarning',longWarning);
+
+}else{
+
+put('dnStops','—');
+
+put('dnFactor','—');
+
+put('dnFilter','—');
+
+put('dnLongAdvice','');
+
+put('dnLongWarning',
+
+'Informe tempos válidos entre 0,1 e 120 segundos.'
+
+);
+
+}
+
+const compareBase=Number(
+el('dnCompareBase').value
+);
+
+const compareTarget=Number(
+el('dnCompareTarget').value
+);
+
+const compareISO=
+el('dnCompareISO').valueAsNumber;
+
+const ratio=compareBase/compareTarget;
+
+const difference=Math.log2(ratio);
+
+const equivalentISO=compareISO/ratio;
+
+const scale=300/Math.max(1,ratio);
+
+el('dnBarBase').setAttribute(
+'width',scale
+);
+
+el('dnBarTarget').setAttribute(
+'width',scale*ratio
+);
+
+put('dnBarRatio',
+
+fmt(ratio*100,1)+'% da luz de referência'
+
+);
+
+put('dnCompareStops',
+
+(difference>0?'+':'')+
+fmt(difference)+' stops'
+
+);
+
+put('dnEquivalentISO',
+
+Number.isFinite(compareISO)&&
+compareISO>=50&&compareISO<=102400
+?'ISO '+Math.round(equivalentISO)
+:'Informe um ISO válido'
+
+);
+
+put('dnCompareAdvice',
+
+ratio<1
+?'O obturador mais rápido registra menos luz. Para compensar, mantendo a abertura constante, será necessário elevar o ISO.'
+:ratio>1
+?'O obturador mais lento registra mais luz e permite reduzir o ISO, mas aumenta o risco de desfoque de movimento.'
+:'Os dois obturadores registram a mesma quantidade de luz nas condições informadas.'
+
+);
+
+put('dnSceneTips',s.tips);
+
+put('dnCameraTips',camera.tips);
+
+put('dnLightTips',l.tips);
+
+let sceneWarning='';
+
+if(scene==='moon'){
+
+sceneWarning=
+'Uma câmera de campo amplo não oferece o mesmo alcance de uma teleobjetiva. Para detalhes da Lua, considere a Canon.';
+
+}
+
+if(astro){
+
+sceneWarning+=
+' As DJI podem apresentar limitações de exposição, foco e tamanho de sensor. Para astrofotografia precisa, utilize a calculadora original de mirrorless.';
+
+}
+
+if(scene==='aerial'&&model!=='drone'){
+
+sceneWarning+=
+' Selecione um drone para configurações de filmagem aérea.';
+
+}
+
+if(scene==='immersive'&&model!=='360'){
+
+sceneWarning+=
+' Para captura esférica completa, selecione uma câmera 360°.';
+
+}
+
+if(model==='drone'){
+
+sceneWarning+=
+' Confirme as regras locais para voo noturno e mantenha condições seguras de operação.';
+
+}
+
+put('dnSceneWarning',sceneWarning);
+
+}
+
+el('nightEquipment').addEventListener(
+'change',updateNightDJI
+);
+
+dji.addEventListener(
+'input',updateNightDJI
+);
+
+dji.addEventListener(
+'change',updateNightDJI
+);
+
+updateNightDJI();
+
+})();
+</script>
