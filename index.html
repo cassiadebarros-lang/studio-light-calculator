@@ -311,3 +311,169 @@ desenharFundo();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const original=Array.from(document.body.children)
+.filter(el=>!['SCRIPT','STYLE','LINK'].includes(el.tagName));
+
+const style=document.createElement('style');
+
+style.textContent=`
+#studioHome{
+max-width:800px;
+margin:0 auto;
+padding:24px 16px;
+}
+#studioHome h1{
+color:#efbd70;
+font-size:32px;
+margin-bottom:6px;
+}
+.studioSubtitle{
+color:#aaa;
+margin-bottom:30px;
+}
+.studioModules{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:14px;
+}
+.studioTile{
+background:#22262c;
+border:1px solid #414650;
+border-radius:18px;
+padding:24px 12px;
+text-align:center;
+cursor:pointer;
+min-height:190px;
+}
+.studioTile svg{
+width:52px;
+height:52px;
+margin-bottom:15px;
+}
+.studioTile strong{
+display:block;
+font-size:19px;
+margin-bottom:10px;
+}
+.studioTile small{
+display:block;
+color:#aaa;
+line-height:1.5;
+}
+#studioNav{
+padding:16px;
+max-width:800px;
+margin:auto;
+}
+#studioNav button{
+background:#22262c;
+color:#efbd70;
+border:1px solid #414650;
+border-radius:12px;
+padding:12px 18px;
+font-size:16px;
+}
+#studioCamera{
+max-width:800px;
+margin:auto;
+padding:16px;
+}
+#studioHome[hidden],
+#studioNav[hidden],
+#studioCamera[hidden]{
+display:none!important;
+}
+`;
+
+document.head.appendChild(style);
+document.title='Studio Assistant';
+
+const home=document.createElement('div');
+home.id='studioHome';
+
+home.innerHTML=`
+<h1>Studio Assistant</h1>
+<p class="studioSubtitle">Fotografia & Filmagem</p>
+
+<div class="studioModules">
+
+<button class="studioTile" id="openLight" style="color:#efbd70">
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 7h23l8 16H2L10 7Z"/>
+<path d="M21 23v18M11 41h20M8 29l-3 5M34 29l3 5"/>
+</svg>
+<strong>Light Calculator</strong>
+<small>Iluminação de estúdio</small>
+</button>
+
+<button class="studioTile" id="openCamera" style="color:#8bbce9">
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+<circle cx="24" cy="24" r="21"/>
+<path d="M24 3l10 18M42 13H21M42 35L31 17M24 45L14 27M6 35h21M6 13l11 18"/>
+</svg>
+<strong>Camera Calculator</strong>
+<small>Lentes, exposição e enquadramento</small>
+</button>
+
+</div>
+
+<p style="text-align:center;color:#888;margin-top:32px;font-size:12px">
+Studio Assistant · Versão 2.0
+</p>
+`;
+
+const nav=document.createElement('div');
+nav.id='studioNav';
+nav.innerHTML='<button id="studioBack">← Voltar ao início</button>';
+
+const camera=document.createElement('div');
+camera.id='studioCamera';
+
+camera.innerHTML=`
+<section>
+<h2 style="color:#8bbce9">Camera Calculator</h2>
+<p>Lentes, exposição e enquadramento.</p>
+<p>Configurações manuais de fotografia e filmagem em estúdio.</p>
+<small>Módulo em desenvolvimento.</small>
+</section>
+`;
+
+document.body.prepend(home,nav);
+document.body.appendChild(camera);
+
+const displays=new Map(
+original.map(el=>[el,el.style.display])
+);
+
+function abrirModulo(modulo){
+
+home.hidden=modulo!=='home';
+nav.hidden=modulo==='home';
+camera.hidden=modulo!=='camera';
+
+original.forEach(el=>{
+el.style.display=modulo==='light'
+?displays.get(el)
+:'none';
+});
+
+window.scrollTo(0,0);
+}
+
+document.getElementById('openLight')
+.addEventListener('click',()=>abrirModulo('light'));
+
+document.getElementById('openCamera')
+.addEventListener('click',()=>abrirModulo('camera'));
+
+document.getElementById('studioBack')
+.addEventListener('click',()=>abrirModulo('home'));
+
+abrirModulo('home');
+
+})();
+</script>
