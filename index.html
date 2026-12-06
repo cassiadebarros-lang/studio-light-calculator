@@ -24021,3 +24021,687 @@ refresh();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+const home = document.getElementById("studioHome");
+const nav = document.getElementById("studioNav");
+if(!home || !nav || document.getElementById("studioSlider")) return;
+
+const modules = home.querySelector(".studioModules");
+if(!modules) return;
+
+const equipment = {
+ er180:{
+  name:"NEEWER ER1-80",
+  type:"slider",
+  length:80,
+  travel:null,
+  payload:5,
+  inclinedPayload:2.5,
+  minSpeed:null,
+  maxSpeed:null
+ },
+ er1100:{
+  name:"NEEWER ER1-100",
+  type:"slider",
+  length:100,
+  travel:null,
+  payload:null,
+  inclinedPayload:null,
+  minSpeed:null,
+  maxSpeed:null
+ },
+ er1120:{
+  name:"NEEWER ER1-120",
+  type:"slider",
+  length:120,
+  travel:null,
+  payload:null,
+  inclinedPayload:null,
+  minSpeed:null,
+  maxSpeed:null
+ },
+ dl400:{
+  name:"NEEWER DL400",
+  type:"dolly",
+  length:null,
+  travel:null,
+  payload:3,
+  inclinedPayload:null,
+  minSpeed:1000/60,
+  maxSpeed:1000/15,
+  speeds:[60,50,35,25,15]
+ },
+ customSlider:{
+  name:"Custom Slider",
+  type:"slider",
+  length:null,
+  travel:null,
+  payload:null,
+  inclinedPayload:null,
+  minSpeed:null,
+  maxSpeed:null
+ },
+ customDolly:{
+  name:"Custom Dolly",
+  type:"dolly",
+  length:null,
+  travel:null,
+  payload:null,
+  inclinedPayload:null,
+  minSpeed:null,
+  maxSpeed:null
+ }
+};
+
+const tile = document.createElement("button");
+tile.id = "openSlider";
+tile.className = "studioTile";
+tile.innerHTML = `
+<svg width="48" height="48" viewBox="0 0 64 64"
+fill="none" stroke="#9cb9d8" stroke-width="2.5">
+<rect x="23" y="10" width="20" height="15" rx="3"/>
+<circle cx="33" cy="17.5" r="5"/>
+<path d="M33 25V34M22 34H44M6 39H58M6 46H58M12 46V54M52 46V54"/>
+<path d="M9 32L4 39L9 46M55 32L60 39L55 46"/>
+</svg>
+<strong>Slider &amp; Dolly Assistant</strong>
+<small>Motorized Motion &amp; Timelapse</small>
+`;
+modules.appendChild(tile);
+
+const panel = document.createElement("div");
+panel.id = "studioSlider";
+panel.hidden = true;
+document.body.appendChild(panel);
+
+const style = document.createElement("style");
+style.textContent = `
+#studioSlider[hidden],
+#studioSlider [hidden]{
+ display:none!important;
+}
+#studioSlider{
+ max-width:800px;
+ margin:auto;
+ padding:16px;
+ color:#eeeeee;
+ box-sizing:border-box;
+}
+#studioSlider .slCard{
+ background:#22262c;
+ border:1px solid #414650;
+ border-radius:14px;
+ padding:16px;
+ margin:14px 0;
+}
+#studioSlider h2{
+ color:#9cb9d8;
+ font-size:18px;
+ margin:0 0 16px;
+}
+#studioSlider label{
+ display:block;
+ margin:12px 0 5px;
+ font-size:14px;
+ color:#c9cdd4;
+}
+#studioSlider input:not([type=checkbox]),
+#studioSlider select{
+ width:100%;
+ box-sizing:border-box;
+ background:#171a1f;
+ color:#ffffff;
+ border:1px solid #484f59;
+ border-radius:8px;
+ padding:12px;
+ font-size:16px;
+}
+#studioSlider .slGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+#studioSlider .slResult{
+ background:#171a1f;
+ border-radius:10px;
+ padding:12px;
+ margin-top:10px;
+ overflow-wrap:anywhere;
+}
+#studioSlider .slResult small{
+ display:block;
+ color:#b8bec8;
+ margin-bottom:7px;
+}
+#studioSlider .slResult strong{
+ font-size:22px;
+ color:#9cb9d8;
+}
+#studioSlider .slNote{
+ color:#b8bec8;
+ font-size:13px;
+ line-height:1.6;
+ margin-top:12px;
+}
+#studioSlider .slWarning{
+ background:#342b20;
+ color:#efbd70;
+ border-radius:8px;
+ padding:12px;
+ margin-top:12px;
+ font-size:14px;
+ line-height:1.5;
+}
+#studioSlider button.slButton{
+ width:100%;
+ background:#343d49;
+ color:white;
+ border:1px solid #596675;
+ border-radius:9px;
+ padding:12px;
+ margin-top:12px;
+ font-size:15px;
+}
+`;
+document.head.appendChild(style);
+
+panel.innerHTML = `
+<header>
+<h1>Slider &amp; Dolly Assistant</h1>
+<p class="slNote">Motorized Motion &amp; Cinematography</p>
+</header>
+
+<section class="slCard">
+<h2>01 · Equipment Selection</h2>
+
+<label>Equipamento</label>
+<select id="slEquipment">
+<option value="er180">NEEWER ER1-80 · 80 cm</option>
+<option value="er1100" selected>NEEWER ER1-100 · 100 cm</option>
+<option value="er1120">NEEWER ER1-120 · 120 cm</option>
+<option value="dl400">NEEWER DL400 · Motorized Dolly</option>
+<option value="customSlider">Custom Slider</option>
+<option value="customDolly">Custom Dolly</option>
+</select>
+
+<div id="slTrackFields">
+<label>Comprimento nominal do trilho (cm)</label>
+<input id="slLength" type="number" min="1" step="1">
+
+<label>Percurso útil real (cm)</label>
+<input id="slTravel" type="number" min="0.1"
+step="0.1" placeholder="Medir no equipamento">
+</div>
+
+<label>Carga máxima horizontal (kg)</label>
+<input id="slPayload" type="number" min="0.1"
+step="0.1" placeholder="Consultar fabricante">
+
+<div id="slInclinedFields">
+<label>Carga máxima a 45° (kg)</label>
+<input id="slInclinedPayload" type="number"
+min="0.1" step="0.1" placeholder="Consultar fabricante">
+</div>
+
+<div class="slGrid">
+<div>
+<label>Velocidade mínima (mm/s)</label>
+<input id="slMinSpeed" type="number" min="0.01"
+step="0.01" placeholder="Não confirmada">
+</div>
+<div>
+<label>Velocidade máxima (mm/s)</label>
+<input id="slMaxSpeed" type="number" min="0.01"
+step="0.01" placeholder="Não confirmada">
+</div>
+</div>
+
+<label>Forma de operação planejada</label>
+<select id="slControl">
+<option value="app">Aplicativo do fabricante</option>
+<option value="remote">Controle remoto físico</option>
+<option value="manual">Controle no equipamento</option>
+</select>
+
+<div class="slNote" id="slEquipmentNote"></div>
+<button class="slButton" id="slRestoreEquipment">
+Restaurar especificações do modelo
+</button>
+</section>
+
+<section class="slCard">
+<h2>02 · Payload &amp; Safety</h2>
+
+<div class="slGrid">
+<div>
+<label>Câmera (g)</label>
+<input id="slCameraWeight" type="number"
+min="0" value="429">
+</div>
+<div>
+<label>Lente (g)</label>
+<input id="slLensWeight" type="number"
+min="0" value="305">
+</div>
+<div>
+<label>Cabeça / suporte (g)</label>
+<input id="slHeadWeight" type="number"
+min="0" value="0">
+</div>
+<div>
+<label>Acessórios (g)</label>
+<input id="slAccessoryWeight" type="number"
+min="0" value="0">
+</div>
+</div>
+
+<label>Inclinação do equipamento</label>
+<select id="slInclination">
+<option value="0">Horizontal · 0°</option>
+<option value="15">15°</option>
+<option value="30">30°</option>
+<option value="45">45°</option>
+<option value="60">60°</option>
+<option value="90">Vertical · 90°</option>
+</select>
+
+<div class="slGrid">
+<div class="slResult">
+<small>Peso total</small>
+<strong id="slTotalWeight">--</strong>
+</div>
+<div class="slResult">
+<small>Utilização da carga</small>
+<strong id="slLoadPercent">--</strong>
+</div>
+</div>
+
+<div class="slWarning" id="slSafety"></div>
+
+<p class="slNote">
+Inclua todos os acessórios transportados pelo motor.
+A carga nominal não garante estabilidade do tripé
+ou segurança em movimentos inclinados.
+</p>
+</section>
+
+<section class="slCard">
+<h2>03 · Motion Calculator</h2>
+
+<label>Modo de cálculo</label>
+<select id="slCalcMode">
+<option value="speed">Calcular velocidade</option>
+<option value="duration">Calcular duração</option>
+<option value="distance">Calcular distância</option>
+</select>
+
+<div id="slDistanceField">
+<label>Distância do movimento (cm)</label>
+<input id="slDistance" type="number"
+min="0.1" step="0.1" value="60">
+</div>
+
+<div id="slDurationField">
+<label>Duração do movimento (s)</label>
+<input id="slDuration" type="number"
+min="0.1" step="0.1" value="10">
+</div>
+
+<div id="slSpeedField">
+<label>Velocidade desejada (mm/s)</label>
+<input id="slSpeed" type="number"
+min="0.01" step="0.01" value="20">
+</div>
+
+<div id="slDollyLevels" hidden>
+<label>Velocidade nominal DL400</label>
+<select id="slDollyLevel">
+<option value="60">Nível 1 · 60 s/m</option>
+<option value="50">Nível 2 · 50 s/m</option>
+<option value="35">Nível 3 · 35 s/m</option>
+<option value="25">Nível 4 · 25 s/m</option>
+<option value="15">Nível 5 · 15 s/m</option>
+</select>
+<button class="slButton" id="slApplyDollySpeed">
+Aplicar velocidade selecionada
+</button>
+</div>
+
+<label>Frame rate de gravação</label>
+<select id="slFPS">
+<option value="24">24 fps</option>
+<option value="25" selected>25 fps</option>
+<option value="30">30 fps</option>
+<option value="50">50 fps</option>
+<option value="60">60 fps</option>
+<option value="120">120 fps</option>
+</select>
+
+<div class="slGrid">
+<div class="slResult">
+<small>Deslocamento</small>
+<strong id="slOutDistance">--</strong>
+</div>
+<div class="slResult">
+<small>Duração</small>
+<strong id="slOutDuration">--</strong>
+</div>
+<div class="slResult">
+<small>Velocidade média</small>
+<strong id="slOutSpeed">--</strong>
+</div>
+<div class="slResult">
+<small>Quadros estimados</small>
+<strong id="slOutFrames">--</strong>
+</div>
+<div class="slResult">
+<small>Deslocamento por quadro</small>
+<strong id="slOutFrameDistance">--</strong>
+</div>
+<div class="slResult">
+<small>Velocidade em cm/min</small>
+<strong id="slOutMinuteSpeed">--</strong>
+</div>
+</div>
+
+<div class="slWarning" id="slMotionWarning"></div>
+
+<p class="slNote">
+Modelo teórico de velocidade constante.
+A aceleração e a frenagem serão consideradas
+na seção seguinte.
+</p>
+</section>
+`;
+
+const el = id => document.getElementById(id);
+
+function number(id){
+ const field = el(id);
+ if(!field || field.value.trim()==="") return NaN;
+ return Number(field.value);
+}
+
+function positive(n){
+ return Number.isFinite(n) && n>0;
+}
+
+function format(n,digits=2){
+ return Number.isFinite(n)
+ ? n.toLocaleString("pt-BR",{
+ maximumFractionDigits:digits
+ })
+ : "—";
+}
+
+function loadEquipment(){
+ const model = equipment[el("slEquipment").value];
+ const fields = {
+  slLength:model.length,
+  slTravel:model.travel,
+  slPayload:model.payload,
+  slInclinedPayload:model.inclinedPayload,
+  slMinSpeed:model.minSpeed,
+  slMaxSpeed:model.maxSpeed
+ };
+
+ Object.entries(fields).forEach(([id,value])=>{
+  el(id).value=value===null?"":value;
+ });
+
+ el("slTrackFields").hidden=model.type!=="slider";
+ el("slInclinedFields").hidden=model.type!=="slider";
+ el("slDollyLevels").hidden=!model.speeds;
+ el("slInclination").value="0";
+
+ if(model.type==="dolly"){
+  el("slControl").value="app";
+ }else{
+  el("slControl").value="remote";
+ }
+
+ el("slEquipmentNote").textContent=
+ model.name+
+ " · Campos vazios indicam especificações ainda não confirmadas. "+
+ "Os valores podem ser preenchidos manualmente após consulta "+
+ "ao fabricante ou medição do equipamento.";
+
+ updateSlider();
+}
+
+function updateSlider(){
+
+ const model=equipment[el("slEquipment").value];
+
+ const weights=[
+  number("slCameraWeight"),
+  number("slLensWeight"),
+  number("slHeadWeight"),
+  number("slAccessoryWeight")
+ ];
+
+ const validWeights=weights.every(
+  n=>Number.isFinite(n)&&n>=0
+ );
+
+ const weight=validWeights
+ ?weights.reduce((a,b)=>a+b,0)/1000
+ :NaN;
+
+ const angle=number("slInclination");
+
+ let limit=NaN;
+
+ if(angle===0){
+  limit=number("slPayload");
+ }else if(angle===45 && model.type==="slider"){
+  limit=number("slInclinedPayload");
+ }
+
+ el("slTotalWeight").textContent=
+ format(weight,3)+" kg";
+
+ el("slLoadPercent").textContent=
+ positive(limit)&&Number.isFinite(weight)
+ ?format(weight/limit*100,1)+"%"
+ :"Não validado";
+
+ let safety="";
+
+ if(!validWeights){
+  safety="Informe pesos válidos e não negativos.";
+ }else if(!positive(limit)){
+  safety="Limite de carga não confirmado para esta inclinação. "+
+  "Consulte o fabricante antes de operar.";
+ }else if(weight>limit){
+  safety="ATENÇÃO: carga superior ao limite informado.";
+ }else if(weight>=limit*0.8){
+  safety="Carga próxima do limite. Verifique suporte, "+
+  "balanceamento e estabilidade.";
+ }else{
+  safety="Peso dentro do limite informado. "+
+  "Verifique também a estabilidade do conjunto.";
+ }
+
+ el("slSafety").textContent=safety;
+
+ const mode=el("slCalcMode").value;
+
+ el("slDistanceField").hidden=mode==="distance";
+ el("slDurationField").hidden=mode==="duration";
+ el("slSpeedField").hidden=mode==="speed";
+
+ let distance=number("slDistance")*10;
+ let duration=number("slDuration");
+ let speed=number("slSpeed");
+
+ if(mode==="speed"){
+  speed=positive(distance)&&positive(duration)
+  ?distance/duration:NaN;
+ }
+
+ if(mode==="duration"){
+  duration=positive(distance)&&positive(speed)
+  ?distance/speed:NaN;
+ }
+
+ if(mode==="distance"){
+  distance=positive(duration)&&positive(speed)
+  ?duration*speed:NaN;
+ }
+
+ const fps=number("slFPS");
+
+ const validMotion=
+ positive(distance)&&positive(duration)&&
+ positive(speed)&&positive(fps);
+
+ const results={
+  slOutDistance:[distance/10," cm",2],
+  slOutDuration:[duration," s",2],
+  slOutSpeed:[speed," mm/s",3],
+  slOutFrames:[Math.round(duration*fps),"",0],
+  slOutFrameDistance:[speed/fps," mm",3],
+  slOutMinuteSpeed:[speed*6," cm/min",2]
+ };
+
+ Object.entries(results).forEach(([id,data])=>{
+  el(id).textContent=validMotion
+  ?format(data[0],data[2])+data[1]
+  :"—";
+ });
+
+ const warnings=[];
+
+ const travel=number("slTravel");
+ const length=number("slLength");
+ const minSpeed=number("slMinSpeed");
+ const maxSpeed=number("slMaxSpeed");
+
+ if(!validMotion){
+  warnings.push("Informe valores positivos para calcular.");
+ }
+
+ if(model.type==="slider"){
+
+  if(positive(length)&&positive(travel)&&travel>length){
+   warnings.push("Percurso útil superior ao comprimento nominal.");
+  }
+
+  if(validMotion&&positive(length)&&distance/10>length){
+   warnings.push("Movimento superior ao comprimento nominal do trilho.");
+  }
+
+  if(!positive(travel)){
+   warnings.push("Percurso útil ainda não confirmado.");
+  }else if(validMotion&&distance/10>travel){
+   warnings.push("Movimento superior ao percurso útil informado.");
+  }
+ }
+
+ if(positive(minSpeed)&&positive(maxSpeed)&&minSpeed>maxSpeed){
+  warnings.push("Velocidade mínima superior à máxima. Revise os dados.");
+ }
+
+ if(validMotion){
+
+  if(positive(minSpeed)&&speed<minSpeed){
+   warnings.push("Velocidade abaixo do mínimo informado.");
+  }
+
+  if(positive(maxSpeed)&&speed>maxSpeed){
+   warnings.push("Velocidade acima do máximo informado.");
+  }
+
+  if(!positive(minSpeed)||!positive(maxSpeed)){
+   warnings.push("Faixa de velocidade do motor ainda não confirmada.");
+  }
+
+  if(model.speeds){
+   const available=model.speeds.map(t=>1000/t);
+   const match=available.some(v=>Math.abs(v-speed)<0.02);
+
+   if(!match){
+    warnings.push("A velocidade calculada não corresponde "+
+    "a um dos cinco níveis nominais do DL400.");
+   }
+  }
+ }
+
+ if(warnings.length===0){
+  warnings.push("Cálculo dentro dos limites informados. "+
+  "Confirme o movimento no equipamento.");
+ }
+
+ el("slMotionWarning").textContent=warnings.join(" ");
+}
+
+el("slEquipment").addEventListener("change",loadEquipment);
+
+el("slRestoreEquipment").addEventListener("click",loadEquipment);
+
+el("slApplyDollySpeed").addEventListener("click",()=>{
+ const secondsPerMeter=number("slDollyLevel");
+
+ if(!positive(secondsPerMeter)) return;
+
+ el("slSpeed").value=(1000/secondsPerMeter).toFixed(4);
+ el("slCalcMode").value="duration";
+ updateSlider();
+});
+
+panel.addEventListener("input",updateSlider);
+panel.addEventListener("change",updateSlider);
+
+const previousTiles=Array.from(
+ modules.querySelectorAll(".studioTile")
+).filter(button=>button!==tile);
+
+previousTiles.forEach(button=>{
+ button.addEventListener("click",()=>{
+  panel.hidden=true;
+ });
+});
+
+const back=document.getElementById("studioBack");
+
+if(back){
+ back.addEventListener("click",()=>{
+  panel.hidden=true;
+ });
+}
+
+tile.addEventListener("click",()=>{
+
+ home.hidden=true;
+ nav.hidden=false;
+
+ [
+ "studioCamera",
+ "studioNature",
+ "studioFilter",
+ "studioNight",
+ "studioMacro",
+ "studioMotion",
+ "studioStreet",
+ "studioCinema",
+ "studioDJI",
+ "studioFood"
+ ].forEach(id=>{
+  const other=document.getElementById(id);
+  if(other) other.hidden=true;
+ });
+
+ panel.hidden=false;
+ updateSlider();
+ window.scrollTo(0,0);
+});
+
+loadEquipment();
+
+})();
+</script>
