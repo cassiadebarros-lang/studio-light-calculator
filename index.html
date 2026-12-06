@@ -33371,3 +33371,2156 @@ updateAll();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+const panel=document.getElementById("studioGimbal");
+
+if(!panel||document.getElementById("gbFinal")) return;
+
+const el=id=>document.getElementById(id);
+
+const num=id=>{
+
+const e=el(id);
+
+return e&&e.value.trim()!==""?Number(e.value):NaN;
+
+};
+
+const val=id=>el(id)?el(id).value:"";
+
+const pos=n=>Number.isFinite(n)&&n>0;
+
+const rad=n=>n*Math.PI/180;
+
+const deg=n=>n*180/Math.PI;
+
+const fmt=(n,d=2)=>Number.isFinite(n)
+
+?n.toLocaleString("pt-BR",{
+
+maximumFractionDigits:d
+
+})
+
+:"—";
+
+const put=(id,text)=>{
+
+if(el(id)) el(id).textContent=text;
+
+};
+
+const set=(id,value)=>{
+
+if(el(id)) el(id).value=value;
+
+};
+
+const fire=id=>{
+
+if(el(id)) el(id).dispatchEvent(
+
+new Event("input",{bubbles:true})
+
+);
+
+};
+
+
+/* =====================================
+   LENS CATALOG EXTENSION
+===================================== */
+
+const extraLenses={
+
+rf100400:{
+
+name:"Canon RF 100–400 mm f/5.6–8 IS USM",
+
+weight:635
+
+},
+
+rf600:{
+
+name:"Canon RF 600 mm f/11 IS STM",
+
+weight:930
+
+}
+
+};
+
+const lensSelect=el("gbLens");
+
+function addLenses(){
+
+if(!lensSelect) return;
+
+Object.entries(extraLenses).forEach(([key,data])=>{
+
+if(!Array.from(lensSelect.options)
+
+.some(o=>o.value===key)){
+
+const option=new Option(data.name,key);
+
+const custom=Array.from(lensSelect.options)
+
+.find(o=>o.value==="custom");
+
+lensSelect.add(option,custom||null);
+
+}
+
+});
+
+}
+
+addLenses();
+
+const lensNote=document.createElement("div");
+
+lensNote.className="gbWarning";
+
+lensNote.id="gbTelephotoWarning";
+
+lensNote.hidden=true;
+
+lensSelect.insertAdjacentElement("afterend",lensNote);
+
+function updateLens(){
+
+const data=extraLenses[val("gbLens")];
+
+if(data){
+
+set("gbLensWeight",data.weight);
+
+fire("gbLensWeight");
+
+}
+
+lensNote.hidden=!data;
+
+lensNote.textContent=data
+
+?"Teleobjetiva longa. A capacidade de carga "+
+"não garante compatibilidade física. "+
+"Confira centro de gravidade, extensão da lente, "+
+"curso da placa, folga dos motores e "+
+"possibilidade de suporte adicional."
+
+:"";
+
+}
+
+lensSelect.addEventListener("change",updateLens);
+
+
+/* =====================================
+   EQUIPMENT SPECIFICATIONS
+===================================== */
+
+const specs={
+
+rs4:{
+
+payload:3,
+
+weight:1367,
+
+hours:12,
+
+pan:360,
+
+tilt:360,
+
+roll:360,
+
+continuous:"yes",
+
+source:"https://www.dji.com/rs-4/specs",
+
+battery:"BG21"
+
+},
+
+rs4pro:{
+
+payload:4.5,
+
+weight:1617,
+
+hours:13,
+
+pan:360,
+
+tilt:360,
+
+roll:360,
+
+continuous:"yes",
+
+source:"https://www.dji.com/rs-4-pro/specs",
+
+battery:"BG30"
+
+},
+
+rs5:{
+
+payload:3,
+
+weight:1467,
+
+hours:14,
+
+pan:360,
+
+tilt:360,
+
+roll:360,
+
+continuous:"yes",
+
+source:"https://www.dji.com/rs-5/specs",
+
+battery:"BG33"
+
+}
+
+};
+
+const specNote=document.createElement("div");
+
+specNote.className="gbNote";
+
+specNote.id="gbVerifiedSpecs";
+
+el("gbModel").insertAdjacentElement(
+
+"afterend",specNote
+
+);
+
+function applySpecs(){
+
+const model=val("gbModel");
+
+const brand=val("gbBrand");
+
+const data=brand==="dji"?specs[model]:null;
+
+specNote.replaceChildren();
+
+if(!data){
+
+specNote.textContent=
+
+"Especificações complementares editáveis. "+
+"Consulte o fabricante para confirmar "+
+"peso, autonomia e limites dos eixos.";
+
+return;
+
+}
+
+set("gbPayload",data.payload);
+
+set("gbBodyWeight",data.weight);
+
+set("gbBatteryHours",data.hours);
+
+set("gbPanMax",data.pan);
+
+set("gbTiltMax",data.tilt);
+
+set("gbRollMax",data.roll);
+
+set("gbContinuousPan",data.continuous);
+
+specNote.append(
+
+"Dados de referência DJI. Peso inclui gimbal, "+
+"empunhadura de bateria e placas originais, "+
+"sem tripé. Autonomia máxima medida em "+
+"condições controladas. Não conte as placas "+
+"originais novamente no peso total transportado. "
+
+);
+
+const a=document.createElement("a");
+
+a.href=data.source;
+
+a.target="_blank";
+
+a.rel="noopener noreferrer";
+
+a.textContent="Consultar especificações oficiais";
+
+a.style.color="#79c5b7";
+
+specNote.appendChild(a);
+
+fire("gbPayload");
+
+}
+
+el("gbModel").addEventListener("change",applySpecs);
+
+el("gbBrand").addEventListener("change",()=>{
+
+addLenses();
+
+applySpecs();
+
+});
+
+el("gbRestoreEquipment").addEventListener(
+
+"click",applySpecs
+
+);
+
+
+/* =====================================
+   FINAL SECTIONS
+===================================== */
+
+const final=document.createElement("div");
+
+final.id="gbFinal";
+
+final.innerHTML=`
+
+<section class="gbCard">
+
+<h2>08 · Motion Simulator</h2>
+
+<p class="gbNote">
+
+Simulação visual de trajetória e orientação.
+
+Não envia comandos ao equipamento.
+
+</p>
+
+<label>Fonte da simulação</label>
+
+<select id="gbSimSource">
+
+<option value="cinema">
+
+Cinematic Movements
+
+</option>
+
+<option value="calculator">
+
+Movement Calculator
+
+</option>
+
+<option value="tracking">
+
+Tracking Assistant
+
+</option>
+
+<option value="custom">
+
+Movimento personalizado dos três eixos
+
+</option>
+
+</select>
+
+<div id="gbSimCustomBox" hidden>
+
+<div class="gbGrid">
+
+<div>
+
+<label>Pan (°)</label>
+
+<input id="gbSimCustomPan"
+
+type="number" value="90" step="1">
+
+</div>
+
+<div>
+
+<label>Tilt (°)</label>
+
+<input id="gbSimCustomTilt"
+
+type="number" value="30" step="1">
+
+</div>
+
+<div>
+
+<label>Roll (°)</label>
+
+<input id="gbSimCustomRoll"
+
+type="number" value="15" step="1">
+
+</div>
+
+<div>
+
+<label>Duração (s)</label>
+
+<input id="gbSimCustomDuration"
+
+type="number" min="0.1"
+
+step="0.1" value="10">
+
+</div>
+
+</div>
+
+</div>
+
+<label>Velocidade da simulação</label>
+
+<select id="gbSimRate">
+
+<option value="0.25">0,25×</option>
+
+<option value="0.5">0,5×</option>
+
+<option value="1" selected>1× · Tempo real</option>
+
+<option value="2">2×</option>
+
+<option value="4">4×</option>
+
+</select>
+
+<svg id="gbSimDiagram"
+
+viewBox="0 0 340 330"
+
+width="100%"
+
+style="background:#171a1f;
+
+border-radius:12px;margin-top:15px">
+
+</svg>
+
+<div style="display:flex;
+
+justify-content:space-between;
+
+margin-top:15px">
+
+<small id="gbSimClock">0 s</small>
+
+<small id="gbSimTotalClock">10 s</small>
+
+</div>
+
+<input id="gbSimProgress"
+
+type="range" min="0" max="1000"
+
+step="1" value="0"
+
+style="width:100%;accent-color:#79c5b7">
+
+<div class="gbGrid">
+
+<button type="button" class="gbButton"
+
+id="gbSimPlay">▶ Play</button>
+
+<button type="button" class="gbButton"
+
+id="gbSimPause">Ⅱ Pause</button>
+
+<button type="button" class="gbButton"
+
+id="gbSimReset">↺ Reset</button>
+
+<button type="button" class="gbButton"
+
+id="gbSimEnd">Final</button>
+
+</div>
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Movimento</small>
+
+<strong id="gbSimMovement">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Progresso</small>
+
+<strong id="gbSimPercent">0%</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Pan relativo</small>
+
+<strong id="gbSimPan">0°</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Tilt relativo</small>
+
+<strong id="gbSimTilt">0°</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Roll relativo</small>
+
+<strong id="gbSimRoll">0°</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Percurso realizado</small>
+
+<strong id="gbSimDistance">0 m</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade linear</small>
+
+<strong id="gbSimSpeed">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Tempo restante</small>
+
+<strong id="gbSimRemaining">--</strong>
+
+</div>
+
+</div>
+
+<div class="gbWarning" id="gbSimWarning"></div>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>09 · Equipment Settings</h2>
+
+<div class="gbResult">
+
+<small>Equipamento selecionado</small>
+
+<strong id="gbSettingsModel">--</strong>
+
+</div>
+
+<label>Posição de operação</label>
+
+<select id="gbSettingsPosition">
+
+<option value="upright">Upright · Convencional</option>
+
+<option value="briefcase">Briefcase · Baixa altura</option>
+
+<option value="underslung">Underslung · Invertido</option>
+
+<option value="vertical">Vertical · 9:16</option>
+
+<option value="tripod">Tripé · Base fixa</option>
+
+</select>
+
+<label>Controle</label>
+
+<select id="gbSettingsControl">
+
+<option>Manual · Empunhadura</option>
+
+<option>Joystick</option>
+
+<option>Aplicativo do fabricante</option>
+
+<option>Controle remoto compatível</option>
+
+<option>Módulo de tracking compatível</option>
+
+</select>
+
+<label>Calibração dos motores</label>
+
+<select id="gbSettingsCalibration">
+
+<option value="pending">Pendente</option>
+
+<option value="auto">Auto Tune realizado</option>
+
+<option value="manual">Ajuste manual realizado</option>
+
+</select>
+
+<label>Calibração do horizonte</label>
+
+<select id="gbSettingsHorizon">
+
+<option value="pending">Pendente</option>
+
+<option value="ok">Verificado e nivelado</option>
+
+</select>
+
+<label>Autonomia máxima de referência (h)</label>
+
+<input id="gbSettingsRated"
+
+type="number" readonly>
+
+<label>Autonomia real estimada por carga (h)</label>
+
+<input id="gbSettingsBattery"
+
+type="number" min="0.1" step="0.1"
+
+placeholder="Informe a autonomia observada">
+
+<label>Carga atual da bateria (%)</label>
+
+<input id="gbSettingsCharge"
+
+type="number" min="0" max="100"
+
+value="100">
+
+<label>Reserva mínima de bateria (%)</label>
+
+<input id="gbSettingsReserve"
+
+type="number" min="0" max="90"
+
+value="20">
+
+<label>Duração planejada da sessão (min)</label>
+
+<input id="gbSettingsSession"
+
+type="number" min="1" step="1"
+
+value="60">
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Autonomia disponível com reserva</small>
+
+<strong id="gbSettingsUseful">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Autonomia restante após sessão</small>
+
+<strong id="gbSettingsRemaining">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Consumo estimado da sessão</small>
+
+<strong id="gbSettingsConsumption">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Cargas adicionais necessárias</small>
+
+<strong id="gbSettingsBatteries">--</strong>
+
+</div>
+
+</div>
+
+<div class="gbResult">
+
+<small>Orientação operacional</small>
+
+<p id="gbSettingsAdvice" class="gbNote"></p>
+
+</div>
+
+<div class="gbWarning" id="gbSettingsWarning"></div>
+
+<button type="button" class="gbButton"
+
+id="gbSettingsCopy">
+
+Copiar plano de filmagem
+
+</button>
+
+<p class="gbNote" id="gbSettingsCopyStatus"></p>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>10 · Shooting Checklist</h2>
+
+<div class="gbResult">
+
+<small>Preparação da filmagem</small>
+
+<strong id="gbChecklistCount">0 / 32</strong>
+
+<div style="height:8px;
+
+background:#343b42;border-radius:10px;
+
+overflow:hidden;margin-top:10px">
+
+<div id="gbChecklistBar"
+
+style="height:100%;width:0%;
+
+background:#79c5b7;
+
+transition:width .2s">
+
+</div>
+
+</div>
+
+</div>
+
+<div id="gbChecklistItems"></div>
+
+<div class="gbResult">
+
+<strong id="gbChecklistStatus">
+
+Preparação pendente
+
+</strong>
+
+</div>
+
+<button type="button" class="gbButton"
+
+id="gbChecklistReset">
+
+Limpar checklist
+
+</button>
+
+</section>
+
+`;
+
+panel.appendChild(final);
+
+
+/* =====================================
+   MOTION SIMULATOR
+===================================== */
+
+let progress=0;
+
+let running=false;
+
+let raf=0;
+
+let lastTime=null;
+
+let currentPlan=null;
+
+function plan(){
+
+const source=val("gbSimSource");
+
+let type="custom";
+
+let duration=10;
+
+let path=0;
+
+let pan=0;
+
+let tilt=0;
+
+let roll=0;
+
+let radius=0;
+
+let tracking=null;
+
+let valid=true;
+
+if(source==="cinema"){
+
+type=val("gbCinemaType");
+
+duration=num("gbCinemaDuration");
+
+const distance=num("gbCinemaDistance");
+
+const reference=num("gbCinemaSubject");
+
+const angle=num("gbCinemaAngle");
+
+if(type==="orbit"){
+
+radius=reference;
+
+path=radius*rad(angle);
+
+pan=angle;
+
+valid=pos(radius)&&pos(angle)&&angle<=360;
+
+}else if(["pan","tilt","roll"].includes(type)){
+
+if(type==="pan") pan=angle;
+
+if(type==="tilt") tilt=angle;
+
+if(type==="roll") roll=angle;
+
+valid=pos(angle)&&angle<=360;
+
+}else{
+
+path=distance;
+
+valid=pos(distance)&&pos(reference);
+
+if(type==="push") valid=valid&&distance<reference;
+
+}
+
+}else if(source==="calculator"){
+
+type=val("gbCalcType");
+
+const target=val("gbCalcTarget");
+
+let distance=num("gbCalcDistance");
+
+duration=num("gbCalcDuration");
+
+let speed=num("gbCalcSpeed");
+
+if(target==="speed") speed=distance/duration;
+
+if(target==="duration") duration=distance/speed;
+
+if(target==="distance") distance=duration*speed;
+
+valid=pos(distance)&&pos(duration)&&pos(speed);
+
+if(type==="linear"){
+
+path=distance;
+
+}else if(type==="orbital"){
+
+type="orbit";
+
+radius=num("gbCalcRadius");
+
+path=radius*rad(distance);
+
+pan=distance;
+
+valid=valid&&pos(radius);
+
+}else{
+
+type=val("gbCalcAxis").toLowerCase();
+
+if(type==="pan") pan=distance;
+
+if(type==="tilt") tilt=distance;
+
+if(type==="roll") roll=distance;
+
+}
+
+}else if(source==="tracking"){
+
+type="tracking";
+
+duration=num("gbTrackingDuration");
+
+const geometry=val("gbTrackingType");
+
+const subjectSpeed=num("gbTrackingSpeed")/3.6;
+
+const cameraSpeed=geometry==="parallel"
+
+?num("gbTrackingCameraSpeed")/3.6:0;
+
+const distance=num("gbTrackingDistance");
+
+const relative=subjectSpeed-cameraSpeed;
+
+const lateral=["fixed","parallel"].includes(geometry);
+
+path=cameraSpeed*duration;
+
+tracking={
+
+geometry,subjectSpeed,cameraSpeed,
+
+distance,relative,lateral
+
+};
+
+valid=pos(distance)&&Number.isFinite(subjectSpeed)
+
+&&subjectSpeed>=0&&Number.isFinite(cameraSpeed)
+
+&&cameraSpeed>=0;
+
+if(geometry==="approach"){
+
+valid=valid&&distance>subjectSpeed*duration;
+
+}
+
+if(lateral){
+
+pan=2*deg(Math.atan(
+
+relative*duration/(2*distance)
+
+));
+
+}
+
+}else{
+
+pan=num("gbSimCustomPan");
+
+tilt=num("gbSimCustomTilt");
+
+roll=num("gbSimCustomRoll");
+
+duration=num("gbSimCustomDuration");
+
+}
+
+valid=valid&&pos(duration)
+
+&&[path,pan,tilt,roll].every(Number.isFinite)
+
+&&path>=0;
+
+return{
+
+source,type,duration,path,
+
+pan,tilt,roll,radius,tracking,valid
+
+};
+
+}
+
+function cameraShape(x,y,a){
+
+return`
+
+<g transform="translate(${x} ${y}) rotate(${a})">
+
+<rect x="-18" y="-12"
+
+width="36" height="24" rx="5"
+
+fill="#39434b"
+
+stroke="#79c5b7" stroke-width="2"/>
+
+<rect x="-7" y="-21"
+
+width="14" height="10" rx="2"
+
+fill="#79c5b7"/>
+
+<circle r="6" fill="#171a1f"
+
+stroke="#79c5b7"/>
+
+</g>
+
+`;
+
+}
+
+function subjectShape(x,y){
+
+return`
+
+<circle cx="${x}" cy="${y}"
+
+r="17" fill="#efbd70"
+
+fill-opacity=".15"
+
+stroke="#efbd70" stroke-width="2"/>
+
+<circle cx="${x}" cy="${y}"
+
+r="4" fill="#efbd70"/>
+
+`;
+
+}
+
+function axisDial(x,y,angle,name,color){
+
+const a=rad(angle-90);
+
+const ex=x+24*Math.cos(a);
+
+const ey=y+24*Math.sin(a);
+
+return`
+
+<circle cx="${x}" cy="${y}" r="29"
+
+fill="none" stroke="#4d565e"/>
+
+<path d="M${x} ${y-29}V${y-22}"
+
+stroke="#b8c2c8" stroke-width="2"/>
+
+<path d="M${x} ${y}L${ex} ${ey}"
+
+stroke="${color}"
+
+stroke-width="3"
+
+stroke-linecap="round"/>
+
+<circle cx="${x}" cy="${y}"
+
+r="3" fill="${color}"/>
+
+<text x="${x}" y="${y+43}"
+
+text-anchor="middle"
+
+font-size="11" fill="${color}">
+
+${name}
+
+</text>
+
+<text x="${x}" y="${y+57}"
+
+text-anchor="middle"
+
+font-size="11" fill="#d8e0e4">
+
+${fmt(angle,1)}°
+
+</text>
+
+`;
+
+}
+
+function stateAt(m,p){
+
+let pan=m.pan*p;
+
+let tilt=m.tilt*p;
+
+let roll=m.roll*p;
+
+let x=170;
+
+let y=160;
+
+let orientation=pan;
+
+let sx=170;
+
+let sy=75;
+
+let route="";
+
+let drawSubject=true;
+
+if(m.type==="orbit"){
+
+const r=67;
+
+const cx=170;
+
+const cy=115;
+
+const a=rad(90+m.pan*p);
+
+x=cx+r*Math.cos(a);
+
+y=cy+r*Math.sin(a);
+
+sx=cx;
+
+sy=cy;
+
+orientation=deg(Math.atan2(
+
+sx-x,-(sy-y)
+
+));
+
+const points=[];
+
+const steps=Math.min(720,
+
+Math.max(2,Math.ceil(Math.abs(m.pan)/4)));
+
+for(let i=0;i<=steps;i++){
+
+const b=rad(90+m.pan*i/steps);
+
+points.push(
+
+(cx+r*Math.cos(b))+","+
+
+(cy+r*Math.sin(b))
+
+);
+
+}
+
+route=`
+
+<polyline points="${points.join(" ")}"
+
+fill="none"
+
+stroke="#68717d"
+
+stroke-dasharray="5 4"/>
+
+`;
+
+}else if(m.type==="tracking"&&m.tracking){
+
+const t=m.tracking;
+
+const elapsed=m.duration*p;
+
+x=170;
+
+y=190;
+
+if(t.lateral){
+
+const span=Math.max(
+
+t.distance,
+
+Math.abs(t.relative*m.duration)/2,
+
+0.01
+
+);
+
+const scale=Math.min(120/span,115/t.distance);
+
+const offset=t.relative*(elapsed-m.duration/2);
+
+sx=x+offset*scale;
+
+sy=y-t.distance*scale;
+
+const startAngle=deg(Math.atan2(
+
+-t.relative*m.duration/2,t.distance
+
+));
+
+const nowAngle=deg(Math.atan2(offset,t.distance));
+
+pan=nowAngle-startAngle;
+
+orientation=nowAngle;
+
+route=`
+
+<path d="M25 ${sy}H315"
+
+stroke="#68717d"
+
+stroke-dasharray="5 4"/>
+
+`;
+
+}else{
+
+const sign=t.geometry==="approach"?-1:1;
+
+const d=t.distance+sign*t.subjectSpeed*elapsed;
+
+const maxD=Math.max(
+
+t.distance,
+
+t.distance+sign*t.subjectSpeed*m.duration
+
+);
+
+sy=y-120*d/maxD;
+
+sx=x;
+
+}
+
+}else{
+
+const routes={
+
+push:[[170,190],[170,115]],
+
+pull:[[170,115],[170,190]],
+
+slide:[[45,160],[295,160]],
+
+reveal:[[45,160],[295,160]],
+
+follow:[[100,190],[100,115]],
+
+lead:[[240,115],[240,190]],
+
+rise:[[170,190],[170,115]],
+
+drop:[[170,115],[170,190]],
+
+diagonal:[[45,190],[250,115]],
+
+linear:[[45,160],[295,160]]
+
+};
+
+const r=routes[m.type];
+
+if(r){
+
+x=r[0][0]+(r[1][0]-r[0][0])*p;
+
+y=r[0][1]+(r[1][1]-r[0][1])*p;
+
+route=`
+
+<path d="M${r[0][0]} ${r[0][1]}
+
+L${r[1][0]} ${r[1][1]}"
+
+stroke="#68717d"
+
+stroke-width="2"
+
+stroke-dasharray="5 4"/>
+
+`;
+
+if(["follow","lead"].includes(m.type)){
+
+sx=x;
+
+sy=y-60;
+
+}
+
+if(["rise","drop","linear"].includes(m.type)){
+
+drawSubject=false;
+
+}
+
+}
+
+if(["pan","tilt","roll","custom"].includes(m.type)){
+
+drawSubject=false;
+
+}
+
+}
+
+return{
+
+pan,tilt,roll,x,y,sx,sy,
+
+orientation,route,drawSubject
+
+};
+
+}
+
+function draw(){
+
+const m=currentPlan||plan();
+
+const svg=el("gbSimDiagram");
+
+if(!m.valid){
+
+svg.innerHTML=`
+
+<text x="170" y="160"
+
+text-anchor="middle"
+
+font-size="12" fill="#efbd70">
+
+Revise os parâmetros da fonte
+
+</text>
+
+`;
+
+put("gbSimWarning","Parâmetros inválidos.");
+
+[
+
+"gbSimMovement","gbSimPan","gbSimTilt",
+
+"gbSimRoll","gbSimDistance","gbSimSpeed",
+
+"gbSimRemaining","gbSimClock","gbSimTotalClock"
+
+].forEach(id=>put(id,"—"));
+
+return;
+
+}
+
+const s=stateAt(m,progress);
+
+const elapsed=m.duration*progress;
+
+const beamAngle=rad(s.orientation);
+
+const bx=s.x+48*Math.sin(beamAngle);
+
+const by=s.y-48*Math.cos(beamAngle);
+
+svg.innerHTML=`
+
+<text x="170" y="22"
+
+text-anchor="middle"
+
+font-size="12" fill="#79c5b7">
+
+${m.type.toUpperCase()} · MOTION SIMULATION
+
+</text>
+
+${s.route}
+
+${s.drawSubject?subjectShape(s.sx,s.sy):""}
+
+<path d="M${s.x} ${s.y}L${bx} ${by}"
+
+stroke="#79c5b7"
+
+stroke-width="2"
+
+stroke-dasharray="4 4"/>
+
+${cameraShape(s.x,s.y,s.orientation)}
+
+<path d="M20 218H320"
+
+stroke="#343b42"/>
+
+${axisDial(65,263,s.pan,"PAN","#79c5b7")}
+
+${axisDial(170,263,s.tilt,"TILT","#9cb9d8")}
+
+${axisDial(275,263,s.roll,"ROLL","#efbd70")}
+
+`;
+
+set("gbSimProgress",Math.round(progress*1000));
+
+put("gbSimMovement",m.type.toUpperCase());
+
+put("gbSimPercent",fmt(progress*100,1)+"%");
+
+put("gbSimPan",fmt(s.pan)+"°");
+
+put("gbSimTilt",fmt(s.tilt)+"°");
+
+put("gbSimRoll",fmt(s.roll)+"°");
+
+put("gbSimDistance",fmt(m.path*progress,3)+" m");
+
+put("gbSimSpeed",fmt(m.path/m.duration,3)+" m/s");
+
+put("gbSimClock",fmt(elapsed,1)+" s");
+
+put("gbSimTotalClock",fmt(m.duration,1)+" s");
+
+put("gbSimRemaining",
+
+fmt(m.duration-elapsed,1)+" s");
+
+const warnings=[];
+
+if(m.type==="orbit"){
+
+warnings.push(
+
+"Pan representa a orientação da câmera no espaço. "+
+"Não necessariamente a rotação do motor "+
+"em relação à empunhadura."
+
+);
+
+}
+
+if(m.type==="tracking"){
+
+warnings.push(
+
+"Trajetória relativa idealizada. "+
+"O simulador não reproduz atrasos "+
+"nem a resposta real do tracking."
+
+);
+
+}
+
+if(m.source==="custom"){
+
+["Pan","Tilt","Roll"].forEach(axis=>{
+
+const angle=m[axis.toLowerCase()];
+
+const max=num("gb"+axis+"Max");
+
+if(pos(max)&&Math.abs(angle)/m.duration>max){
+
+warnings.push(axis+": velocidade acima do limite informado.");
+
+}
+
+if(Math.abs(angle)>=360){
+
+warnings.push(axis+": confirme amplitude mecânica.");
+
+}
+
+});
+
+}
+
+warnings.push(
+
+"Representação esquemática, sem escala comum "+
+"entre todos os movimentos. Os mostradores "+
+"representam mudanças angulares relativas, "+
+"não posições mecânicas absolutas."
+
+);
+
+put("gbSimWarning",warnings.join(" "));
+
+}
+
+function stop(){
+
+running=false;
+
+if(raf) cancelAnimationFrame(raf);
+
+raf=0;
+
+lastTime=null;
+
+}
+
+function reset(){
+
+stop();
+
+progress=0;
+
+currentPlan=plan();
+
+draw();
+
+}
+
+function tick(now){
+
+if(!running) return;
+
+if(panel.hidden||document.hidden||
+
+getComputedStyle(panel).display==="none"){
+
+stop();
+
+return;
+
+}
+
+if(lastTime!==null){
+
+const delta=(now-lastTime)/1000;
+
+const rate=num("gbSimRate");
+
+progress=Math.min(
+
+1,progress+delta*rate/currentPlan.duration
+
+);
+
+}
+
+lastTime=now;
+
+draw();
+
+if(progress>=1){
+
+stop();
+
+return;
+
+}
+
+raf=requestAnimationFrame(tick);
+
+}
+
+el("gbSimPlay").addEventListener("click",()=>{
+
+if(running) return;
+
+currentPlan=plan();
+
+if(!currentPlan.valid){
+
+draw();
+
+return;
+
+}
+
+if(progress>=1) progress=0;
+
+running=true;
+
+lastTime=null;
+
+raf=requestAnimationFrame(tick);
+
+});
+
+el("gbSimPause").addEventListener("click",stop);
+
+el("gbSimReset").addEventListener("click",reset);
+
+el("gbSimEnd").addEventListener("click",()=>{
+
+stop();
+
+currentPlan=plan();
+
+progress=1;
+
+draw();
+
+});
+
+el("gbSimProgress").addEventListener("input",()=>{
+
+stop();
+
+currentPlan=plan();
+
+progress=num("gbSimProgress")/1000;
+
+draw();
+
+});
+
+el("gbSimSource").addEventListener("change",()=>{
+
+el("gbSimCustomBox").hidden=
+
+val("gbSimSource")!=="custom";
+
+reset();
+
+});
+
+document.addEventListener("visibilitychange",()=>{
+
+if(document.hidden) stop();
+
+});
+
+if(el("studioBack")){
+
+el("studioBack").addEventListener("click",stop);
+
+}
+
+document.querySelectorAll(".studioTile").forEach(tile=>{
+
+tile.addEventListener("click",stop);
+
+});
+
+
+/* =====================================
+   SETTINGS AND BATTERY
+===================================== */
+
+function updateSettings(){
+
+const model=el("gbModel");
+
+const name=model.options[model.selectedIndex]
+
+?model.options[model.selectedIndex].textContent
+
+:"Personalizado";
+
+put("gbSettingsModel",name);
+
+set("gbSettingsRated",val("gbBatteryHours"));
+
+const battery=num("gbSettingsBattery");
+
+const charge=num("gbSettingsCharge");
+
+const reserve=num("gbSettingsReserve");
+
+const session=num("gbSettingsSession");
+
+const valid=pos(battery)&&pos(session)
+
+&&Number.isFinite(charge)
+
+&&charge>=0&&charge<=100
+
+&&Number.isFinite(reserve)
+
+&&reserve>=0&&reserve<=90;
+
+let useful=NaN;
+
+let remaining=NaN;
+
+let consumption=NaN;
+
+let additional=NaN;
+
+const warnings=[];
+
+if(valid){
+
+const full=battery*60;
+
+useful=full*Math.max(0,charge-reserve)/100;
+
+remaining=useful-session;
+
+consumption=session/full*100;
+
+const fullUseful=full*(100-reserve)/100;
+
+additional=Math.ceil(
+
+Math.max(0,session-useful)/fullUseful
+
+);
+
+if(remaining<0){
+
+warnings.push(
+
+"A sessão excede a autonomia disponível "+
+
+"com a reserva selecionada."
+
+);
+
+}
+
+if(charge<=reserve){
+
+warnings.push(
+
+"A bateria já está na faixa de reserva."
+
+);
+
+}
+
+}else{
+
+warnings.push(
+
+"Informe a autonomia real estimada "+
+
+"e confira os valores de bateria."
+
+);
+
+}
+
+put("gbSettingsUseful",fmt(useful,1)+" min");
+
+put("gbSettingsRemaining",fmt(remaining,1)+" min");
+
+put("gbSettingsConsumption",fmt(consumption,1)+"%");
+
+put("gbSettingsBatteries",fmt(additional,0));
+
+const advice={
+
+upright:
+
+"Mantenha a empunhadura estável e utilize "+
+
+"passos curtos para reduzir oscilações verticais.",
+
+briefcase:
+
+"Confirme a instalação da empunhadura lateral "+
+
+"e a folga da câmera em posições baixas.",
+
+underslung:
+
+"Verifique a compatibilidade com operação invertida "+
+
+"e a passagem livre dos cabos.",
+
+vertical:
+
+"Instale a montagem vertical compatível e refaça "+
+
+"o balanceamento de todos os eixos.",
+
+tripod:
+
+"Use base firme, nivelada e com capacidade "+
+
+"adequada ao peso total do conjunto."
+
+};
+
+put("gbSettingsAdvice",
+
+advice[val("gbSettingsPosition")]);
+
+if(val("gbSettingsCalibration")==="pending"){
+
+warnings.push("Calibração dos motores pendente.");
+
+}
+
+if(val("gbSettingsHorizon")==="pending"){
+
+warnings.push("Nivelamento do horizonte pendente.");
+
+}
+
+warnings.push(
+
+"A autonomia real varia com carga, "+
+
+"balanceamento, temperatura e acessórios. "+
+
+"Cargas adicionais podem exigir recarga "+
+
+"em modelos com bateria integrada."
+
+);
+
+put("gbSettingsWarning",warnings.join(" "));
+
+}
+
+el("gbSettingsCopy").addEventListener("click",async()=>{
+
+const m=plan();
+
+const text=[
+
+"STUDIO ASSISTANT · GIMBAL SHOOTING PLAN",
+
+"Equipamento: "+el("gbSettingsModel").textContent,
+
+"Câmera: "+val("gbCamera"),
+
+"Lente: "+lensSelect.options[lensSelect.selectedIndex].textContent,
+
+"Peso da lente: "+val("gbLensWeight")+" g",
+
+"Modo: "+val("gbMode"),
+
+"Perfil: "+val("gbProfile"),
+
+"Posição: "+val("gbSettingsPosition"),
+
+"Controle: "+val("gbSettingsControl"),
+
+"Movimento: "+m.type,
+
+"Duração: "+fmt(m.duration)+" s",
+
+"Percurso: "+fmt(m.path,3)+" m",
+
+"Pan relativo: "+fmt(m.pan)+"°",
+
+"Tilt relativo: "+fmt(m.tilt)+"°",
+
+"Roll relativo: "+fmt(m.roll)+"°",
+
+"Sessão: "+val("gbSettingsSession")+" min",
+
+"Reserva: "+val("gbSettingsReserve")+"%",
+
+"Autonomia útil: "+el("gbSettingsUseful").textContent,
+
+"Calibração: "+val("gbSettingsCalibration"),
+
+"Horizonte: "+val("gbSettingsHorizon"),
+
+"Checklist: "+el("gbChecklistCount").textContent,
+
+"Planejamento teórico. Confirmar compatibilidade física."
+
+].join("\n");
+
+try{
+
+await navigator.clipboard.writeText(text);
+
+put("gbSettingsCopyStatus","Plano copiado.");
+
+}catch(error){
+
+const area=document.createElement("textarea");
+
+area.value=text;
+
+area.style.width="100%";
+
+area.rows=12;
+
+el("gbSettingsCopyStatus").replaceChildren(area);
+
+area.focus();
+
+area.select();
+
+}
+
+});
+
+
+/* =====================================
+   SHOOTING CHECKLIST
+===================================== */
+
+const checklist={
+
+"01 · Preparação do equipamento":[
+
+"Bateria do gimbal carregada",
+
+"Bateria da câmera carregada",
+
+"Cartões de memória conferidos",
+
+"Lente adequada à produção",
+
+"Placas e parafusos firmemente instalados",
+
+"Acessórios e cabos fixados",
+
+"Capacidade de carga conferida",
+
+"Compatibilidade física confirmada"
+
+],
+
+"02 · Balanceamento e calibração":[
+
+"Eixo Tilt balanceado horizontalmente",
+
+"Eixo Tilt balanceado verticalmente",
+
+"Eixo Roll balanceado",
+
+"Eixo Pan balanceado",
+
+"Travas liberadas antes da operação",
+
+"Folga mecânica dos três eixos conferida",
+
+"Calibração dos motores realizada",
+
+"Horizonte conferido"
+
+],
+
+"03 · Configuração da filmagem":[
+
+"Modo PF, PTF, FPV ou Lock selecionado",
+
+"Velocidade e suavidade ajustadas",
+
+"Deadband ajustado",
+
+"Frame rate e obturador configurados",
+
+"Exposição e balanço de branco conferidos",
+
+"Foco e distância mínima verificados",
+
+"Trajetória e duração planejadas",
+
+"Tracking testado, quando aplicável"
+
+],
+
+"04 · Execução e encerramento":[
+
+"Percurso livre de obstáculos",
+
+"Teste de movimento realizado",
+
+"Enquadramento inicial e final conferidos",
+
+"Autonomia suficiente para a sessão",
+
+"Clipes revisados",
+
+"Arquivos copiados e protegidos",
+
+"Equipamento desligado corretamente",
+
+"Eixos protegidos para transporte"
+
+]
+
+};
+
+const checklistRoot=el("gbChecklistItems");
+
+let count=0;
+
+Object.entries(checklist).forEach(([group,items])=>{
+
+const heading=document.createElement("h3");
+
+heading.textContent=group;
+
+heading.style.color="#79c5b7";
+
+heading.style.marginTop="20px";
+
+checklistRoot.appendChild(heading);
+
+items.forEach(item=>{
+
+const label=document.createElement("label");
+
+label.style.display="flex";
+
+label.style.alignItems="flex-start";
+
+label.style.gap="10px";
+
+label.style.padding="9px 0";
+
+const input=document.createElement("input");
+
+input.type="checkbox";
+
+input.id="gbCheck"+(++count);
+
+input.className="gbCheckItem";
+
+input.style.width="18px";
+
+input.style.height="18px";
+
+input.style.flexShrink="0";
+
+input.style.accentColor="#79c5b7";
+
+const span=document.createElement("span");
+
+span.textContent=item;
+
+label.append(input,span);
+
+checklistRoot.appendChild(label);
+
+});
+
+});
+
+function updateChecklist(){
+
+const items=Array.from(
+
+checklistRoot.querySelectorAll(".gbCheckItem")
+
+);
+
+const checked=items.filter(i=>i.checked).length;
+
+const percent=checked/items.length*100;
+
+put("gbChecklistCount",checked+" / "+items.length);
+
+el("gbChecklistBar").style.width=percent+"%";
+
+put("gbChecklistStatus",
+
+checked===items.length
+
+?"Checklist concluído · "+fmt(percent,0)+"%"
+
+:"Preparação · "+fmt(percent,0)+"%");
+
+}
+
+checklistRoot.addEventListener("change",updateChecklist);
+
+el("gbChecklistReset").addEventListener("click",()=>{
+
+checklistRoot.querySelectorAll(".gbCheckItem")
+
+.forEach(i=>i.checked=false);
+
+updateChecklist();
+
+});
+
+
+/* =====================================
+   UPDATE MANAGEMENT
+===================================== */
+
+function handleInput(event){
+
+const id=event.target.id||"";
+
+if(
+
+id.startsWith("gbCinema")||
+
+id.startsWith("gbCalc")||
+
+id.startsWith("gbTracking")||
+
+id.startsWith("gbSimCustom")
+
+){
+
+reset();
+
+}
+
+if(
+
+id.startsWith("gbSettings")||
+
+id==="gbModel"||
+
+id==="gbBatteryHours"||
+
+id==="gbBrand"
+
+){
+
+updateSettings();
+
+}
+
+}
+
+panel.addEventListener("input",handleInput);
+
+panel.addEventListener("change",handleInput);
+
+el("gbModel").addEventListener("change",()=>{
+
+set("gbSettingsBattery","");
+
+updateSettings();
+
+reset();
+
+});
+
+el("gbRestoreEquipment").addEventListener("click",()=>{
+
+updateSettings();
+
+reset();
+
+});
+
+applySpecs();
+
+updateSettings();
+
+updateChecklist();
+
+reset();
+
+})();
+</script>
