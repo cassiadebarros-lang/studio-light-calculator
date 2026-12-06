@@ -1205,3 +1205,587 @@ atualizarNature();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+const nav=document.getElementById('studioNav');
+const camera=document.getElementById('studioCamera');
+const nature=document.getElementById('studioNature');
+const modules=home.querySelector('.studioModules');
+
+const tile=document.createElement('button');
+tile.className='studioTile';
+tile.id='openFilter';
+tile.style.color='#efa66c';
+
+tile.innerHTML=`
+<svg viewBox="0 0 48 48" fill="none"
+stroke="currentColor" stroke-width="2.5"
+stroke-linecap="round" stroke-linejoin="round">
+<circle cx="24" cy="24" r="19"/>
+<circle cx="24" cy="24" r="14"/>
+<path d="M14 14L34 34M10 23L25 38M23 10L38 25"/>
+</svg>
+<strong>Filter Calculator</strong>
+<small>Filtros fotográficos</small>
+`;
+
+modules.appendChild(tile);
+
+const filter=document.createElement('div');
+filter.id='studioFilter';
+filter.hidden=true;
+filter.style.cssText=
+'max-width:800px;margin:auto;padding:16px';
+
+const style=document.createElement('style');
+
+style.textContent=`
+#studioFilter[hidden],
+#studioFilter [hidden]{
+display:none!important
+}
+`;
+
+document.head.appendChild(style);
+document.body.appendChild(filter);
+
+filter.innerHTML=`
+
+<section>
+
+<h2 style="color:#efa66c">Filter Calculator</h2>
+
+<p>Fotografia & Filmagem</p>
+
+<label>Tipo de câmera</label>
+
+<select id="filCamera">
+<option value="mirrorless">Mirrorless / DSLR</option>
+<option value="action">Câmera de ação · DJI / Insta360</option>
+<option value="pocket">DJI Osmo Pocket</option>
+<option value="drone">Drone</option>
+</select>
+
+<label>Tipo de trabalho</label>
+
+<select id="filMode">
+<option value="photo">Fotografia</option>
+<option value="video">Filmagem</option>
+</select>
+
+<label>Tipo de filtro</label>
+
+<select id="filType">
+<option value="nd">ND · Densidade neutra</option>
+<option value="cpl">CPL · Polarizador</option>
+<option value="ndpl">ND/PL · ND e polarizador</option>
+<option value="gnd">GND · ND graduado</option>
+<option value="mist">Black Mist · Difusão</option>
+</select>
+
+<label>Ambiente</label>
+
+<select id="filScene">
+<option value="sun">Sol intenso</option>
+<option value="cloud">Nublado</option>
+<option value="shade">Sombra</option>
+<option value="gold">Amanhecer / Entardecer</option>
+<option value="water">Mar / Rios / Cachoeiras</option>
+<option value="forest">Florestas / Vegetação</option>
+<option value="city">Ambiente urbano</option>
+<option value="night">Noite</option>
+</select>
+
+</section>
+
+<div id="filNDControls">
+
+<section>
+
+<h2 style="color:#efa66c">Calculadora ND</h2>
+
+<label>Velocidade medida sem filtro</label>
+
+<select id="filBase">
+<option value="8000">1/8000 s</option>
+<option value="6400">1/6400 s</option>
+<option value="4000">1/4000 s</option>
+<option value="3200">1/3200 s</option>
+<option value="2000">1/2000 s</option>
+<option value="1600" selected>1/1600 s</option>
+<option value="1000">1/1000 s</option>
+<option value="800">1/800 s</option>
+<option value="500">1/500 s</option>
+<option value="400">1/400 s</option>
+<option value="250">1/250 s</option>
+<option value="200">1/200 s</option>
+<option value="125">1/125 s</option>
+<option value="100">1/100 s</option>
+<option value="60">1/60 s</option>
+<option value="50">1/50 s</option>
+<option value="30">1/30 s</option>
+<option value="15">1/15 s</option>
+<option value="8">1/8 s</option>
+<option value="4">1/4 s</option>
+<option value="2">1/2 s</option>
+<option value="1">1 segundo</option>
+</select>
+
+<div id="filVideoOptions" hidden>
+
+<label>Quadros por segundo</label>
+
+<select id="filFPS">
+<option>24</option>
+<option selected>25</option>
+<option>30</option>
+<option>50</option>
+<option>60</option>
+<option>100</option>
+<option>120</option>
+</select>
+
+<label>Ângulo do obturador</label>
+
+<select id="filAngle">
+<option value="90">90°</option>
+<option value="180" selected>180°</option>
+<option value="270">270°</option>
+<option value="360">360°</option>
+</select>
+
+</div>
+
+<div id="filPhotoOptions">
+
+<label>Velocidade desejada</label>
+
+<select id="filTarget">
+<option value="1">1 segundo</option>
+<option value="2" selected>2 segundos</option>
+<option value="4">4 segundos</option>
+<option value="5">5 segundos</option>
+<option value="10">10 segundos</option>
+<option value="15">15 segundos</option>
+<option value="30">30 segundos</option>
+<option value="60">1 minuto</option>
+<option value="120">2 minutos</option>
+<option value="300">5 minutos</option>
+</select>
+
+</div>
+
+<p>
+Meça a exposição correta sem filtro,
+mantendo o ISO e a abertura que pretende utilizar.
+</p>
+
+</section>
+
+<section>
+
+<h2 style="color:#efa66c">Filtro recomendado</h2>
+
+<strong id="filResult"
+style="font-size:42px;color:#efa66c"></strong>
+
+<p id="filStops"></p>
+
+<p>Velocidade desejada</p>
+
+<strong id="filTargetResult"
+style="font-size:26px;color:#efa66c"></strong>
+
+<p>Velocidade resultante com o filtro</p>
+
+<strong id="filActual"
+style="font-size:26px;color:#efa66c"></strong>
+
+<p id="filDifference"></p>
+
+<p id="filWarning"
+style="color:#ef9999"></p>
+
+</section>
+
+<section>
+
+<h2 style="color:#efa66c">Simular outro filtro</h2>
+
+<label>Filtro disponível</label>
+
+<select id="filAvailable">
+<option value="0">Sem filtro</option>
+<option value="1">ND2 · 1 stop</option>
+<option value="2">ND4 · 2 stops</option>
+<option value="3">ND8 · 3 stops</option>
+<option value="4">ND16 · 4 stops</option>
+<option value="5" selected>ND32 · 5 stops</option>
+<option value="6">ND64 · 6 stops</option>
+<option value="7">ND128 · 7 stops</option>
+<option value="8">ND256 · 8 stops</option>
+<option value="9">ND512 · 9 stops</option>
+<option value="10">ND1000 · aprox. 10 stops</option>
+<option value="12">ND4000 · aprox. 12 stops</option>
+<option value="15">ND32000 · aprox. 15 stops</option>
+</select>
+
+<p>Velocidade resultante</p>
+
+<strong id="filSimulation"
+style="font-size:32px;color:#efa66c"></strong>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#efa66c">Orientação de uso</h2>
+
+<strong id="filDescription"></strong>
+
+<p id="filAdvice"></p>
+
+<p id="filSceneAdvice"></p>
+
+<p id="filCameraAdvice"></p>
+
+<p id="filCare"></p>
+
+</section>
+
+<section>
+
+<h2 style="color:#efa66c">Tabela de referência ND</h2>
+
+<div style="display:grid;
+grid-template-columns:1fr 1fr 1fr;
+gap:10px;text-align:center">
+
+<strong>Filtro</strong>
+<strong>Stops</strong>
+<strong>Transmissão</strong>
+
+<span>ND2</span><span>1</span><span>50%</span>
+<span>ND4</span><span>2</span><span>25%</span>
+<span>ND8</span><span>3</span><span>12,5%</span>
+<span>ND16</span><span>4</span><span>6,25%</span>
+<span>ND32</span><span>5</span><span>3,13%</span>
+<span>ND64</span><span>6</span><span>1,56%</span>
+<span>ND128</span><span>7</span><span>0,78%</span>
+<span>ND256</span><span>8</span><span>0,39%</span>
+<span>ND512</span><span>9</span><span>0,20%</span>
+<span>ND1000</span><span>≈10</span><span>0,10%</span>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 style="color:#efa66c">Filtros criativos</h2>
+
+<p><strong>CPL</strong></p>
+<p>Reduz reflexos em superfícies não metálicas.
+Pode realçar a vegetação e o contraste do céu.</p>
+
+<p><strong>GND</strong></p>
+<p>Equilibra regiões claras e escuras,
+especialmente o céu e o primeiro plano.</p>
+
+<p><strong>Black Mist 1/8</strong></p>
+<p>Difusão suave e discreta.</p>
+
+<p><strong>Black Mist 1/4</strong></p>
+<p>Difusão moderada e brilho mais evidente
+ao redor das fontes de luz.</p>
+
+<p><strong>Black Mist 1/2</strong></p>
+<p>Difusão intensa e redução de contraste.</p>
+
+<small>
+O efeito depende da iluminação,
+da distância focal e do fabricante.
+</small>
+
+</section>
+
+`;
+
+function el(id){
+return document.getElementById(id);
+}
+
+function formatTime(t){
+
+if(t>=60){
+const m=Math.floor(t/60);
+const s=Math.round(t%60);
+return m+' min '+s+' s';
+}
+
+if(t>=1){
+return Number(t.toFixed(2))+' s';
+}
+
+return '1/'+Math.round(1/t)+' s';
+
+}
+
+const filters=[
+{n:'Sem ND',s:0,f:1},
+{n:'ND2',s:1,f:2},
+{n:'ND4',s:2,f:4},
+{n:'ND8',s:3,f:8},
+{n:'ND16',s:4,f:16},
+{n:'ND32',s:5,f:32},
+{n:'ND64',s:6,f:64},
+{n:'ND128',s:7,f:128},
+{n:'ND256',s:8,f:256},
+{n:'ND512',s:9,f:512},
+{n:'ND1000',s:10,f:1000},
+{n:'ND4000',s:12,f:4000},
+{n:'ND32000',s:15,f:32000}
+];
+
+const descriptions={
+
+nd:{
+title:'ND · Neutral Density',
+advice:'Reduz a quantidade de luz que chega ao sensor, permitindo velocidades mais lentas ou aberturas maiores.',
+care:'Confira possíveis dominantes de cor e perda de nitidez em filtros de baixa qualidade.'
+},
+
+cpl:{
+title:'CPL · Polarizador circular',
+advice:'Gire o filtro observando os reflexos e o contraste na imagem.',
+care:'Pode reduzir a entrada de luz em aproximadamente 1 a 2 stops. O efeito varia com a posição do filtro e a iluminação.'
+},
+
+ndpl:{
+title:'ND/PL · Densidade neutra e polarização',
+advice:'Combina controle de exposição com redução de reflexos.',
+care:'A transmissão real pode variar com a polarização. Confirme a exposição após instalar e ajustar o filtro.'
+},
+
+gnd:{
+title:'GND · Densidade neutra graduada',
+advice:'Posicione a região escura do filtro sobre a área mais luminosa da composição.',
+care:'Use transição suave para montanhas e horizontes irregulares. Transição dura para horizontes definidos.'
+},
+
+mist:{
+title:'Black Mist · Difusão',
+advice:'Suaviza o contraste e cria brilho difuso ao redor das altas luzes. Comece com intensidade 1/8.',
+care:'Não substitui um filtro ND. A intensidade do efeito depende da cena e da iluminação.'
+}
+
+};
+
+const scenes={
+
+sun:'Em sol intenso, o ND ajuda a controlar a exposição. O CPL pode reduzir reflexos e intensificar o contraste do céu.',
+
+cloud:'Em dias nublados, filtros ND fortes podem ser desnecessários. Avalie a exposição real.',
+
+shade:'Na sombra, evite reduzir a luz sem necessidade. Observe o aumento do ISO.',
+
+gold:'No amanhecer e entardecer, preserve as cores naturais e acompanhe a rápida mudança de luminosidade.',
+
+water:'Para água sedosa, use ND e tripé. Para controlar reflexos na superfície, considere CPL.',
+
+forest:'O CPL pode reduzir reflexos nas folhas e realçar a vegetação. Observe a perda de luminosidade.',
+
+city:'ND pode criar rastros de movimento. Black Mist pode suavizar fontes de luz e contrastes.',
+
+night:'Normalmente dispense ND à noite. Black Mist pode produzir halos criativos ao redor das luzes.'
+
+};
+
+const cameras={
+
+mirrorless:'Confirme o diâmetro da rosca da lente. Anéis adaptadores step-up podem permitir compartilhar filtros entre lentes.',
+
+action:'Use filtros específicos para o modelo da câmera. Velocidades lentas podem prejudicar a estabilização eletrônica em movimentos intensos.',
+
+pocket:'Use filtros compatíveis com o modelo e com o movimento do gimbal. Confira a abertura disponível.',
+
+drone:'Use filtros leves e compatíveis com o gimbal. Ajuste o filtro antes da decolagem e confira a exposição.'
+
+};
+
+function atualizarFiltro(){
+
+const tipo=el('filType').value;
+const modo=el('filMode').value;
+const cameraTipo=el('filCamera').value;
+const cena=el('filScene').value;
+
+const calculavel=
+tipo==='nd'||tipo==='ndpl';
+
+el('filNDControls').hidden=!calculavel;
+
+el('filVideoOptions').hidden=
+modo!=='video';
+
+el('filPhotoOptions').hidden=
+modo!=='photo';
+
+const info=descriptions[tipo];
+
+el('filDescription').textContent=info.title;
+el('filAdvice').textContent=info.advice;
+el('filCare').textContent=info.care;
+el('filSceneAdvice').textContent=scenes[cena];
+el('filCameraAdvice').textContent=cameras[cameraTipo];
+
+if(!calculavel)return;
+
+const base=1/Number(el('filBase').value);
+
+const fps=Number(el('filFPS').value);
+
+const angle=Number(el('filAngle').value);
+
+let target;
+
+if(modo==='video'){
+
+target=angle/(360*fps);
+
+if(fps===24&&angle===180){
+target=1/50;
+}
+
+}else{
+
+target=Number(el('filTarget').value);
+
+}
+
+const fator=target/base;
+
+const stops=Math.log2(fator);
+
+let melhor=filters[0];
+
+for(const item of filters){
+
+if(Math.abs(Math.log2(item.f)-stops)<
+Math.abs(Math.log2(melhor.f)-stops)){
+
+melhor=item;
+
+}
+
+}
+
+const actual=base*melhor.f;
+
+el('filResult').textContent=
+melhor.n+(tipo==='ndpl'&&melhor.s>0?'/PL':'');
+
+el('filStops').textContent=
+'Redução necessária: '+
+Math.max(0,stops).toFixed(2)+
+' stops · Filtro nominal: '+melhor.s+' stops';
+
+el('filTargetResult').textContent=
+formatTime(target);
+
+el('filActual').textContent=
+formatTime(actual);
+
+const diferenca=Math.log2(actual/target);
+
+el('filDifference').textContent=
+'Diferença em relação à exposição desejada: '+
+Math.abs(diferenca).toFixed(2)+' EV';
+
+let aviso='';
+
+if(fator<1){
+
+aviso='Não utilize ND. A velocidade desejada exige mais luz, maior ISO ou abertura maior.';
+
+}else if(stops>15){
+
+aviso='A redução necessária ultrapassa os filtros disponíveis nesta tabela.';
+
+}else if(Math.abs(diferenca)>0.15){
+
+aviso='O filtro disponível é aproximado. Ajuste a exposição pela abertura, ISO ou velocidade, quando possível.';
+
+}
+
+if(modo==='photo'&&target>=30){
+
+aviso+=' Para exposições longas, confira a necessidade do modo Bulb.';
+
+}
+
+el('filWarning').textContent=aviso;
+
+const disponivel=Number(el('filAvailable').value);
+
+const escolhido=filters.find(
+item=>item.s===disponivel
+);
+
+el('filSimulation').textContent=
+formatTime(base*escolhido.f);
+
+}
+
+filter.addEventListener('input',atualizarFiltro);
+filter.addEventListener('change',atualizarFiltro);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+nav.hidden=false;
+camera.hidden=true;
+
+if(nature)nature.hidden=true;
+
+filter.hidden=false;
+
+window.scrollTo(0,0);
+
+});
+
+['studioBack','openLight','openCamera'].forEach(id=>{
+
+const botao=el(id);
+
+if(botao){
+
+botao.addEventListener('click',()=>{
+filter.hidden=true;
+});
+
+}
+
+});
+
+modules.querySelectorAll('button').forEach(botao=>{
+
+if(botao!==tile){
+
+botao.addEventListener('click',()=>{
+filter.hidden=true;
+});
+
+}
+
+});
+
+atualizarFiltro();
+
+})();
+</script>
