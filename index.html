@@ -26575,3 +26575,2317 @@ updateAdvanced();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+const panel=document.getElementById("studioSlider");
+
+if(!panel || document.getElementById("slFinal")) return;
+
+const final=document.createElement("div");
+final.id="slFinal";
+
+final.innerHTML=`
+
+<section class="slCard">
+
+<h2>08 · Motion Simulator</h2>
+
+<p class="slNote">
+Simulação visual do deslocamento da câmera,
+com velocidade constante ou rampas de aceleração
+e desaceleração.
+</p>
+
+<label>Origem das configurações</label>
+
+<select id="slSimSource">
+
+<option value="motion">
+Motion Calculator
+</option>
+
+<option value="ramp">
+Acceleration &amp; Deceleration
+</option>
+
+<option value="ab">
+A/B Points
+</option>
+
+<option value="cinematic">
+Cinematic Movements
+</option>
+
+</select>
+
+<label>Velocidade da simulação</label>
+
+<select id="slSimPlayback">
+
+<option value="0.5">0.5× · Slow Motion</option>
+
+<option value="1" selected>1× · Tempo real</option>
+
+<option value="2">2× · Acelerado</option>
+
+<option value="5">5× · Acelerado</option>
+
+<option value="10">10× · Acelerado</option>
+
+</select>
+
+<svg id="slSimDiagram"
+viewBox="0 0 340 270"
+width="100%"
+style="margin-top:20px;background:#171a1f;border-radius:12px">
+</svg>
+
+<div style="margin-top:15px">
+
+<input id="slSimProgress"
+type="range"
+min="0"
+max="1000"
+step="1"
+value="0"
+style="width:100%;accent-color:#9cb9d8;padding:0">
+
+</div>
+
+<div class="slGrid">
+
+<div class="slResult">
+
+<small>Tempo decorrido</small>
+
+<strong id="slSimElapsed">0 s</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Tempo restante</small>
+
+<strong id="slSimRemaining">--</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Posição no percurso</small>
+
+<strong id="slSimPosition">0 cm</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Velocidade instantânea</small>
+
+<strong id="slSimSpeed">0 mm/s</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Progresso</small>
+
+<strong id="slSimPercent">0%</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Fase do movimento</small>
+
+<strong id="slSimPhase"
+style="font-size:16px">Pronto</strong>
+
+</div>
+
+</div>
+
+<div class="slGrid">
+
+<button class="slButton" id="slSimPlay">
+▶ Iniciar
+</button>
+
+<button class="slButton" id="slSimPause">
+Ⅱ Pausar
+</button>
+
+<button class="slButton" id="slSimReset">
+↺ Reiniciar
+</button>
+
+<button class="slButton" id="slSimEnd">
+Ir para o final
+</button>
+
+</div>
+
+<div class="slWarning" id="slSimWarning"></div>
+
+<p class="slNote">
+A simulação representa o planejamento matemático
+do movimento. Não controla o motor, não reproduz
+vibrações e não garante a precisão física
+do equipamento.
+</p>
+
+</section>
+
+
+<section class="slCard">
+
+<h2>09 · Equipment Settings</h2>
+
+<label>Equipamento selecionado</label>
+
+<div class="slResult">
+
+<strong id="slSettingsModel"
+style="font-size:18px">--</strong>
+
+</div>
+
+<label>Forma de operação</label>
+
+<select id="slSettingsControl">
+
+<option value="app">
+Aplicativo do fabricante
+</option>
+
+<option value="remote">
+Controle remoto físico
+</option>
+
+<option value="manual">
+Controle no equipamento
+</option>
+
+</select>
+
+<label>Modo de trabalho</label>
+
+<select id="slOperationMode">
+
+<option value="video">
+Vídeo · Movimento contínuo
+</option>
+
+<option value="timelapse">
+Timelapse motorizado
+</option>
+
+<option value="loop">
+Loop · Movimento repetitivo
+</option>
+
+<option value="manual">
+Posicionamento manual
+</option>
+
+</select>
+
+<label>Tipo de suporte</label>
+
+<select id="slSupport">
+
+<option value="single">
+Tripé central
+</option>
+
+<option value="double">
+Dois tripés de apoio
+</option>
+
+<option value="table">
+Mesa / Superfície rígida
+</option>
+
+<option value="floor">
+Piso / Superfície plana
+</option>
+
+<option value="other">
+Outro sistema de suporte
+</option>
+
+</select>
+
+<label>Autonomia estimada ou medida (min)</label>
+
+<input id="slBatteryMinutes"
+type="number"
+min="1"
+step="1"
+placeholder="Informar autonomia real">
+
+<label>Reserva de bateria (%)</label>
+
+<input id="slBatteryReserve"
+type="number"
+min="0"
+max="90"
+step="1"
+value="20">
+
+<label>Tempo planejado de operação (min)</label>
+
+<input id="slSessionMinutes"
+type="number"
+min="0.1"
+step="0.1"
+value="30">
+
+<div class="slGrid">
+
+<div class="slResult">
+
+<small>Autonomia utilizável</small>
+
+<strong id="slBatteryUseful">--</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Autonomia restante</small>
+
+<strong id="slBatteryRemaining">--</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Consumo estimado da sessão</small>
+
+<strong id="slBatteryConsumption">--</strong>
+
+</div>
+
+<div class="slResult">
+
+<small>Baterias equivalentes necessárias</small>
+
+<strong id="slBatteryCount">--</strong>
+
+</div>
+
+</div>
+
+<div class="slWarning" id="slBatteryWarning"></div>
+
+<div class="slResult">
+
+<small>Configuração operacional recomendada</small>
+
+<p class="slNote" id="slOperationAdvice"></p>
+
+</div>
+
+<div class="slResult">
+
+<small>Controle e compatibilidade</small>
+
+<p class="slNote" id="slControlAdvice"></p>
+
+</div>
+
+<div class="slResult">
+
+<small>Montagem e estabilidade</small>
+
+<p class="slNote" id="slSupportAdvice"></p>
+
+</div>
+
+<div class="slResult">
+
+<small>Sincronização da câmera</small>
+
+<p class="slNote" id="slSyncAdvice"></p>
+
+</div>
+
+<button class="slButton" id="slCopySetup">
+Copiar plano de operação
+</button>
+
+<p class="slNote" id="slCopyStatus"></p>
+
+<p class="slNote">
+A autonomia depende da carga, velocidade,
+inclinação, temperatura, bateria e tempo
+de funcionamento do motor.
+Os valores informados são estimativas.
+</p>
+
+</section>
+
+
+<section class="slCard">
+
+<h2>10 · Shooting Checklist</h2>
+
+<p class="slNote">
+Preparação, segurança, configuração,
+execução e encerramento da produção.
+</p>
+
+<div class="slResult">
+
+<small>Progresso geral</small>
+
+<strong id="slChecklistCount">
+0 de 30
+</strong>
+
+<div style="height:8px;
+background:#343d49;
+border-radius:8px;
+margin-top:12px;
+overflow:hidden">
+
+<div id="slChecklistBar"
+style="height:100%;
+width:0%;
+background:#65d6d0;
+border-radius:8px">
+</div>
+
+</div>
+
+</div>
+
+<div id="slChecklistItems"></div>
+
+<button class="slButton" id="slClearChecklist">
+Limpar checklist
+</button>
+
+<div class="slNote" id="slChecklistStatus">
+Preparação ainda não iniciada.
+</div>
+
+</section>
+
+`;
+
+panel.appendChild(final);
+
+const el=id=>document.getElementById(id);
+
+const num=id=>{
+
+ const field=el(id);
+
+ if(!field || field.value.trim()==="") return NaN;
+
+ return Number(field.value);
+
+};
+
+const pos=n=>Number.isFinite(n)&&n>0;
+
+const nonneg=n=>Number.isFinite(n)&&n>=0;
+
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+
+const fmt=(n,d=2)=>Number.isFinite(n)
+
+ ?n.toLocaleString("pt-BR",{
+ maximumFractionDigits:d
+ })
+
+ :"—";
+
+const out=(id,n,unit="",d=2)=>{
+
+ el(id).textContent=Number.isFinite(n)
+
+ ?fmt(n,d)+unit
+
+ :"—";
+
+};
+
+function modelName(){
+
+ const field=el("slEquipment");
+
+ return field.options[field.selectedIndex].text;
+
+}
+
+function isDolly(){
+
+ const model=el("slEquipment").value;
+
+ return model==="dl400"||model==="customDolly";
+
+}
+
+function currentMotion(){
+
+ const mode=el("slCalcMode").value;
+
+ let distance=num("slDistance")*10;
+
+ let duration=num("slDuration");
+
+ let speed=num("slSpeed");
+
+ if(mode==="speed"){
+
+ speed=pos(distance)&&pos(duration)
+
+ ?distance/duration:NaN;
+
+ }
+
+ if(mode==="duration"){
+
+ duration=pos(distance)&&pos(speed)
+
+ ?distance/speed:NaN;
+
+ }
+
+ if(mode==="distance"){
+
+ distance=pos(duration)&&pos(speed)
+
+ ?duration*speed:NaN;
+
+ }
+
+ return {distance,duration,speed};
+
+}
+
+function getSimulation(){
+
+ const source=el("slSimSource").value;
+
+ let distance=0;
+
+ let duration=0;
+
+ let speed=0;
+
+ let up=0;
+
+ let down=0;
+
+ let a=0;
+
+ let b=0;
+
+ let orbit=false;
+
+ let radius=0;
+
+ let angle=0;
+
+ let legs=1;
+
+ let pause=0;
+
+ let type="slide";
+
+ let legDuration=0;
+
+ let valid=true;
+
+ if(source==="motion"){
+
+ const motion=currentMotion();
+
+ distance=motion.distance;
+
+ duration=motion.duration;
+
+ speed=motion.speed;
+
+ }
+
+ if(source==="ramp"){
+
+ distance=num("slRampDistance")*10;
+
+ duration=num("slRampDuration");
+
+ up=num("slRampUp");
+
+ down=num("slRampDown");
+
+ valid=nonneg(up)&&nonneg(down)
+
+ &&up+down<=duration;
+
+ speed=valid
+
+ ?distance/(duration-(up+down)/2)
+
+ :NaN;
+
+ }
+
+ if(source==="ab"){
+
+ a=num("slPointA")*10;
+
+ b=num("slPointB")*10;
+
+ const mode=el("slABMode").value;
+
+ if(mode==="reverse"){
+
+ const temp=a;
+
+ a=b;
+
+ b=temp;
+
+ }
+
+ distance=Math.abs(b-a);
+
+ speed=num("slABSpeed");
+
+ legDuration=distance/speed;
+
+ if(mode==="loop"){
+
+ const count=num("slLoopCount");
+
+ pause=num("slLoopPause");
+
+ valid=Number.isInteger(count)
+
+ &&count>=1&&count<=1000
+
+ &&nonneg(pause);
+
+ legs=count*2;
+
+ }
+
+ duration=legDuration*legs
+
+ +Math.max(0,legs-1)*pause;
+
+ valid=valid&&nonneg(a)&&nonneg(b);
+
+ }
+
+ if(source==="cinematic"){
+
+ type=el("slCinematicType").value;
+
+ orbit=type==="orbit";
+
+ duration=num("slCinematicDuration");
+
+ radius=num("slOrbitRadius")*10;
+
+ angle=num("slOrbitAngle");
+
+ distance=orbit
+
+ ?radius*angle*Math.PI/180
+
+ :num("slCinematicDistance")*10;
+
+ speed=distance/duration;
+
+ if(orbit){
+
+ valid=pos(radius)&&pos(angle)&&angle<=360;
+
+ }
+
+ }
+
+ valid=valid&&pos(distance)
+
+ &&pos(duration)&&pos(speed);
+
+ return {
+
+ source,distance,duration,speed,
+
+ up,down,a,b,orbit,radius,angle,
+
+ legs,pause,legDuration,type,valid
+
+ };
+
+}
+
+let playing=false;
+
+let elapsed=0;
+
+let previousTime=null;
+
+let animationFrame=null;
+
+function stopAnimation(){
+
+ playing=false;
+
+ previousTime=null;
+
+ if(animationFrame!==null){
+
+ cancelAnimationFrame(animationFrame);
+
+ animationFrame=null;
+
+ }
+
+}
+
+function motionAt(m,t){
+
+ if(!m.valid){
+
+ return {
+
+ position:0,
+
+ traveled:0,
+
+ speed:0,
+
+ phase:"Configuração inválida"
+
+ };
+
+ }
+
+ t=clamp(t,0,m.duration);
+
+ if(m.source==="ab"){
+
+ if(t>=m.duration){
+
+ return {
+
+ position:m.legs%2===0?0:m.distance,
+
+ traveled:m.distance*m.legs,
+
+ speed:0,
+
+ phase:"Concluído"
+
+ };
+
+ }
+
+ const cycle=m.legDuration+m.pause;
+
+ const leg=Math.min(
+
+ m.legs-1,
+
+ Math.floor(t/cycle)
+
+ );
+
+ const local=t-leg*cycle;
+
+ const moving=local<m.legDuration;
+
+ const progress=clamp(
+
+ local/m.legDuration,0,1
+
+ );
+
+ const position=leg%2===0
+
+ ?m.distance*progress
+
+ :m.distance*(1-progress);
+
+ return {
+
+ position,
+
+ traveled:m.distance*(leg+progress),
+
+ speed:moving?m.speed:0,
+
+ phase:moving
+
+ ?leg%2===0?"Ida":"Retorno"
+
+ :"Pausa"
+
+ };
+
+ }
+
+ let position=0;
+
+ let speed=m.speed;
+
+ let phase="Cruzeiro";
+
+ if(m.source==="ramp"){
+
+ const cruiseTime=m.duration-m.up-m.down;
+
+ const upDistance=m.speed*m.up/2;
+
+ if(m.up>0&&t<m.up){
+
+ const acceleration=m.speed/m.up;
+
+ speed=acceleration*t;
+
+ position=acceleration*t*t/2;
+
+ phase="Aceleração";
+
+ }else if(t<=m.up+cruiseTime){
+
+ position=upDistance
+
+ +m.speed*(t-m.up);
+
+ speed=m.speed;
+
+ phase="Cruzeiro";
+
+ }else if(m.down>0){
+
+ const local=t-m.up-cruiseTime;
+
+ const deceleration=m.speed/m.down;
+
+ position=upDistance
+
+ +m.speed*cruiseTime
+
+ +m.speed*local
+
+ -deceleration*local*local/2;
+
+ speed=Math.max(
+
+ 0,m.speed-deceleration*local
+
+ );
+
+ phase="Desaceleração";
+
+ }
+
+ }else{
+
+ position=m.speed*t;
+
+ phase="Movimento";
+
+ }
+
+ position=clamp(position,0,m.distance);
+
+ if(t>=m.duration){
+
+ position=m.distance;
+
+ speed=0;
+
+ phase="Concluído";
+
+ }
+
+ return {
+
+ position,
+
+ traveled:position,
+
+ speed,
+
+ phase
+
+ };
+
+}
+
+function cameraDrawing(x,y,rotation=0){
+
+ return `
+
+ <g transform="translate(${x} ${y}) rotate(${rotation})">
+
+ <rect x="-20" y="-13"
+ width="40" height="26"
+ rx="5" fill="#343d49"
+ stroke="#9cb9d8"
+ stroke-width="2"/>
+
+ <rect x="-7" y="-19"
+ width="14" height="8"
+ rx="2" fill="#9cb9d8"/>
+
+ <circle cx="0" cy="0"
+ r="8" fill="#171a1f"
+ stroke="#9cb9d8"
+ stroke-width="2"/>
+
+ <circle cx="0" cy="0"
+ r="3" fill="#65d6d0"/>
+
+ </g>
+
+ `;
+
+}
+
+function drawSimulation(m,state){
+
+ const svg=el("slSimDiagram");
+
+ if(!m.valid){
+
+ svg.innerHTML=`
+
+ <text x="170" y="135"
+ text-anchor="middle"
+ fill="#efbd70" font-size="12">
+ Configuração inválida
+ </text>
+
+ `;
+
+ return;
+
+ }
+
+ const progress=clamp(
+
+ state.position/m.distance,0,1
+
+ );
+
+ let drawing="";
+
+ if(m.orbit){
+
+ const cx=170;
+
+ const cy=132;
+
+ const r=80;
+
+ const theta=(90+m.angle*progress)
+
+ *Math.PI/180;
+
+ const x=cx+r*Math.cos(theta);
+
+ const y=cy+r*Math.sin(theta);
+
+ const points=[];
+
+ const segments=Math.max(
+
+ 2,Math.ceil(m.angle/5)
+
+ );
+
+ for(let i=0;i<=segments;i++){
+
+ const ang=(90+m.angle*i/segments)
+
+ *Math.PI/180;
+
+ points.push(
+
+ (cx+r*Math.cos(ang))+","
+
+ +(cy+r*Math.sin(ang))
+
+ );
+
+ }
+
+ drawing=`
+
+ <circle cx="${cx}" cy="${cy}"
+ r="${r}" fill="none"
+ stroke="#68717d"
+ stroke-dasharray="5 5"/>
+
+ <polyline points="${points.join(" ")}"
+ fill="none" stroke="#9cb9d8"
+ stroke-width="3"/>
+
+ <circle cx="${cx}" cy="${cy}"
+ r="25" fill="#efbd70"
+ fill-opacity=".15"
+ stroke="#efbd70"
+ stroke-width="2"/>
+
+ <text x="${cx}" y="${cy+4}"
+ text-anchor="middle"
+ fill="#efbd70"
+ font-size="11">
+ Assunto
+ </text>
+
+ <path d="M${x} ${y}L${cx} ${cy}"
+ stroke="#65d6d0"
+ stroke-dasharray="4 4"/>
+
+ ${cameraDrawing(x,y,theta*180/Math.PI-90)}
+
+ `;
+
+ }else if(m.source==="cinematic"){
+
+ const routes={
+
+ push:[[170,220],[170,155]],
+
+ pull:[[170,155],[170,220]],
+
+ slide:[[45,200],[295,200]],
+
+ reveal:[[45,200],[295,200]],
+
+ diagonal:[[45,220],[270,155]],
+
+ parallax:[[45,200],[295,200]]
+
+ };
+
+ const route=routes[m.type]||routes.slide;
+
+ const start=route[0];
+
+ const end=route[1];
+
+ const x=start[0]+(end[0]-start[0])*progress;
+
+ const y=start[1]+(end[1]-start[1])*progress;
+
+ drawing=`
+
+ <circle cx="170" cy="90"
+ r="25" fill="#efbd70"
+ fill-opacity=".15"
+ stroke="#efbd70"
+ stroke-width="2"/>
+
+ <text x="170" y="94"
+ text-anchor="middle"
+ fill="#efbd70" font-size="11">
+ Assunto
+ </text>
+
+ <path d="M${start[0]} ${start[1]}
+ L${end[0]} ${end[1]}"
+ stroke="#9cb9d8"
+ stroke-width="3"
+ stroke-dasharray="5 4"/>
+
+ <circle cx="${start[0]}" cy="${start[1]}"
+ r="5" fill="#65d6d0"/>
+
+ <circle cx="${end[0]}" cy="${end[1]}"
+ r="5" fill="#efbd70"/>
+
+ ${m.type==="reveal"||m.type==="parallax"
+
+ ?`<rect x="95" y="135"
+ width="32" height="24"
+ rx="4" fill="#68717d"/>`
+
+ :""}
+
+ <path d="M${x} ${y}L170 90"
+ stroke="#65d6d0"
+ stroke-dasharray="4 4"/>
+
+ ${cameraDrawing(x,y)}
+
+ `;
+
+ }else{
+
+ let x1=35;
+
+ let x2=305;
+
+ if(m.source==="ab"){
+
+ const travel=num("slTravel")*10;
+
+ const length=num("slLength")*10;
+
+ const span=Math.max(
+
+ m.a,m.b,1,
+
+ !isDolly()&&pos(travel)?travel:0,
+
+ !isDolly()&&pos(length)?length:0
+
+ );
+
+ x1=35+m.a/span*270;
+
+ x2=35+m.b/span*270;
+
+ }
+
+ const x=x1+(x2-x1)*progress;
+
+ drawing=`
+
+ <rect x="20" y="145"
+ width="300" height="23"
+ rx="6" fill="#343d49"
+ stroke="#68717d"/>
+
+ <path d="M35 151H305M35 162H305"
+ stroke="#9cb9d8"
+ stroke-width="1.5"/>
+
+ <path d="M${x1} 195H${x2}"
+ stroke="#65d6d0"
+ stroke-width="2"/>
+
+ <circle cx="${x1}" cy="156"
+ r="6" fill="#65d6d0"/>
+
+ <circle cx="${x2}" cy="156"
+ r="6" fill="#efbd70"/>
+
+ <text x="${x1}" y="215"
+ text-anchor="middle"
+ fill="#65d6d0"
+ font-size="12">A</text>
+
+ <text x="${x2}" y="215"
+ text-anchor="middle"
+ fill="#efbd70"
+ font-size="12">B</text>
+
+ <rect x="${x-23}" y="139"
+ width="46" height="14"
+ rx="4" fill="#68717d"/>
+
+ <path d="M${x} 139V120"
+ stroke="#9cb9d8"
+ stroke-width="3"/>
+
+ ${cameraDrawing(x,106)}
+
+ `;
+
+ }
+
+ svg.innerHTML=`
+
+ <text x="170" y="24"
+ text-anchor="middle"
+ fill="#9cb9d8"
+ font-size="13">
+
+ ${m.orbit
+
+ ?"Orbital Motion"
+
+ :isDolly()
+
+ ?"Dolly Motion"
+
+ :"Slider Motion"}
+
+ </text>
+
+ <text x="170" y="44"
+ text-anchor="middle"
+ fill="#b8bec8"
+ font-size="10">
+
+ ${fmt(m.distance/10,2)} cm
+
+ · ${fmt(m.duration,2)} s
+
+ </text>
+
+ ${drawing}
+
+ <text x="170" y="255"
+ text-anchor="middle"
+ fill="#b8bec8"
+ font-size="10">
+
+ Simulação esquemática · Sem escala
+
+ </text>
+
+ `;
+
+}
+
+function renderSimulation(){
+
+ const m=getSimulation();
+
+ const valid=m.valid;
+
+ elapsed=valid
+
+ ?clamp(elapsed,0,m.duration)
+
+ :0;
+
+ const state=motionAt(m,elapsed);
+
+ const progress=valid
+
+ ?elapsed/m.duration:0;
+
+ el("slSimProgress").value=
+
+ Math.round(progress*1000);
+
+ out("slSimElapsed",elapsed," s");
+
+ out("slSimRemaining",
+
+ valid?m.duration-elapsed:NaN," s");
+
+ const position=m.source==="ab"
+
+ ?m.a+(m.b-m.a)*state.position/m.distance
+
+ :state.position;
+
+ out("slSimPosition",
+
+ valid?position/10:NaN," cm");
+
+ out("slSimSpeed",
+
+ valid?state.speed:NaN," mm/s",3);
+
+ out("slSimPercent",progress*100,"%",1);
+
+ el("slSimPhase").textContent=
+
+ !valid?"Inválido":
+
+ elapsed===0&&!playing?"Pronto":
+
+ !playing&&elapsed<m.duration?"Pausado":
+
+ state.phase;
+
+ el("slSimPlay").disabled=
+
+ !valid||playing;
+
+ el("slSimPause").disabled=!playing;
+
+ drawSimulation(m,state);
+
+ const warnings=[];
+
+ if(!valid){
+
+ warnings.push(
+
+ "Revise os valores na seção de origem."
+
+ );
+
+ }else{
+
+ const max=num("slMaxSpeed");
+
+ const min=num("slMinSpeed");
+
+ if(pos(max)&&m.speed>max){
+
+ warnings.push(
+
+ "Velocidade planejada acima do máximo informado."
+
+ );
+
+ }
+
+ if(pos(min)&&m.speed<min){
+
+ warnings.push(
+
+ "Velocidade planejada abaixo do mínimo informado."
+
+ );
+
+ }
+
+ if(!pos(min)||!pos(max)){
+
+ warnings.push(
+
+ "Faixa de velocidade ainda não confirmada."
+
+ );
+
+ }
+
+ if(!isDolly()){
+
+ const travel=num("slTravel")*10;
+
+ const length=num("slLength")*10;
+
+ const required=m.source==="ab"
+
+ ?Math.max(m.a,m.b)
+
+ :m.distance;
+
+ if(pos(travel)&&required>travel){
+
+ warnings.push(
+
+ "Percurso acima do deslocamento útil."
+
+ );
+
+ }
+
+ if(pos(length)&&required>length){
+
+ warnings.push(
+
+ "Percurso acima do comprimento nominal."
+
+ );
+
+ }
+
+ if(!pos(travel)){
+
+ warnings.push(
+
+ "Percurso útil ainda não confirmado."
+
+ );
+
+ }
+
+ if(m.orbit){
+
+ warnings.push(
+
+ "Órbita física incompatível com trilho reto."
+
+ );
+
+ }
+
+ }
+
+ if(el("slEquipment").value==="dl400"){
+
+ const levels=[60,50,35,25,15]
+
+ .map(t=>1000/t);
+
+ if(!levels.some(v=>Math.abs(v-m.speed)<0.02)){
+
+ warnings.push(
+
+ "Velocidade fora dos cinco níveis nominais do DL400."
+
+ );
+
+ }
+
+ }
+
+ if(m.orbit){
+
+ warnings.push(
+
+ "Raio de curvatura e orientação da câmera "+
+ "precisam ser confirmados fisicamente."
+
+ );
+
+ }
+
+ }
+
+ warnings.push(
+
+ "Simulação teórica, sem controle físico do motor."
+
+ );
+
+ el("slSimWarning").textContent=
+
+ warnings.join(" ");
+
+}
+
+function tick(now){
+
+ if(!playing) return;
+
+ if(panel.hidden){
+
+ stopAnimation();
+
+ renderSimulation();
+
+ return;
+
+ }
+
+ const m=getSimulation();
+
+ if(!m.valid){
+
+ stopAnimation();
+
+ renderSimulation();
+
+ return;
+
+ }
+
+ if(previousTime===null){
+
+ previousTime=now;
+
+ }
+
+ const delta=Math.max(
+
+ 0,(now-previousTime)/1000
+
+ );
+
+ previousTime=now;
+
+ const multiplier=num("slSimPlayback");
+
+ elapsed+=delta*(pos(multiplier)?multiplier:1);
+
+ if(elapsed>=m.duration){
+
+ elapsed=m.duration;
+
+ stopAnimation();
+
+ renderSimulation();
+
+ return;
+
+ }
+
+ renderSimulation();
+
+ animationFrame=requestAnimationFrame(tick);
+
+}
+
+el("slSimPlay").addEventListener("click",()=>{
+
+ const m=getSimulation();
+
+ if(!m.valid||playing) return;
+
+ if(elapsed>=m.duration){
+
+ elapsed=0;
+
+ }
+
+ playing=true;
+
+ previousTime=null;
+
+ renderSimulation();
+
+ animationFrame=requestAnimationFrame(tick);
+
+});
+
+el("slSimPause").addEventListener("click",()=>{
+
+ stopAnimation();
+
+ renderSimulation();
+
+});
+
+el("slSimReset").addEventListener("click",()=>{
+
+ stopAnimation();
+
+ elapsed=0;
+
+ renderSimulation();
+
+});
+
+el("slSimEnd").addEventListener("click",()=>{
+
+ stopAnimation();
+
+ const m=getSimulation();
+
+ elapsed=m.valid?m.duration:0;
+
+ renderSimulation();
+
+});
+
+el("slSimProgress").addEventListener("input",()=>{
+
+ stopAnimation();
+
+ const m=getSimulation();
+
+ elapsed=m.valid
+
+ ?num("slSimProgress")/1000*m.duration
+
+ :0;
+
+ renderSimulation();
+
+});
+
+el("slSimSource").addEventListener("change",()=>{
+
+ stopAnimation();
+
+ elapsed=0;
+
+ renderSimulation();
+
+});
+
+const back=document.getElementById("studioBack");
+
+if(back){
+
+ back.addEventListener("click",()=>{
+
+ stopAnimation();
+
+ renderSimulation();
+
+ });
+
+}
+
+document.addEventListener("visibilitychange",()=>{
+
+ if(document.hidden&&playing){
+
+ stopAnimation();
+
+ renderSimulation();
+
+ }
+
+});
+
+function updateSettings(){
+
+ const model=el("slEquipment").value;
+
+ const mode=el("slOperationMode").value;
+
+ const control=el("slSettingsControl").value;
+
+ const support=el("slSupport").value;
+
+ el("slSettingsModel").textContent=modelName();
+
+ const battery=num("slBatteryMinutes");
+
+ const reserve=num("slBatteryReserve");
+
+ const session=num("slSessionMinutes");
+
+ const valid=pos(battery)&&pos(session)
+
+ &&nonneg(reserve)&&reserve<=90;
+
+ const useful=valid
+
+ ?battery*(1-reserve/100)
+
+ :NaN;
+
+ const remaining=valid
+
+ ?useful-session:NaN;
+
+ out("slBatteryUseful",useful," min",1);
+
+ out("slBatteryRemaining",remaining," min",1);
+
+ out("slBatteryConsumption",
+
+ valid?session/battery*100:NaN,"%",1);
+
+ out("slBatteryCount",
+
+ valid?Math.ceil(session/useful):NaN,"",0);
+
+ let batteryWarning="";
+
+ if(!valid){
+
+ batteryWarning=
+
+ "Informe a autonomia estimada ou medida "+
+ "para calcular a disponibilidade de bateria.";
+
+ }else if(remaining<0){
+
+ batteryWarning=
+
+ "A sessão excede a autonomia utilizável "+
+ "de uma bateria. Planeje alimentação "+
+ "adicional ou troca de bateria.";
+
+ }else{
+
+ batteryWarning=
+
+ "A sessão cabe na autonomia estimada "+
+ "com a reserva selecionada.";
+
+ }
+
+ el("slBatteryWarning").textContent=
+
+ batteryWarning;
+
+ const operationAdvice={
+
+ video:"Defina os pontos inicial e final, "+
+ "teste a velocidade e confirme o foco "+
+ "durante todo o percurso.",
+
+ timelapse:"Configure o intervalo, exposição, "+
+ "deslocamento e sincronização dos disparos. "+
+ "Utilize o modo Motorized Timelapse.",
+
+ loop:"Confirme a disponibilidade do modo loop, "+
+ "as pausas e a estabilidade durante "+
+ "as mudanças de direção.",
+
+ manual:"Posicione o equipamento lentamente "+
+ "e confirme os limites mecânicos antes "+
+ "de iniciar a gravação."
+
+ };
+
+ el("slOperationAdvice").textContent=
+
+ operationAdvice[mode];
+
+ let controlAdvice="";
+
+ if(control==="app"){
+
+ controlAdvice=
+
+ "Abra o aplicativo compatível, confirme "+
+ "a conexão com o equipamento e verifique "+
+ "os modos disponíveis na versão instalada.";
+
+ }else if(control==="remote"){
+
+ controlAdvice=
+
+ "Confirme a compatibilidade do controle "+
+ "remoto, o pareamento, a alimentação "+
+ "e o alcance antes da produção.";
+
+ if(model==="er1100"){
+
+ controlAdvice+=
+
+ " Para o ER1-100, confirme a compatibilidade "+
+ "do controle adquirido separadamente.";
+
+ }
+
+ if(model==="dl400"){
+
+ controlAdvice+=
+
+ " Controle remoto físico separado "+
+ "não confirmado para o DL400. "+
+ "Priorize o aplicativo compatível.";
+
+ }
+
+ }else{
+
+ controlAdvice=
+
+ "Confirme se o equipamento oferece "+
+ "comandos físicos para o modo desejado.";
+
+ }
+
+ el("slControlAdvice").textContent=
+
+ controlAdvice;
+
+ const supportAdvice={
+
+ single:"Verifique a capacidade do tripé, "+
+ "o centro de gravidade e o torque "+
+ "quando a câmera estiver nas extremidades. "+
+ "A carga nominal do slider não garante "+
+ "a estabilidade de um tripé central.",
+
+ double:"Nivele os dois apoios, confirme "+
+ "a capacidade de cada tripé e evite "+
+ "torções ou tensões no trilho.",
+
+ table:"Utilize uma superfície rígida, "+
+ "nivelada e suficientemente ampla. "+
+ "Mantenha o equipamento afastado das bordas.",
+
+ floor:"Confirme que a superfície está limpa, "+
+ "nivelada, sem obstáculos e sem irregularidades.",
+
+ other:"Verifique a capacidade estrutural, "+
+ "os pontos de fixação e a estabilidade "+
+ "durante todo o movimento."
+
+ };
+
+ let supportText=supportAdvice[support];
+
+ if(isDolly()&&(support==="single"||
+
+ support==="double")){
+
+ supportText+=
+
+ " Um dolly com rodas exige uma superfície "+
+ "de deslocamento adequada; o tripé "+
+ "não substitui essa superfície.";
+
+ }
+
+ el("slSupportAdvice").textContent=
+
+ supportText;
+
+ let sync="";
+
+ if(mode==="timelapse"){
+
+ sync=
+
+ "Confirme a compatibilidade do cabo disparador, "+
+ "da câmera e do controlador. "+
+ "Teste uma sequência curta antes da captura.";
+
+ if(model==="dl400"){
+
+ sync+=
+
+ " Verifique o cabo disparador específico "+
+ "para o DL400 e sua câmera.";
+
+ }
+
+ }else if(mode==="video"){
+
+ sync=
+
+ "Inicie a gravação antes do movimento "+
+ "e mantenha alguns segundos adicionais "+
+ "antes e depois da tomada.";
+
+ }else{
+
+ sync=
+
+ "Confirme se o modo selecionado "+
+ "exige disparo sincronizado.";
+
+ }
+
+ el("slSyncAdvice").textContent=sync;
+
+}
+
+el("slSettingsControl").addEventListener(
+
+ "change",()=>{
+
+ el("slControl").value=
+
+ el("slSettingsControl").value;
+
+ el("slControl").dispatchEvent(
+
+ new Event("change",{bubbles:true})
+
+ );
+
+ }
+
+);
+
+el("slControl").addEventListener("change",()=>{
+
+ el("slSettingsControl").value=
+
+ el("slControl").value;
+
+ updateSettings();
+
+});
+
+function resetEquipmentSettings(){
+
+ el("slSettingsControl").value=
+
+ el("slControl").value;
+
+ el("slBatteryMinutes").value="";
+
+ updateSettings();
+
+}
+
+el("slEquipment").addEventListener(
+
+ "change",resetEquipmentSettings
+
+);
+
+el("slRestoreEquipment").addEventListener(
+
+ "click",resetEquipmentSettings
+
+);
+
+el("slCopySetup").addEventListener("click",async()=>{
+
+ const m=getSimulation();
+
+ const control=el("slSettingsControl");
+
+ const mode=el("slOperationMode");
+
+ const support=el("slSupport");
+
+ const text=[
+
+ "STUDIO ASSISTANT",
+
+ "Slider & Dolly Assistant",
+
+ "",
+
+ "Equipamento: "+modelName(),
+
+ "Controle: "+
+
+ control.options[control.selectedIndex].text,
+
+ "Modo: "+
+
+ mode.options[mode.selectedIndex].text,
+
+ "Suporte: "+
+
+ support.options[support.selectedIndex].text,
+
+ "Peso total: "+
+
+ el("slTotalWeight").textContent,
+
+ "Utilização da carga: "+
+
+ el("slLoadPercent").textContent,
+
+ "Segurança: "+
+
+ el("slSafety").textContent,
+
+ "",
+
+ "MOVIMENTO SIMULADO",
+
+ "Origem: "+
+
+ el("slSimSource").options[
+
+ el("slSimSource").selectedIndex
+
+ ].text,
+
+ "Percurso por movimento: "+
+
+ fmt(m.valid?m.distance/10:NaN)+" cm",
+
+ "Duração total: "+
+
+ fmt(m.valid?m.duration:NaN)+" s",
+
+ "Velocidade planejada: "+
+
+ fmt(m.valid?m.speed:NaN)+" mm/s",
+
+ "",
+
+ "BATERIA",
+
+ "Autonomia utilizável: "+
+
+ el("slBatteryUseful").textContent,
+
+ "Tempo planejado: "+
+
+ fmt(num("slSessionMinutes"))+" min",
+
+ "",
+
+ "Checklist: "+
+
+ el("slChecklistCount").textContent,
+
+ "",
+
+ "Planejamento teórico. Confirme os limites "+
+ "e a compatibilidade do equipamento."
+
+ ].join("\n");
+
+ try{
+
+ if(!navigator.clipboard||
+
+ !navigator.clipboard.writeText){
+
+ throw new Error("Clipboard indisponível");
+
+ }
+
+ await navigator.clipboard.writeText(text);
+
+ el("slCopyStatus").textContent=
+
+ "Plano de operação copiado.";
+
+ }catch(error){
+
+ const area=document.createElement("textarea");
+
+ area.value=text;
+
+ area.readOnly=true;
+
+ area.style.width="100%";
+
+ area.style.minHeight="180px";
+
+ area.style.marginTop="12px";
+
+ area.style.background="#171a1f";
+
+ area.style.color="#ffffff";
+
+ const previous=document.getElementById(
+
+ "slCopyFallback"
+
+ );
+
+ if(previous) previous.remove();
+
+ area.id="slCopyFallback";
+
+ el("slCopyStatus").after(area);
+
+ area.focus();
+
+ area.select();
+
+ el("slCopyStatus").textContent=
+
+ "Selecione e copie o texto abaixo manualmente.";
+
+ }
+
+});
+
+const checklistGroups=[
+
+ {
+
+ title:"01 · Preparação do equipamento",
+
+ items:[
+
+ "Conferir o modelo e as especificações",
+
+ "Carregar as baterias",
+
+ "Verificar cabos e conectores",
+
+ "Conferir o controle remoto ou aplicativo",
+
+ "Limpar trilho, rodas e superfície",
+
+ "Verificar parafusos e fixações"
+
+ ]
+
+ },
+
+ {
+
+ title:"02 · Montagem e segurança",
+
+ items:[
+
+ "Calcular o peso total transportado",
+
+ "Confirmar o limite de carga",
+
+ "Verificar a capacidade dos suportes",
+
+ "Nivelar e estabilizar o equipamento",
+
+ "Fixar câmera, lente e acessórios",
+
+ "Verificar espaço livre em todo o percurso"
+
+ ]
+
+ },
+
+ {
+
+ title:"03 · Configuração da câmera",
+
+ items:[
+
+ "Definir resolução e frame rate",
+
+ "Configurar velocidade do obturador",
+
+ "Ajustar abertura e ISO",
+
+ "Definir balanço de branco",
+
+ "Configurar foco e estabilização",
+
+ "Conferir espaço disponível no cartão"
+
+ ]
+
+ },
+
+ {
+
+ title:"04 · Planejamento do movimento",
+
+ items:[
+
+ "Definir pontos inicial e final",
+
+ "Confirmar percurso útil",
+
+ "Definir velocidade e duração",
+
+ "Conferir rampas e limites do motor",
+
+ "Verificar enquadramento durante o percurso",
+
+ "Executar um movimento de teste"
+
+ ]
+
+ },
+
+ {
+
+ title:"05 · Execução e encerramento",
+
+ items:[
+
+ "Confirmar sincronização quando necessária",
+
+ "Iniciar gravação ou sequência de disparos",
+
+ "Monitorar movimento e estabilidade",
+
+ "Conferir o resultado da captura",
+
+ "Realizar backup dos arquivos",
+
+ "Desligar e guardar o equipamento"
+
+ ]
+
+ }
+
+];
+
+const checklistContainer=
+
+ el("slChecklistItems");
+
+let itemIndex=0;
+
+checklistGroups.forEach(group=>{
+
+ const section=document.createElement("div");
+
+ section.style.marginTop="20px";
+
+ const heading=document.createElement("h3");
+
+ heading.textContent=group.title;
+
+ heading.style.fontSize="14px";
+
+ heading.style.color="#9cb9d8";
+
+ heading.style.margin="0 0 10px";
+
+ section.appendChild(heading);
+
+ group.items.forEach(item=>{
+
+ const label=document.createElement("label");
+
+ label.style.display="flex";
+
+ label.style.alignItems="center";
+
+ label.style.gap="12px";
+
+ label.style.padding="12px 8px";
+
+ label.style.margin="0";
+
+ label.style.borderBottom=
+
+ "1px solid #343d49";
+
+ label.style.cursor="pointer";
+
+ const checkbox=document.createElement("input");
+
+ checkbox.type="checkbox";
+
+ checkbox.id="slCheck"+itemIndex++;
+
+ checkbox.className="slCheckItem";
+
+ checkbox.style.width="20px";
+
+ checkbox.style.height="20px";
+
+ checkbox.style.flexShrink="0";
+
+ checkbox.style.accentColor="#65d6d0";
+
+ const text=document.createElement("span");
+
+ text.textContent=item;
+
+ text.style.lineHeight="1.4";
+
+ label.appendChild(checkbox);
+
+ label.appendChild(text);
+
+ section.appendChild(label);
+
+ });
+
+ checklistContainer.appendChild(section);
+
+});
+
+function updateChecklist(){
+
+ const boxes=Array.from(
+
+ checklistContainer.querySelectorAll(
+
+ ".slCheckItem"
+
+ )
+
+ );
+
+ const checked=boxes.filter(
+
+ box=>box.checked
+
+ ).length;
+
+ const total=boxes.length;
+
+ const percentage=total
+
+ ?checked/total*100:0;
+
+ el("slChecklistCount").textContent=
+
+ checked+" de "+total;
+
+ el("slChecklistBar").style.width=
+
+ percentage+"%";
+
+ boxes.forEach(box=>{
+
+ const text=box.nextElementSibling;
+
+ text.style.color=
+
+ box.checked?"#65d6d0":"#c9cdd4";
+
+ text.style.textDecoration=
+
+ box.checked?"line-through":"none";
+
+ });
+
+ el("slChecklistStatus").textContent=
+
+ checked===0
+
+ ?"Preparação ainda não iniciada."
+
+ :checked===total
+
+ ?"Checklist concluído. Todas as etapas marcadas."
+
+ :"Preparação em andamento · "+
+
+ fmt(percentage,0)+"% concluído.";
+
+}
+
+checklistContainer.addEventListener(
+
+ "change",updateChecklist
+
+);
+
+el("slClearChecklist").addEventListener(
+
+ "click",()=>{
+
+ checklistContainer.querySelectorAll(
+
+ ".slCheckItem"
+
+ ).forEach(box=>{
+
+ box.checked=false;
+
+ });
+
+ updateChecklist();
+
+ }
+
+);
+
+function handleUpdate(event){
+
+ const id=event.target.id||"";
+
+ if(id==="slSimProgress"||
+
+ id==="slSimPlayback"||
+
+ id==="slSimSource"||
+
+ id.startsWith("slCheck")) return;
+
+ if(!final.contains(event.target)){
+
+ stopAnimation();
+
+ elapsed=0;
+
+ renderSimulation();
+
+ }
+
+ updateSettings();
+
+}
+
+panel.addEventListener("input",handleUpdate);
+
+panel.addEventListener("change",handleUpdate);
+
+el("slRestoreEquipment").addEventListener(
+
+ "click",()=>{
+
+ stopAnimation();
+
+ elapsed=0;
+
+ renderSimulation();
+
+ updateSettings();
+
+ }
+
+);
+
+el("slSettingsControl").value=
+
+ el("slControl").value;
+
+renderSimulation();
+
+updateSettings();
+
+updateChecklist();
+
+})();
+</script>
