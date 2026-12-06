@@ -13352,3 +13352,3858 @@ update();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+
+const nav=document.getElementById('studioNav');
+
+if(!home||!nav)return;
+
+if(document.getElementById('studioCinema'))return;
+
+const modules=home.querySelector('.studioModules');
+
+if(!modules)return;
+
+const color='#e78b8b';
+
+const tile=document.createElement('button');
+
+tile.id='openCinema';
+
+tile.className='studioTile';
+
+tile.innerHTML=`
+
+<svg viewBox="0 0 64 64"
+style="width:52px;height:52px"
+fill="none"
+stroke="${color}"
+stroke-width="2.5">
+
+<rect x="10" y="24"
+width="44" height="30" rx="4"/>
+
+<path d="M10 24 L7 13 L50 3 L53 14 Z"/>
+
+<path d="M19 10 L27 20 M34 7 L42 17"/>
+
+<path d="M10 34 H54"/>
+
+<path d="M28 39 L39 44 L28 49 Z"/>
+
+</svg>
+
+<strong style="color:${color}">
+
+Cinema Calculator
+
+</strong>
+
+<small>
+
+Cinematografia e produção de vídeo
+
+</small>
+
+`;
+
+modules.appendChild(tile);
+
+const cinema=document.createElement('div');
+
+cinema.id='studioCinema';
+
+cinema.hidden=true;
+
+document.body.appendChild(cinema);
+
+const style=document.createElement('style');
+
+style.textContent=`
+
+#studioCinema{
+
+max-width:800px;
+margin:auto;
+padding:16px;
+color:#e5e5e5;
+
+}
+
+#studioCinema[hidden],
+#studioCinema [hidden]{
+
+display:none!important;
+
+}
+
+#studioCinema h1,
+#studioCinema h2{
+
+color:#e78b8b;
+
+}
+
+#studioCinema h3{
+
+color:#ddd;
+margin-top:22px;
+
+}
+
+#studioCinema section{
+
+background:#22262c;
+border:1px solid #393e46;
+border-radius:16px;
+padding:18px;
+margin:16px 0;
+
+}
+
+#studioCinema label{
+
+display:block;
+margin:15px 0 7px;
+font-size:13px;
+color:#ccc;
+
+}
+
+#studioCinema select,
+#studioCinema input[type=number]{
+
+width:100%;
+box-sizing:border-box;
+padding:12px;
+border:1px solid #484d55;
+border-radius:9px;
+background:#171a1e;
+color:#eee;
+font-size:16px;
+
+}
+
+#studioCinema p{
+
+font-size:13px;
+line-height:1.65;
+
+}
+
+#studioCinema .ciResult{
+
+background:#292e34;
+border-radius:12px;
+padding:15px;
+margin-top:16px;
+
+}
+
+#studioCinema .ciResult strong{
+
+color:#e78b8b;
+
+}
+
+#studioCinema .ciBig{
+
+font-size:27px;
+font-weight:bold;
+color:#e78b8b;
+margin:8px 0;
+
+}
+
+#studioCinema .ciWarning{
+
+color:#efbd70;
+font-size:12px;
+
+}
+
+#studioCinema .ciGrid{
+
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+
+}
+
+#studioCinema .ciGrid>div{
+
+background:#292e34;
+border-radius:12px;
+padding:14px;
+
+}
+
+#studioCinema .ciGrid small{
+
+color:#aaa;
+font-size:11px;
+
+}
+
+#studioCinema svg{
+
+display:block;
+width:100%;
+height:auto;
+background:#191d22;
+border-radius:12px;
+margin:14px 0;
+
+}
+
+#studioCinema .ciCheck{
+
+display:flex;
+align-items:center;
+gap:10px;
+margin:12px 0;
+
+}
+
+#studioCinema .ciCheck input{
+
+width:18px;
+height:18px;
+flex-shrink:0;
+
+}
+
+#studioCinema button.ciButton{
+
+width:100%;
+padding:12px;
+background:#e78b8b;
+color:#191d22;
+border:0;
+border-radius:9px;
+font-weight:bold;
+margin-top:12px;
+
+}
+
+`;
+
+document.head.appendChild(style);
+
+cinema.innerHTML=`
+
+<h1>Cinema Calculator</h1>
+
+<p>
+
+Planejamento cinematográfico,
+exposição, movimento, composição,
+cor e produção audiovisual.
+
+</p>
+
+<section>
+
+<h2>01 · Equipment</h2>
+
+<label>Equipamento</label>
+
+<select id="ciCamera">
+
+<option value="canon">Canon EOS</option>
+
+<option value="mirrorless">Mirrorless / DSLR</option>
+
+<option value="pocket">DJI Osmo Pocket</option>
+
+<option value="action5">DJI Osmo Action 5 Pro</option>
+
+<option value="action6">DJI Osmo Action 6</option>
+
+<option value="nano">DJI Osmo Nano</option>
+
+<option value="360">DJI Osmo 360</option>
+
+<option value="drone">DJI Drone</option>
+
+<option value="phone">Smartphone</option>
+
+</select>
+
+<div class="ciResult">
+
+<strong id="ciCameraName"></strong>
+
+<p id="ciCameraAdvice"></p>
+
+</div>
+
+<label>Tipo de produção</label>
+
+<select id="ciProduction">
+
+<option value="cinema">Cinema / Curta-metragem</option>
+
+<option value="travel">Viagem cinematográfica</option>
+
+<option value="street">Cinematografia de rua</option>
+
+<option value="documentary">Documentário</option>
+
+<option value="interview">Entrevista</option>
+
+<option value="studio">Estúdio / Self tape</option>
+
+<option value="nature">Natureza</option>
+
+<option value="wildlife">Vida selvagem</option>
+
+<option value="sport">Esporte</option>
+
+<option value="bike">Ciclismo / POV</option>
+
+<option value="food">Gastronomia</option>
+
+<option value="product">Produto</option>
+
+<option value="architecture">Arquitetura</option>
+
+<option value="music">Videoclipe</option>
+
+<option value="night">Cinema noturno</option>
+
+<option value="aerial">Cinema aéreo</option>
+
+</select>
+
+<label>Condição de iluminação</label>
+
+<select id="ciLight">
+
+<option value="sun">Sol direto</option>
+
+<option value="cloud">Nublado</option>
+
+<option value="shade">Sombra</option>
+
+<option value="gold">Golden Hour</option>
+
+<option value="blue">Blue Hour</option>
+
+<option value="indoor">Interior iluminado</option>
+
+<option value="tungsten">Tungstênio</option>
+
+<option value="low">Pouca luz</option>
+
+<option value="night">Noite</option>
+
+</select>
+
+<label>Suporte</label>
+
+<select id="ciSupport">
+
+<option value="hand">Mão livre</option>
+
+<option value="tripod">Tripé</option>
+
+<option value="gimbal">Gimbal</option>
+
+<option value="slider">Slider</option>
+
+<option value="dolly">Dolly motorizado</option>
+
+<option value="body">Peitoral / POV</option>
+
+<option value="bike">Montagem na bicicleta</option>
+
+<option value="pole">Monopé / Bastão</option>
+
+<option value="drone">Drone</option>
+
+</select>
+
+<label>Frequência elétrica do local</label>
+
+<select id="ciFrequency">
+
+<option value="50">50 Hz</option>
+
+<option value="60">60 Hz</option>
+
+</select>
+
+<p>
+
+Referência: Reino Unido, Portugal
+e África do Sul utilizam 50 Hz.
+Brasil e Estados Unidos utilizam 60 Hz.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>02 · Cinematic Settings</h2>
+
+<label>FPS de captura</label>
+
+<select id="ciFPS">
+
+<option value="23.976">23.976</option>
+
+<option value="24" selected>24</option>
+
+<option value="25">25</option>
+
+<option value="29.97">29.97</option>
+
+<option value="30">30</option>
+
+<option value="50">50</option>
+
+<option value="59.94">59.94</option>
+
+<option value="60">60</option>
+
+<option value="100">100</option>
+
+<option value="119.88">119.88</option>
+
+<option value="120">120</option>
+
+<option value="240">240</option>
+
+</select>
+
+<label>Shutter angle</label>
+
+<select id="ciAngle">
+
+<option value="45">45°</option>
+
+<option value="90">90°</option>
+
+<option value="144">144°</option>
+
+<option value="172.8">172.8°</option>
+
+<option value="180" selected>180°</option>
+
+<option value="216">216°</option>
+
+<option value="270">270°</option>
+
+<option value="360">360°</option>
+
+</select>
+
+<label>Prioridade de movimento</label>
+
+<select id="ciMotionPriority">
+
+<option value="cinema">Motion blur cinematográfico</option>
+
+<option value="balanced">Equilíbrio entre nitidez e movimento</option>
+
+<option value="sharp">Movimento mais definido</option>
+
+<option value="stabilization">Priorizar estabilização eletrônica</option>
+
+</select>
+
+<label>Iluminação artificial presente?</label>
+
+<select id="ciArtificial">
+
+<option value="no">Não</option>
+
+<option value="yes">Sim</option>
+
+</select>
+
+<label>Compensação de flicker</label>
+
+<select id="ciFlicker">
+
+<option value="yes">Sugerir obturador compatível</option>
+
+<option value="no">Manter shutter angle teórico</option>
+
+</select>
+
+<div class="ciGrid" style="margin-top:18px">
+
+<div>
+
+<small>Obturador teórico</small>
+
+<div class="ciBig" id="ciTheoretical"></div>
+
+</div>
+
+<div>
+
+<small>Obturador sugerido</small>
+
+<div class="ciBig" id="ciShutter"></div>
+
+</div>
+
+<div>
+
+<small>Shutter angle efetivo</small>
+
+<div class="ciBig" id="ciEffectiveAngle"></div>
+
+</div>
+
+<div>
+
+<small>Exposição por frame</small>
+
+<div class="ciBig" id="ciExposureMs"></div>
+
+</div>
+
+</div>
+
+<p class="ciWarning" id="ciShutterWarning"></p>
+
+<svg id="ciShutterDiagram"
+viewBox="0 0 340 180"></svg>
+
+<div class="ciResult">
+
+<p>Resolução: <strong id="ciResolution"></strong></p>
+
+<p>Abertura: <strong id="ciApertureAdvice"></strong></p>
+
+<p>ISO: <strong id="ciISOAdvice"></strong></p>
+
+<p>EV: <strong id="ciEVAdvice"></strong></p>
+
+<p>White Balance: <strong id="ciWB"></strong></p>
+
+<p>Estabilização: <strong id="ciStabilization"></strong></p>
+
+<p>FOV: <strong id="ciFOV"></strong></p>
+
+<p>Textura: <strong id="ciTexture"></strong></p>
+
+<p>Redução de ruído: <strong id="ciNoise"></strong></p>
+
+</div>
+
+<p class="ciWarning" id="ciModeWarning"></p>
+
+</section>
+
+<section>
+
+<h2>03 · Slow Motion Calculator</h2>
+
+<label>FPS da timeline</label>
+
+<select id="ciTimeline">
+
+<option value="23.976">23.976</option>
+
+<option value="24" selected>24</option>
+
+<option value="25">25</option>
+
+<option value="29.97">29.97</option>
+
+<option value="30">30</option>
+
+<option value="50">50</option>
+
+<option value="59.94">59.94</option>
+
+<option value="60">60</option>
+
+</select>
+
+<label>Duração da gravação original · segundos</label>
+
+<input id="ciDuration"
+type="number"
+min="0.1"
+step="0.1"
+value="10">
+
+<div class="ciGrid" style="margin-top:16px">
+
+<div>
+
+<small>Velocidade na edição</small>
+
+<div class="ciBig" id="ciPlayback"></div>
+
+</div>
+
+<div>
+
+<small>Fator de duração</small>
+
+<div class="ciBig" id="ciSlowFactor"></div>
+
+</div>
+
+<div>
+
+<small>Duração final</small>
+
+<div class="ciBig" id="ciFinalDuration"></div>
+
+</div>
+
+<div>
+
+<small>Frames capturados</small>
+
+<div class="ciBig" id="ciFrameCount"></div>
+
+</div>
+
+</div>
+
+<svg id="ciSlowDiagram"
+viewBox="0 0 340 150"></svg>
+
+<p id="ciSlowAdvice"></p>
+
+<p class="ciWarning">
+
+O cálculo pressupõe conformar todos
+os frames à frequência da timeline.
+Não representa a simples exportação
+do vídeo em outro FPS.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>04 · Exposure & ND Filters</h2>
+
+<p>
+
+Calcule a densidade necessária
+para preservar o obturador escolhido.
+
+</p>
+
+<label>
+
+Obturador medido sem filtro,
+mantendo abertura e ISO · 1/x
+
+</label>
+
+<input id="ciBaseShutter"
+type="number"
+min="1"
+value="1000">
+
+<label>Filtro disponível</label>
+
+<select id="ciND">
+
+<option value="1">Sem filtro</option>
+
+<option value="2">ND2 · 1 stop</option>
+
+<option value="4">ND4 · 2 stops</option>
+
+<option value="8">ND8 · 3 stops</option>
+
+<option value="16">ND16 · 4 stops</option>
+
+<option value="32" selected>ND32 · 5 stops</option>
+
+<option value="64">ND64 · 6 stops</option>
+
+<option value="128">ND128 · 7 stops</option>
+
+<option value="256">ND256 · 8 stops</option>
+
+<option value="512">ND512 · 9 stops</option>
+
+<option value="1000">ND1000 · aproximadamente 10 stops</option>
+
+</select>
+
+<div class="ciGrid" style="margin-top:16px">
+
+<div>
+
+<small>Stops necessários</small>
+
+<div class="ciBig" id="ciStops"></div>
+
+</div>
+
+<div>
+
+<small>Filtro mais próximo</small>
+
+<div class="ciBig" id="ciNDRecommended"></div>
+
+</div>
+
+</div>
+
+<div class="ciResult">
+
+<p>Obturador com filtro disponível:
+
+<strong id="ciActualShutter"></strong></p>
+
+<p>Diferença de exposição:
+
+<strong id="ciNDDifference"></strong></p>
+
+</div>
+
+<p id="ciNDAdvice"></p>
+
+<p class="ciWarning" id="ciNDWarning"></p>
+
+<h3>Compensação de exposição</h3>
+
+<p>
+
+Calcule o ISO equivalente ao alterar
+a abertura e o obturador, mantendo
+a mesma iluminação.
+
+</p>
+
+<label>ISO original</label>
+
+<input id="ciOriginalISO"
+type="number"
+min="1"
+value="100">
+
+<label>Abertura original · f/</label>
+
+<input id="ciOriginalAp"
+type="number"
+min="0.5"
+step="0.1"
+value="2.8">
+
+<label>Nova abertura · f/</label>
+
+<input id="ciNewAp"
+type="number"
+min="0.5"
+step="0.1"
+value="4">
+
+<label>Obturador original · 1/x</label>
+
+<input id="ciOriginalShutter"
+type="number"
+min="1"
+value="50">
+
+<div class="ciResult">
+
+<p>ISO equivalente:
+
+<strong id="ciEquivalentISO"></strong></p>
+
+<p>Variação necessária:
+
+<strong id="ciExposureDifference"></strong></p>
+
+</div>
+
+<p class="ciWarning">
+
+Cálculo teórico sem mudança de filtro.
+Câmeras com abertura fixa não permitem
+ajustar fisicamente o diafragma.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>05 · Camera Movement</h2>
+
+<label>Movimento cinematográfico</label>
+
+<select id="ciMovement">
+
+<option value="static">Static Shot</option>
+
+<option value="pan">Pan</option>
+
+<option value="tilt">Tilt</option>
+
+<option value="in">Dolly In / Push In</option>
+
+<option value="out">Dolly Out / Pull Out</option>
+
+<option value="track">Tracking Shot</option>
+
+<option value="orbit">Orbit</option>
+
+<option value="reveal">Reveal</option>
+
+<option value="parallax">Parallax</option>
+
+<option value="pedestal">Pedestal</option>
+
+<option value="crane">Crane / Jib</option>
+
+<option value="pov">POV</option>
+
+<option value="follow">Follow Shot</option>
+
+<option value="whip">Whip Pan</option>
+
+<option value="dollyzoom">Dolly Zoom</option>
+
+</select>
+
+<div class="ciResult">
+
+<strong id="ciMovementName"></strong>
+
+<p id="ciMovementDescription"></p>
+
+<p id="ciMovementSupport"></p>
+
+</div>
+
+<label>Duração do movimento · segundos</label>
+
+<input id="ciMoveDuration"
+type="number"
+min="0.1"
+step="0.1"
+value="8">
+
+<label>Deslocamento linear · metros</label>
+
+<input id="ciMoveDistance"
+type="number"
+min="0"
+step="0.01"
+value="1">
+
+<label>Amplitude de rotação · graus</label>
+
+<input id="ciMoveAngle"
+type="number"
+min="0"
+step="1"
+value="90">
+
+<label>Raio da órbita · metros</label>
+
+<input id="ciOrbitRadius"
+type="number"
+min="0.01"
+step="0.01"
+value="2">
+
+<div class="ciGrid" style="margin-top:16px">
+
+<div>
+
+<small>Velocidade linear média</small>
+
+<div class="ciBig" id="ciLinearSpeed"></div>
+
+</div>
+
+<div>
+
+<small>Velocidade angular média</small>
+
+<div class="ciBig" id="ciAngularSpeed"></div>
+
+</div>
+
+</div>
+
+<div class="ciResult">
+
+<p>Distância percorrida na órbita:
+
+<strong id="ciOrbitDistance"></strong></p>
+
+<p>Velocidade orbital:
+
+<strong id="ciOrbitSpeed"></strong></p>
+
+<p>Frames durante o movimento:
+
+<strong id="ciMoveFrames"></strong></p>
+
+</div>
+
+<svg id="ciMovementDiagram"
+viewBox="0 0 340 240"></svg>
+
+<p id="ciMovementAdvice"></p>
+
+<p class="ciWarning" id="ciMovementWarning"></p>
+
+<h3>Dolly Zoom Calculator</h3>
+
+<p>
+
+Estime a distância focal necessária
+para preservar o tamanho do sujeito
+enquanto a câmera se desloca.
+
+</p>
+
+<label>Distância inicial ao sujeito · metros</label>
+
+<input id="ciDollyStart"
+type="number"
+min="0.1"
+step="0.1"
+value="2">
+
+<label>Distância final ao sujeito · metros</label>
+
+<input id="ciDollyEnd"
+type="number"
+min="0.1"
+step="0.1"
+value="4">
+
+<label>Distância focal inicial · mm</label>
+
+<input id="ciDollyLens"
+type="number"
+min="1"
+value="35">
+
+<div class="ciResult">
+
+<p>Distância focal final aproximada:</p>
+
+<div class="ciBig" id="ciDollyResult"></div>
+
+<p id="ciDollyAdvice"></p>
+
+</div>
+
+<p class="ciWarning">
+
+Estimativa baseada no modelo de lente
+delgada. O resultado real depende
+do foco, da lente e da distância
+ao plano principal óptico.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>06 · Color Science & LUTs</h2>
+
+<label>Perfil de gravação</label>
+
+<select id="ciProfile">
+
+<option value="auto">Recomendação por equipamento</option>
+
+<option value="normal">Normal / Standard</option>
+
+<option value="dlogm">DJI D-Log M</option>
+
+<option value="dlog">DJI D-Log</option>
+
+<option value="clog">Canon Log</option>
+
+<option value="hlg">HLG</option>
+
+<option value="otherlog">Outro perfil Log</option>
+
+</select>
+
+<label>Profundidade de cor disponível</label>
+
+<select id="ciBitDepth">
+
+<option value="8">8-bit</option>
+
+<option value="10" selected>10-bit</option>
+
+<option value="12">12-bit ou superior</option>
+
+</select>
+
+<label>Estilo visual</label>
+
+<select id="ciLook">
+
+<option value="natural">Natural</option>
+
+<option value="cinema">Cinema clássico</option>
+
+<option value="warm">Quente / Golden</option>
+
+<option value="cool">Frio / Blue</option>
+
+<option value="teal">Teal & Orange</option>
+
+<option value="mono">Preto e branco</option>
+
+<option value="documentary">Documental</option>
+
+<option value="soft">Suave / Pastel</option>
+
+</select>
+
+<label>Ambiente de edição</label>
+
+<select id="ciEditing">
+
+<option value="rec709">SDR · Rec.709</option>
+
+<option value="managed">Color Management</option>
+
+<option value="hdr">HDR</option>
+
+</select>
+
+<div class="ciResult">
+
+<p>Perfil:
+
+<strong id="ciProfileResult"></strong></p>
+
+<p>Transformação técnica:
+
+<strong id="ciTechnicalLUT"></strong></p>
+
+<p>Estilo criativo:
+
+<strong id="ciCreativeLUT"></strong></p>
+
+</div>
+
+<p id="ciColorAdvice"></p>
+
+<p class="ciWarning" id="ciColorWarning"></p>
+
+<h3>Fluxo de correção de cor</h3>
+
+<svg viewBox="0 0 340 340">
+
+<g font-size="12"
+text-anchor="middle">
+
+<rect x="45" y="12"
+width="250" height="44" rx="8"
+fill="#303640"/>
+
+<text x="170" y="39" fill="#eee">
+
+1 · Material original
+
+</text>
+
+<path d="M170 56 V72"
+stroke="#e78b8b" stroke-width="2"/>
+
+<rect x="45" y="72"
+width="250" height="44" rx="8"
+fill="#303640"/>
+
+<text x="170" y="99" fill="#eee">
+
+2 · Exposição e White Balance
+
+</text>
+
+<path d="M170 116 V132"
+stroke="#e78b8b" stroke-width="2"/>
+
+<rect x="45" y="132"
+width="250" height="44" rx="8"
+fill="#303640"/>
+
+<text x="170" y="159" fill="#eee">
+
+3 · Transformação de cor
+
+</text>
+
+<path d="M170 176 V192"
+stroke="#e78b8b" stroke-width="2"/>
+
+<rect x="45" y="192"
+width="250" height="44" rx="8"
+fill="#303640"/>
+
+<text x="170" y="219" fill="#eee">
+
+4 · Ajustes criativos
+
+</text>
+
+<path d="M170 236 V252"
+stroke="#e78b8b" stroke-width="2"/>
+
+<rect x="45" y="252"
+width="250" height="44" rx="8"
+fill="#e78b8b"/>
+
+<text x="170" y="279" fill="#191d22">
+
+5 · Exportação
+
+</text>
+
+<text x="170" y="322"
+fill="#aaa" font-size="10">
+
+Fluxo ilustrativo · depende do editor
+
+</text>
+
+</g>
+
+</svg>
+
+<p>
+
+Não aplique automaticamente uma LUT
+de D-Log em material D-Log M.
+A transformação deve corresponder
+ao perfil de origem e ao espaço
+de cor de destino.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>07 · Cinematic Framing</h2>
+
+<label>Formato final</label>
+
+<select id="ciAspect">
+
+<option value="169">16:9 · YouTube / TV</option>
+
+<option value="239">2.39:1 · Cinema Scope</option>
+
+<option value="185">1.85:1 · Cinema</option>
+
+<option value="916">9:16 · Reels / Shorts</option>
+
+<option value="11">1:1 · Quadrado</option>
+
+<option value="45">4:5 · Redes sociais</option>
+
+<option value="43">4:3 · Clássico</option>
+
+<option value="21">2:1 · Univisium</option>
+
+</select>
+
+<label>Orientação da gravação</label>
+
+<select id="ciOrientation">
+
+<option value="horizontal">Horizontal</option>
+
+<option value="vertical">Vertical</option>
+
+</select>
+
+<label>Resolução original</label>
+
+<select id="ciSourceResolution">
+
+<option value="3840x2160">UHD 4K · 3840 × 2160</option>
+
+<option value="4096x2160">DCI 4K · 4096 × 2160</option>
+
+<option value="1920x1080">Full HD · 1920 × 1080</option>
+
+<option value="2720x1530">2.7K · 2720 × 1530</option>
+
+<option value="5760x3240">5.7K · 5760 × 3240</option>
+
+<option value="7680x4320">UHD 8K · 7680 × 4320</option>
+
+<option value="custom">Resolução personalizada</option>
+
+</select>
+
+<div id="ciCustomResolution" hidden>
+
+<label>Largura original · pixels</label>
+
+<input id="ciSourceW"
+type="number"
+min="2"
+value="3840">
+
+<label>Altura original · pixels</label>
+
+<input id="ciSourceH"
+type="number"
+min="2"
+value="2160">
+
+</div>
+
+<label>Guia de composição</label>
+
+<select id="ciComposition">
+
+<option value="thirds">Regra dos terços</option>
+
+<option value="center">Composição central</option>
+
+<option value="diagonal">Diagonais</option>
+
+<option value="none">Sem guia</option>
+
+</select>
+
+<svg id="ciFrameDiagram"
+viewBox="0 0 340 300"></svg>
+
+<div class="ciResult">
+
+<p>Resolução após recorte central:</p>
+
+<div class="ciBig" id="ciCropResolution"></div>
+
+<p>Área original preservada:
+
+<strong id="ciCropPercent"></strong></p>
+
+<p>Área descartada:
+
+<strong id="ciCropLoss"></strong></p>
+
+</div>
+
+<p id="ciFrameAdvice"></p>
+
+<p class="ciWarning">
+
+O cálculo não inclui crop adicional
+por estabilização, zoom digital
+ou reenquadramento de vídeo 360.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>08 · Audio Assistant</h2>
+
+<label>Fonte de áudio</label>
+
+<select id="ciAudio">
+
+<option value="internal">Microfone interno</option>
+
+<option value="wireless">Microfone sem fio</option>
+
+<option value="lav">Lavalier / Lapela</option>
+
+<option value="shotgun">Shotgun / Boom</option>
+
+<option value="recorder">Gravador externo</option>
+
+<option value="music">Trilha musical / Sem áudio direto</option>
+
+</select>
+
+<label>Ambiente</label>
+
+<select id="ciAudioEnvironment">
+
+<option value="studio">Estúdio silencioso</option>
+
+<option value="room">Interior com reverberação</option>
+
+<option value="street">Rua / Trânsito</option>
+
+<option value="wind">Exterior com vento</option>
+
+<option value="nature">Natureza</option>
+
+<option value="music">Música / Canto</option>
+
+</select>
+
+<label>Pico medido na gravação · dBFS</label>
+
+<input id="ciAudioPeak"
+type="number"
+min="-90"
+max="0"
+step="1"
+value="-12">
+
+<label>Pico desejado · dBFS</label>
+
+<input id="ciAudioTarget"
+type="number"
+min="-30"
+max="-1"
+step="1"
+value="-12">
+
+<div class="ciResult">
+
+<p>Ajuste de ganho estimado:
+
+<strong id="ciAudioGain"></strong></p>
+
+<p>Margem até clipping:
+
+<strong id="ciAudioHeadroom"></strong></p>
+
+<p>Sample rate:
+
+<strong>48 kHz, quando disponível</strong></p>
+
+<p>Profundidade:
+
+<strong>24-bit ou 32-bit float, se suportado</strong></p>
+
+</div>
+
+<svg id="ciAudioMeter"
+viewBox="0 0 340 100"></svg>
+
+<p id="ciAudioAdvice"></p>
+
+<p class="ciWarning" id="ciAudioWarning"></p>
+
+<h3>Sincronização de áudio</h3>
+
+<label>Deslocamento medido · frames da timeline</label>
+
+<input id="ciSyncFrames"
+type="number"
+step="0.1"
+value="0">
+
+<div class="ciResult">
+
+<p>Deslocamento temporal:
+
+<strong id="ciSyncTime"></strong></p>
+
+</div>
+
+<p>
+
+Valores positivos indicam atraso
+do áudio em relação à imagem.
+Valores negativos indicam adiantamento.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>09 · Recording & Storage</h2>
+
+<label>Bitrate médio de vídeo · Mbps</label>
+
+<input id="ciBitrate"
+type="number"
+min="0.1"
+step="0.1"
+value="100">
+
+<label>Tempo total de gravação · minutos</label>
+
+<input id="ciRecordingMinutes"
+type="number"
+min="0.1"
+step="0.1"
+value="60">
+
+<label>Espaço disponível · GB</label>
+
+<input id="ciAvailableStorage"
+type="number"
+min="0.1"
+step="0.1"
+value="128">
+
+<label>Margem de segurança · %</label>
+
+<input id="ciStorageMargin"
+type="number"
+min="0"
+max="90"
+value="20">
+
+<div class="ciGrid" style="margin-top:16px">
+
+<div>
+
+<small>Espaço estimado</small>
+
+<div class="ciBig" id="ciStorageResult"></div>
+
+</div>
+
+<div>
+
+<small>Espaço com margem</small>
+
+<div class="ciBig" id="ciStorageRequired"></div>
+
+</div>
+
+</div>
+
+<div class="ciResult">
+
+<p>Tempo disponível com margem:
+
+<strong id="ciAvailableTime"></strong></p>
+
+<p>Taxa média de gravação:
+
+<strong id="ciWriteSpeed"></strong></p>
+
+</div>
+
+<p class="ciWarning" id="ciStorageWarning"></p>
+
+<p>
+
+Estimativa baseada no bitrate médio.
+Áudio, metadados, variações do codec
+e arquivos auxiliares podem aumentar
+o espaço efetivamente utilizado.
+
+</p>
+
+</section>
+
+<section>
+
+<h2>10 · Shooting Plan</h2>
+
+<div class="ciResult">
+
+<strong id="ciPlanTitle"></strong>
+
+<p id="ciPlanAdvice"></p>
+
+</div>
+
+<h3>Sequência de planos</h3>
+
+<div id="ciShotList"></div>
+
+<h3>Checklist cinematográfico</h3>
+
+<div id="ciChecklist"></div>
+
+<button class="ciButton" id="ciResetChecklist">
+
+Limpar checklist
+
+</button>
+
+</section>
+
+<p style="text-align:center;color:#888;font-size:11px">
+
+Studio Assistant · Cinema Calculator
+
+<br>
+
+Beta Edition · Early Access
+
+</p>
+
+`;
+
+const el=id=>document.getElementById(id);
+
+function put(id,value){
+
+const node=el(id);
+
+if(node)node.textContent=value;
+
+}
+
+function val(id){
+
+return el(id).value;
+
+}
+
+function num(id){
+
+const node=el(id);
+
+if(!node||node.value.trim()==='')return NaN;
+
+return Number(node.value);
+
+}
+
+function fmt(n,d=2){
+
+return Number.isFinite(n)?
+
+Number(n.toFixed(d)).toLocaleString(
+
+'pt-BR',
+
+{maximumFractionDigits:d}
+
+):'—';
+
+}
+
+function positive(n){
+
+return Number.isFinite(n)&&n>0;
+
+}
+
+function shutter(t){
+
+if(!positive(t))return '—';
+
+if(t>=1)return fmt(t,3)+' s';
+
+return '1/'+fmt(1/t,2);
+
+}
+
+function signed(n,d=2){
+
+if(!Number.isFinite(n))return '—';
+
+return (n>0?'+':'')+fmt(n,d);
+
+}
+
+const cameras={
+
+canon:{
+
+name:'Canon EOS',
+
+advice:'Use exposição manual e confirme as opções de vídeo disponíveis no corpo da câmera. Nem toda Canon EOS oferece Canon Log.',
+
+resolution:'4K ou Full HD, conforme o modelo e FPS',
+
+aperture:'Abertura ajustável conforme a lente',
+
+profile:'normal',
+
+stabilization:'IS óptico ou IBIS, quando disponível',
+
+fov:'Definido pela lente e pelo crop do modo de vídeo',
+
+texture:'Nitidez moderada ou baixa',
+
+noise:'Ajustar conforme ISO e perfil'
+
+},
+
+mirrorless:{
+
+name:'Mirrorless / DSLR',
+
+advice:'Confirme resolução, crop, profundidade de cor, perfil Log e limites térmicos do equipamento.',
+
+resolution:'4K quando suportado',
+
+aperture:'Abertura ajustável conforme a lente',
+
+profile:'normal',
+
+stabilization:'IS / IBIS ou suporte externo',
+
+fov:'Definido pela lente',
+
+texture:'Nitidez moderada ou baixa',
+
+noise:'Evitar redução excessiva'
+
+},
+
+pocket:{
+
+name:'DJI Osmo Pocket',
+
+advice:'Explore o gimbal integrado, movimentos suaves e acompanhamento do sujeito. Confirme os recursos da geração utilizada.',
+
+resolution:'4K quando disponível no FPS selecionado',
+
+aperture:'Conforme a geração e o modo',
+
+profile:'dlogm',
+
+stabilization:'Gimbal mecânico integrado',
+
+fov:'Priorizar lente principal e evitar zoom digital excessivo',
+
+texture:'Neutra ou reduzida, se ajustável',
+
+noise:'Baixa ou moderada, se ajustável'
+
+},
+
+action5:{
+
+name:'DJI Osmo Action 5 Pro',
+
+advice:'Abertura fixa f/2.8. Controle a exposição com obturador, ISO e filtros ND. Teste RockSteady ou HorizonSteady conforme o modo.',
+
+resolution:'4K quando disponível na combinação escolhida',
+
+aperture:'f/2.8 fixa',
+
+profile:'dlogm',
+
+stabilization:'RockSteady ou modo de horizonte compatível',
+
+fov:'Wide para POV; modo corrigido para arquitetura',
+
+texture:'Neutra ou reduzida, se ajustável',
+
+noise:'Baixa ou moderada, se ajustável'
+
+},
+
+action6:{
+
+name:'DJI Osmo Action 6',
+
+advice:'Verifique os controles de abertura e exposição disponíveis no modo selecionado. Priorize a estabilização adequada ao movimento.',
+
+resolution:'4K ou resolução compatível com o modo',
+
+aperture:'Conforme os controles disponíveis no modo',
+
+profile:'dlogm',
+
+stabilization:'Estabilização eletrônica compatível',
+
+fov:'Amplo para ação; corrigido para linhas arquitetônicas',
+
+texture:'Neutra ou reduzida, se ajustável',
+
+noise:'Baixa ou moderada, se ajustável'
+
+},
+
+nano:{
+
+name:'DJI Osmo Nano',
+
+advice:'Ideal para POV e ângulos discretos. Verifique aquecimento, autonomia, fixação e disponibilidade de controles manuais.',
+
+resolution:'4K quando suportado no modo',
+
+aperture:'Conforme a especificação do equipamento',
+
+profile:'dlogm',
+
+stabilization:'Estabilização eletrônica compatível',
+
+fov:'Amplo para POV',
+
+texture:'Neutra ou reduzida, se ajustável',
+
+noise:'Moderada conforme a iluminação'
+
+},
+
+'360':{
+
+name:'DJI Osmo 360',
+
+advice:'Planeje o reenquadramento na edição. Observe as linhas de costura, mantenha as duas lentes limpas e evite sujeitos excessivamente próximos.',
+
+resolution:'Resolução 360 compatível com o FPS escolhido',
+
+aperture:'Conforme o equipamento',
+
+profile:'dlogm',
+
+stabilization:'Estabilização 360 compatível',
+
+fov:'360° com reenquadramento posterior',
+
+texture:'Neutra, quando ajustável',
+
+noise:'Conforme iluminação e modo'
+
+},
+
+drone:{
+
+name:'DJI Drone',
+
+advice:'Planeje trajetória, vento, obstáculos, autonomia e retorno seguro. Verifique as regras locais de voo.',
+
+resolution:'4K ou resolução compatível com a câmera aérea',
+
+aperture:'Fixa ou variável conforme o modelo',
+
+profile:'normal',
+
+stabilization:'Gimbal integrado',
+
+fov:'Lente principal; evitar zoom digital excessivo',
+
+texture:'Neutra ou reduzida, quando ajustável',
+
+noise:'Conforme ISO e iluminação'
+
+},
+
+phone:{
+
+name:'Smartphone',
+
+advice:'Priorize a câmera principal. Utilize aplicativo com controles manuais quando disponível. Trave foco e exposição para evitar mudanças durante o plano.',
+
+resolution:'4K quando suportado',
+
+aperture:'Geralmente fixa; depende do aparelho',
+
+profile:'normal',
+
+stabilization:'Óptica, eletrônica ou gimbal externo',
+
+fov:'Câmera principal ou lente adequada ao plano',
+
+texture:'Evitar nitidez artificial excessiva',
+
+noise:'Conforme processamento do aparelho'
+
+}
+
+};
+
+const productions={
+
+cinema:{
+
+name:'Cinema / Curta-metragem',
+
+ap:2.8,
+
+advice:'Planeje continuidade, intenção narrativa e movimentos motivados.',
+
+shots:['Establishing shot','Plano geral','Plano médio','Close-up','Plano detalhe','Plano de reação','Plano de encerramento']
+
+},
+
+travel:{
+
+name:'Viagem cinematográfica',
+
+ap:4,
+
+advice:'Combine planos amplos do destino com detalhes, pessoas e movimento.',
+
+shots:['Localização','Arquitetura','Caminhada','Detalhes culturais','Comida','Movimento de rua','Encerramento']
+
+},
+
+street:{
+
+name:'Cinematografia de rua',
+
+ap:4,
+
+advice:'Observe camadas, luz, sombras, linhas e acontecimentos espontâneos.',
+
+shots:['Plano geral da rua','Tracking','Detalhe arquitetônico','Movimento de pessoas','Reflexos','Reveal']
+
+},
+
+documentary:{
+
+name:'Documentário',
+
+ap:4,
+
+advice:'Priorize continuidade, inteligibilidade do áudio e cobertura suficiente.',
+
+shots:['Contexto','Entrevista','B-roll','Detalhes','Reações','Ambiente']
+
+},
+
+interview:{
+
+name:'Entrevista',
+
+ap:4,
+
+advice:'Mantenha foco nos olhos, áudio limpo e enquadramento consistente.',
+
+shots:['Plano médio','Close-up','Plano de apoio','Detalhes','Room tone']
+
+},
+
+studio:{
+
+name:'Estúdio / Self tape',
+
+ap:4,
+
+advice:'Trave exposição, foco e balanço de branco. Controle iluminação e áudio.',
+
+shots:['Plano de apresentação','Meio corpo','Close-up','Teste de áudio','Take principal']
+
+},
+
+nature:{
+
+name:'Natureza',
+
+ap:5.6,
+
+advice:'Combine paisagens, texturas e movimento natural.',
+
+shots:['Paisagem ampla','Movimento de água','Vegetação','Detalhe','Transição de luz']
+
+},
+
+wildlife:{
+
+name:'Vida selvagem',
+
+ap:5.6,
+
+advice:'Priorize comportamento natural e distância segura dos animais.',
+
+shots:['Habitat','Animal em contexto','Close-up','Comportamento','Movimento']
+
+},
+
+sport:{
+
+name:'Esporte',
+
+ap:4,
+
+advice:'Priorize antecipação, enquadramento e velocidade de obturador adequada.',
+
+shots:['Local','Preparação','Ação','Slow motion','Reação','Resultado']
+
+},
+
+bike:{
+
+name:'Ciclismo / POV',
+
+ap:4,
+
+advice:'Priorize montagem segura e estabilização. Evite operar a câmera durante a condução.',
+
+shots:['Preparação','POV frontal','Plano lateral seguro','Paisagem','Chegada']
+
+},
+
+food:{
+
+name:'Gastronomia',
+
+ap:4,
+
+advice:'Controle reflexos, textura, profundidade de campo e movimento das mãos.',
+
+shots:['Ingredientes','Preparação','Corte','Cocção','Montagem','Prato final']
+
+},
+
+product:{
+
+name:'Produto',
+
+ap:5.6,
+
+advice:'Planeje iluminação, reflexos e movimentos repetíveis.',
+
+shots:['Hero shot','Reveal','Parallax','Orbit','Detalhes','Encerramento']
+
+},
+
+architecture:{
+
+name:'Arquitetura',
+
+ap:5.6,
+
+advice:'Controle verticais, perspectivas e movimentos lentos.',
+
+shots:['Fachada','Entrada','Plano geral interior','Linhas','Detalhes','Saída']
+
+},
+
+music:{
+
+name:'Videoclipe',
+
+ap:2.8,
+
+advice:'Planeje continuidade musical, sincronização e ritmo visual.',
+
+shots:['Plano principal','Performance','Close-up','Movimento','Detalhes','Plano alternativo']
+
+},
+
+night:{
+
+name:'Cinema noturno',
+
+ap:1.8,
+
+advice:'Priorize fontes de luz existentes, exposição consistente e estabilidade.',
+
+shots:['Contexto noturno','Luzes','Reflexos','Silhueta','Plano de movimento']
+
+},
+
+aerial:{
+
+name:'Cinema aéreo',
+
+ap:4,
+
+advice:'Priorize segurança de voo, movimentos suaves e composição.',
+
+shots:['Establishing aéreo','Reveal','Tracking','Orbit seguro','Top-down','Encerramento']
+
+}
+
+};
+
+const movements={
+
+static:{
+
+name:'Static Shot',
+
+description:'Câmera imóvel. O movimento acontece dentro do enquadramento.',
+
+support:'Tripé ou suporte estável.',
+
+advice:'Use a composição e o movimento do sujeito para conduzir o olhar.'
+
+},
+
+pan:{
+
+name:'Pan',
+
+description:'Rotação horizontal da câmera sobre seu próprio eixo.',
+
+support:'Cabeça fluida, gimbal ou cabeça motorizada.',
+
+advice:'Inicie e termine suavemente. Observe judder e velocidade angular.'
+
+},
+
+tilt:{
+
+name:'Tilt',
+
+description:'Rotação vertical da câmera para cima ou para baixo.',
+
+support:'Tripé com cabeça fluida ou gimbal.',
+
+advice:'Revele altura, escala e relações verticais.'
+
+},
+
+in:{
+
+name:'Dolly In / Push In',
+
+description:'A câmera aproxima-se fisicamente do sujeito.',
+
+support:'Dolly, slider, gimbal ou deslocamento controlado.',
+
+advice:'Cria aproximação emocional e modifica a perspectiva.'
+
+},
+
+out:{
+
+name:'Dolly Out / Pull Out',
+
+description:'A câmera afasta-se fisicamente do sujeito.',
+
+support:'Dolly, slider ou gimbal.',
+
+advice:'Revela o ambiente e amplia o contexto narrativo.'
+
+},
+
+track:{
+
+name:'Tracking Shot',
+
+description:'Deslocamento acompanhando o sujeito.',
+
+support:'Gimbal, dolly ou sistema de trilhos.',
+
+advice:'Mantenha distância, velocidade e enquadramento consistentes.'
+
+},
+
+orbit:{
+
+name:'Orbit',
+
+description:'A câmera percorre um arco ao redor do sujeito.',
+
+support:'Gimbal, sistema orbital ou drone quando seguro.',
+
+advice:'Mantenha raio e altura consistentes para uma órbita regular.'
+
+},
+
+reveal:{
+
+name:'Reveal',
+
+description:'O movimento revela um sujeito inicialmente oculto.',
+
+support:'Slider, dolly ou gimbal.',
+
+advice:'Use elementos em primeiro plano para criar expectativa.'
+
+},
+
+parallax:{
+
+name:'Parallax',
+
+description:'O deslocamento modifica a posição relativa dos planos próximos e distantes.',
+
+support:'Slider, dolly ou gimbal.',
+
+advice:'Inclua primeiro plano, sujeito e fundo em distâncias distintas.'
+
+},
+
+pedestal:{
+
+name:'Pedestal',
+
+description:'A câmera sobe ou desce fisicamente sem depender de inclinação.',
+
+support:'Coluna, elevador ou suporte adequado.',
+
+advice:'Mantenha o horizonte e o enquadramento controlados.'
+
+},
+
+crane:{
+
+name:'Crane / Jib',
+
+description:'Movimento de câmera em trajetória elevada ou arqueada.',
+
+support:'Jib, grua ou sistema adequado.',
+
+advice:'Verifique carga, contrapeso, espaço livre e segurança.'
+
+},
+
+pov:{
+
+name:'POV',
+
+description:'Perspectiva aproximada do ponto de vista do personagem.',
+
+support:'Peitoral, suporte corporal ou câmera de ação.',
+
+advice:'Priorize fixação segura e movimento confortável para o espectador.'
+
+},
+
+follow:{
+
+name:'Follow Shot',
+
+description:'A câmera acompanha o deslocamento do sujeito.',
+
+support:'Gimbal ou sistema de acompanhamento.',
+
+advice:'Antecipe mudanças de direção e mantenha espaço no enquadramento.'
+
+},
+
+whip:{
+
+name:'Whip Pan',
+
+description:'Rotação rápida usada como movimento expressivo ou transição.',
+
+support:'Gimbal ou cabeça adequada.',
+
+advice:'Combine direção e velocidade entre os planos.'
+
+},
+
+dollyzoom:{
+
+name:'Dolly Zoom',
+
+description:'Deslocamento físico combinado com mudança de distância focal.',
+
+support:'Dolly e lente zoom controlável.',
+
+advice:'Preserve o tamanho do sujeito enquanto altera a perspectiva do fundo.'
+
+}
+
+};
+
+const wb={
+
+sun:5600,
+
+cloud:6500,
+
+shade:7500,
+
+gold:5500,
+
+blue:4500,
+
+indoor:5000,
+
+tungsten:3200,
+
+low:4000,
+
+night:4000
+
+};
+
+const profiles={
+
+normal:'Normal / Standard',
+
+dlogm:'DJI D-Log M',
+
+dlog:'DJI D-Log',
+
+clog:'Canon Log',
+
+hlg:'HLG',
+
+otherlog:'Outro perfil Log'
+
+};
+
+const looks={
+
+natural:'Cores naturais e contraste equilibrado',
+
+cinema:'Contraste controlado e altas luzes suaves',
+
+warm:'Tons quentes com proteção dos tons de pele',
+
+cool:'Tons frios e sombras controladas',
+
+teal:'Separação seletiva entre azul-esverdeado e laranja',
+
+mono:'Conversão monocromática com controle tonal',
+
+documentary:'Correção discreta e consistência entre planos',
+
+soft:'Contraste reduzido e saturação suave'
+
+};
+
+const aspects={
+
+169:16/9,
+
+239:2.39,
+
+185:1.85,
+
+916:9/16,
+
+11:1,
+
+45:4/5,
+
+43:4/3,
+
+21:2
+
+};
+
+const ndFilters=[
+
+1,2,4,8,16,32,64,128,256,512,1000
+
+];
+
+const standardDenominators=[
+
+24,25,30,40,48,50,60,80,96,100,120,125,
+
+160,192,200,240,250,320,400,480,500,
+
+640,800,1000,1250,1600,2000,4000,8000
+
+];
+
+function updateShutterDiagram(angle){
+
+const a=Math.max(0,Math.min(360,angle));
+
+const rad=a*Math.PI/180;
+
+const x=95+58*Math.sin(rad);
+
+const y=90-58*Math.cos(rad);
+
+let sector='';
+
+if(a>=359.999){
+
+sector='<circle cx="95" cy="90" r="58" fill="#e78b8b"/>';
+
+}else if(a>0){
+
+sector=`
+
+<path d="M95 90 L95 32 A58 58 0 ${a>180?1:0} 1 ${x} ${y} Z"
+
+fill="#e78b8b"/>
+
+`;
+
+}
+
+el('ciShutterDiagram').innerHTML=`
+
+<circle cx="95" cy="90" r="58"
+
+fill="#353b44"/>
+
+${sector}
+
+<circle cx="95" cy="90" r="7"
+
+fill="#191d22"/>
+
+<text x="185" y="68"
+
+fill="#e78b8b" font-size="24">
+
+${fmt(a,1)}°
+
+</text>
+
+<text x="185" y="92"
+
+fill="#ddd" font-size="12">
+
+Tempo de exposição
+
+</text>
+
+<text x="185" y="113"
+
+fill="#aaa" font-size="12">
+
+${fmt(a/360*100,1)}% do frame
+
+</text>
+
+<text x="170" y="165"
+
+text-anchor="middle"
+
+fill="#aaa" font-size="10">
+
+Representação do shutter angle
+
+</text>
+
+`;
+
+}
+
+function updateSlowDiagram(duration,finalDuration){
+
+if(!positive(duration)||!positive(finalDuration)){
+
+el('ciSlowDiagram').innerHTML='';
+
+return;
+
+}
+
+const max=Math.max(duration,finalDuration);
+
+const a=260*duration/max;
+
+const b=260*finalDuration/max;
+
+el('ciSlowDiagram').innerHTML=`
+
+<text x="30" y="22" fill="#ddd" font-size="11">
+
+CAPTURA
+
+</text>
+
+<rect x="30" y="31" width="${a}" height="23"
+
+rx="5" fill="#788da3"/>
+
+<text x="30" y="72" fill="#ddd" font-size="11">
+
+TIMELINE
+
+</text>
+
+<rect x="30" y="82" width="${b}" height="23"
+
+rx="5" fill="#e78b8b"/>
+
+<text x="30" y="127" fill="#aaa" font-size="11">
+
+${fmt(duration)} s → ${fmt(finalDuration)} s
+
+</text>
+
+`;
+
+}
+
+function updateMovementDiagram(movement){
+
+let drawing='';
+
+const subject=`
+
+<circle cx="170" cy="100" r="19"
+
+fill="#efbd70"/>
+
+<text x="170" y="104"
+
+text-anchor="middle"
+
+fill="#191d22" font-size="9">
+
+SUJEITO
+
+</text>
+
+`;
+
+const camera=(x,y)=>`
+
+<rect x="${x-18}" y="${y-12}"
+
+width="36" height="24" rx="4"
+
+fill="#e78b8b"/>
+
+<circle cx="${x}" cy="${y}"
+
+r="7" fill="#191d22"/>
+
+`;
+
+if(movement==='orbit'){
+
+drawing=subject+`
+
+<circle cx="170" cy="100" r="70"
+
+fill="none" stroke="#777"
+
+stroke-dasharray="5 5"/>
+
+<path d="M100 100 A70 70 0 0 1 170 30"
+
+stroke="#e78b8b" stroke-width="3"
+
+fill="none" marker-end="url(#ciArrow)"/>
+
+`+camera(100,100);
+
+}else if(['in','out','dollyzoom'].includes(movement)){
+
+const reverse=movement==='out';
+
+drawing=subject+camera(170,205)+`
+
+<path d="${reverse?'M170 145 V185':'M170 185 V145'}"
+
+stroke="#e78b8b" stroke-width="3"
+
+marker-end="url(#ciArrow)"/>
+
+`;
+
+}else if(['pan','tilt','whip'].includes(movement)){
+
+drawing=subject+camera(170,190)+`
+
+<path d="M100 175 Q170 115 240 175"
+
+fill="none" stroke="#e78b8b"
+
+stroke-width="3"
+
+marker-end="url(#ciArrow)"/>
+
+<path d="M170 178 L105 65 M170 178 L235 65"
+
+stroke="#777" stroke-dasharray="4 4"/>
+
+`;
+
+if(movement==='tilt'){
+
+drawing=camera(170,180)+`
+
+<circle cx="235" cy="60" r="15"
+
+fill="#efbd70"/>
+
+<path d="M170 168 Q220 145 235 85"
+
+fill="none" stroke="#e78b8b"
+
+stroke-width="3"
+
+marker-end="url(#ciArrow)"/>
+
+<path d="M170 168 L235 60"
+
+stroke="#777" stroke-dasharray="4 4"/>
+
+<text x="240" y="42" fill="#aaa"
+
+font-size="10">ALTO</text>
+
+`;
+
+}
+
+}else if(['track','follow','reveal','parallax'].includes(movement)){
+
+drawing=subject+camera(55,185)+`
+
+<path d="M80 185 H280"
+
+stroke="#e78b8b" stroke-width="3"
+
+marker-end="url(#ciArrow)"/>
+
+<line x1="55" y1="215" x2="285" y2="215"
+
+stroke="#777" stroke-width="3"/>
+
+`;
+
+if(movement==='reveal'||movement==='parallax'){
+
+drawing+=`
+
+<rect x="80" y="65"
+
+width="40" height="90" rx="5"
+
+fill="#555e68"/>
+
+`;
+
+}
+
+}else if(['pedestal','crane'].includes(movement)){
+
+drawing=subject+camera(65,190)+`
+
+<path d="M65 170 V50"
+
+stroke="#e78b8b" stroke-width="3"
+
+marker-end="url(#ciArrow)"/>
+
+`;
+
+}else{
+
+drawing=subject+camera(170,190)+`
+
+<path d="M170 178 L150 120 M170 178 L190 120"
+
+stroke="#777" stroke-dasharray="4 4"/>
+
+`;
+
+}
+
+el('ciMovementDiagram').innerHTML=`
+
+<defs>
+
+<marker id="ciArrow"
+
+markerWidth="8" markerHeight="8"
+
+refX="6" refY="3"
+
+orient="auto">
+
+<path d="M0 0 L6 3 L0 6 Z"
+
+fill="#e78b8b"/>
+
+</marker>
+
+</defs>
+
+<text x="170" y="20"
+
+text-anchor="middle"
+
+fill="#ddd" font-size="12">
+
+${movements[movement].name}
+
+</text>
+
+${drawing}
+
+`;
+
+}
+
+function updateFraming(){
+
+const source=val('ciSourceResolution');
+
+el('ciCustomResolution').hidden=source!=='custom';
+
+let w,h;
+
+if(source==='custom'){
+
+w=Math.floor(num('ciSourceW'));
+
+h=Math.floor(num('ciSourceH'));
+
+}else{
+
+[w,h]=source.split('x').map(Number);
+
+}
+
+if(val('ciOrientation')==='vertical'&&w>h){
+
+[w,h]=[h,w];
+
+}
+
+const ratio=aspects[val('ciAspect')];
+
+if(!positive(w)||!positive(h)||w<2||h<2){
+
+put('ciCropResolution','—');
+
+put('ciCropPercent','—');
+
+put('ciCropLoss','—');
+
+put('ciFrameAdvice','Informe uma resolução válida.');
+
+el('ciFrameDiagram').innerHTML='';
+
+return;
+
+}
+
+let cw=w;
+
+let ch=h;
+
+if(w/h>ratio){
+
+cw=h*ratio;
+
+}else{
+
+ch=w/ratio;
+
+}
+
+cw=Math.floor(cw/2)*2;
+
+ch=Math.floor(ch/2)*2;
+
+if(cw<2||ch<2){
+
+put('ciCropResolution','—');
+
+put('ciCropPercent','—');
+
+put('ciCropLoss','—');
+
+put('ciFrameAdvice','Resolução insuficiente para o formato.');
+
+el('ciFrameDiagram').innerHTML='';
+
+return;
+
+}
+
+const preserved=cw*ch/(w*h)*100;
+
+put('ciCropResolution',fmt(cw,0)+' × '+fmt(ch,0));
+
+put('ciCropPercent',fmt(preserved,1)+'%');
+
+put('ciCropLoss',fmt(100-preserved,1)+'%');
+
+const scale=Math.min(290/w,230/h);
+
+const sw=w*scale;
+
+const sh=h*scale;
+
+const fw=cw*scale;
+
+const fh=ch*scale;
+
+const sx=(340-sw)/2;
+
+const sy=(280-sh)/2;
+
+const fx=(340-fw)/2;
+
+const fy=(280-fh)/2;
+
+let guide='';
+
+const composition=val('ciComposition');
+
+if(composition==='thirds'){
+
+for(let i=1;i<=2;i++){
+
+guide+=`
+
+<line x1="${fx+fw*i/3}" y1="${fy}"
+
+x2="${fx+fw*i/3}" y2="${fy+fh}"
+
+stroke="#ddd" stroke-dasharray="4 3"
+
+opacity=".65"/>
+
+<line x1="${fx}" y1="${fy+fh*i/3}"
+
+x2="${fx+fw}" y2="${fy+fh*i/3}"
+
+stroke="#ddd" stroke-dasharray="4 3"
+
+opacity=".65"/>
+
+`;
+
+}
+
+}else if(composition==='center'){
+
+guide=`
+
+<line x1="170" y1="${fy}"
+
+x2="170" y2="${fy+fh}"
+
+stroke="#ddd" stroke-dasharray="4 3"/>
+
+<line x1="${fx}" y1="140"
+
+x2="${fx+fw}" y2="140"
+
+stroke="#ddd" stroke-dasharray="4 3"/>
+
+`;
+
+}else if(composition==='diagonal'){
+
+guide=`
+
+<path d="M${fx} ${fy} L${fx+fw} ${fy+fh}
+
+M${fx+fw} ${fy} L${fx} ${fy+fh}"
+
+stroke="#ddd" stroke-dasharray="4 3"/>
+
+`;
+
+}
+
+el('ciFrameDiagram').innerHTML=`
+
+<rect x="${sx}" y="${sy}"
+
+width="${sw}" height="${sh}"
+
+fill="#353b44" stroke="#777"/>
+
+<rect x="${fx}" y="${fy}"
+
+width="${fw}" height="${fh}"
+
+fill="#674448" stroke="#e78b8b"
+
+stroke-width="2"/>
+
+${guide}
+
+<text x="170" y="286"
+
+fill="#aaa" font-size="11"
+
+text-anchor="middle">
+
+Original em cinza · Recorte em coral
+
+</text>
+
+`;
+
+put('ciFrameAdvice',
+
+preserved<50?
+
+'O recorte descarta mais da metade da área original. Considere gravar na orientação final ou usar um modo de captura mais flexível.':
+
+'Planeje o enquadramento dentro da área final antes de gravar.'
+
+);
+
+}
+
+function updateAudio(timeline){
+
+const peak=num('ciAudioPeak');
+
+const target=num('ciAudioTarget');
+
+const valid=
+
+Number.isFinite(peak)&&peak>=-90&&peak<=0&&
+
+Number.isFinite(target)&&target>=-30&&target<=-1;
+
+put('ciAudioGain',
+
+valid?signed(target-peak)+' dB':'—');
+
+put('ciAudioHeadroom',
+
+valid?fmt(-peak)+' dB':'—');
+
+const audio=val('ciAudio');
+
+const environment=val('ciAudioEnvironment');
+
+const audioTips={
+
+internal:'Aproxime a câmera da fonte sonora e reduza ruídos de manuseio.',
+
+wireless:'Teste conexão, bateria, níveis e gravação de segurança quando disponível.',
+
+lav:'Posicione a lapela evitando atrito com roupas.',
+
+shotgun:'Aproxime o microfone do sujeito sem entrar no enquadramento. Use suporte e suspensão adequados.',
+
+recorder:'Grave uma referência de sincronização e monitore com fones.',
+
+music:'Utilize trilha autorizada e preserve o áudio ambiente quando necessário.'
+
+};
+
+const environmentTips={
+
+studio:'Desligue fontes desnecessárias de ruído.',
+
+room:'Reduza reverberação com tratamento acústico e proximidade do microfone.',
+
+street:'Monitore trânsito, vozes e ruídos imprevisíveis.',
+
+wind:'Use proteção de vento adequada.',
+
+nature:'Evite ruído de manuseio e respeite os animais.',
+
+music:'Reserve margem para os picos da performance.'
+
+};
+
+put('ciAudioAdvice',
+
+audioTips[audio]+' '+environmentTips[environment]);
+
+put('ciAudioWarning',
+
+!valid?'Informe níveis válidos.':
+
+peak>=-1?
+
+'Risco de clipping. Reduza o ganho. Áudio já saturado pode não ser recuperável.':
+
+peak>-6?
+
+'Margem pequena para picos inesperados.':
+
+'Monitore os picos reais. A referência de ganho não substitui a escuta com fones.'
+
+);
+
+const sync=num('ciSyncFrames');
+
+put('ciSyncTime',
+
+Number.isFinite(sync)&&positive(timeline)?
+
+signed(sync/timeline*1000,2)+' ms':'—');
+
+if(!valid){
+
+el('ciAudioMeter').innerHTML='';
+
+return;
+
+}
+
+const clamped=Math.max(-60,Math.min(0,peak));
+
+const x=20+(clamped+60)/60*300;
+
+const targetX=20+(target+60)/60*300;
+
+el('ciAudioMeter').innerHTML=`
+
+<rect x="20" y="25"
+
+width="240" height="20" rx="4"
+
+fill="#75ad87"/>
+
+<rect x="260" y="25"
+
+width="30" height="20"
+
+fill="#efbd70"/>
+
+<rect x="290" y="25"
+
+width="30" height="20"
+
+fill="#e78b8b"/>
+
+<rect x="${x}" y="25"
+
+width="${Math.max(0,320-x)}" height="20"
+
+fill="#191d22" opacity=".8"/>
+
+<line x1="${targetX}" y1="18"
+
+x2="${targetX}" y2="52"
+
+stroke="#eee" stroke-width="2"/>
+
+<g fill="#aaa" font-size="10">
+
+<text x="20" y="65">-60</text>
+
+<text x="110" y="65">-42</text>
+
+<text x="200" y="65">-24</text>
+
+<text x="260" y="65">-12</text>
+
+<text x="320" y="65"
+
+text-anchor="end">0 dBFS</text>
+
+</g>
+
+<text x="170" y="86"
+
+fill="#ddd" font-size="11"
+
+text-anchor="middle">
+
+Pico informado · ${fmt(peak)} dBFS
+
+</text>
+
+`;
+
+}
+
+let lastProduction='';
+
+function update(){
+
+const camera=val('ciCamera');
+
+const c=cameras[camera];
+
+const production=val('ciProduction');
+
+const p=productions[production];
+
+const light=val('ciLight');
+
+const support=val('ciSupport');
+
+const fps=num('ciFPS');
+
+const timeline=num('ciTimeline');
+
+const angle=num('ciAngle');
+
+const frequency=num('ciFrequency');
+
+const priority=val('ciMotionPriority');
+
+const artificial=val('ciArtificial')==='yes';
+
+const lowLight=['low','night','blue'].includes(light);
+
+const fastProduction=['sport','bike','wildlife'].includes(production);
+
+const actionCamera=['action5','action6','nano','360'].includes(camera);
+
+const movingSupport=['body','bike','hand','pole'].includes(support);
+
+put('ciCameraName',c.name);
+
+put('ciCameraAdvice',c.advice);
+
+const theoretical=angle/(360*fps);
+
+let suggested=theoretical;
+
+const warnings=[];
+
+let minDenom=0;
+
+if(priority==='balanced'){
+
+minDenom=fastProduction?250:100;
+
+}
+
+if(priority==='sharp'){
+
+minDenom=fastProduction?500:250;
+
+}
+
+if(priority==='stabilization'){
+
+minDenom=actionCamera&&movingSupport?200:100;
+
+}
+
+if(actionCamera&&movingSupport&&
+
+priority==='cinema'&&!lowLight){
+
+warnings.push(
+
+'Motion blur intenso pode prejudicar a estabilização eletrônica. Teste a gravação em movimento.'
+
+);
+
+}
+
+if(minDenom>0){
+
+suggested=Math.min(suggested,1/minDenom);
+
+}
+
+if(artificial&&val('ciFlicker')==='yes'){
+
+const candidates=[];
+
+for(let i=1;i<=12;i++){
+
+const t=i/(2*frequency);
+
+if(t<=1/fps+1e-9&&
+
+(minDenom===0||t<=1/minDenom+1e-9)){
+
+candidates.push(t);
+
+}
+
+}
+
+if(candidates.length){
+
+suggested=candidates.reduce((best,t)=>
+
+Math.abs(Math.log2(t/suggested))<
+
+Math.abs(Math.log2(best/suggested))?
+
+t:best
+
+);
+
+warnings.push(
+
+'Obturador sugerido considerando a frequência elétrica. LEDs com PWM podem exigir ajustes adicionais.'
+
+);
+
+}else{
+
+warnings.push(
+
+'Não foi encontrada uma exposição de ciclo completo compatível com o FPS e a prioridade escolhida. Faça um teste de flicker.'
+
+);
+
+}
+
+}else{
+
+const allowed=standardDenominators.filter(
+
+d=>1/d<=1/fps+1e-9&&
+
+(minDenom===0||d>=minDenom)
+
+);
+
+if(allowed.length){
+
+const denom=allowed.reduce((best,d)=>
+
+Math.abs(Math.log2((1/d)/suggested))<
+
+Math.abs(Math.log2((1/best)/suggested))?
+
+d:best
+
+);
+
+suggested=1/denom;
+
+}
+
+}
+
+const effectiveAngle=suggested*fps*360;
+
+put('ciTheoretical',shutter(theoretical));
+
+put('ciShutter',shutter(suggested));
+
+put('ciEffectiveAngle',fmt(effectiveAngle,1)+'°');
+
+put('ciExposureMs',fmt(suggested*1000,2)+' ms');
+
+put('ciShutterWarning',warnings.join(' '));
+
+updateShutterDiagram(effectiveAngle);
+
+let ap=p.ap;
+
+if(lowLight)ap=Math.min(ap,2.8);
+
+put('ciResolution',c.resolution);
+
+put('ciApertureAdvice',
+
+['canon','mirrorless'].includes(camera)?
+
+'f/'+fmt(ap,1)+' como ponto de partida, se disponível':
+
+c.aperture
+
+);
+
+put('ciISOAdvice',
+
+lowLight?
+
+'Menor ISO que permita exposição adequada; monitore ruído e altas luzes':
+
+'ISO baixo ou ISO base do perfil selecionado'
+
+);
+
+put('ciEVAdvice',
+
+camera==='canon'||camera==='mirrorless'?
+
+'Medir exposição com histograma ou zebras, se disponíveis':
+
+'0 EV como referência; ajustar após medir a cena'
+
+);
+
+put('ciWB',wb[light]+' K como referência');
+
+put('ciStabilization',
+
+support==='tripod'?
+
+'Suporte fixo. Desative estabilização eletrônica se apropriado ao modo; preserve o funcionamento necessário do gimbal.':
+
+c.stabilization
+
+);
+
+put('ciFOV',c.fov);
+
+put('ciTexture',c.texture);
+
+put('ciNoise',c.noise);
+
+const modeWarnings=[];
+
+if(fps>=100){
+
+modeWarnings.push(
+
+'FPS elevado: confirme resolução, perfil de cor, áudio, crop e disponibilidade no equipamento.'
+
+);
+
+}
+
+if(lowLight&&fps>=50){
+
+modeWarnings.push(
+
+'FPS elevado em pouca luz pode exigir ISO maior e aumentar o ruído.'
+
+);
+
+}
+
+if(camera==='360'){
+
+modeWarnings.push(
+
+'Os cálculos de enquadramento plano não representam a resolução esférica após reenquadramento.'
+
+);
+
+}
+
+if(camera==='drone'&&support!=='drone'){
+
+modeWarnings.push(
+
+'Confira se o suporte escolhido corresponde à operação aérea.'
+
+);
+
+}
+
+modeWarnings.push(
+
+'As configurações são recomendações condicionais. Verifique a disponibilidade no modelo e firmware utilizados.'
+
+);
+
+put('ciModeWarning',modeWarnings.join(' '));
+
+const duration=num('ciDuration');
+
+const slowFactor=fps/timeline;
+
+const playback=timeline/fps*100;
+
+const finalDuration=duration*slowFactor;
+
+put('ciPlayback',fmt(playback,2)+'%');
+
+put('ciSlowFactor',fmt(slowFactor,3)+'×');
+
+put('ciFinalDuration',
+
+positive(duration)?fmt(finalDuration)+' s':'—');
+
+put('ciFrameCount',
+
+positive(duration)?fmt(Math.round(duration*fps),0):'—');
+
+put('ciSlowAdvice',
+
+fps>timeline?
+
+'Conforme o clipe para a timeline ou ajuste a velocidade indicada para utilizar todos os frames capturados.':
+
+fps===timeline?
+
+'Captura e timeline possuem a mesma frequência. Reprodução em velocidade normal.':
+
+'Conformar todos os frames a uma timeline de FPS maior acelera o material. Para manter a duração original, o editor precisará repetir ou interpolar frames.'
+
+);
+
+updateSlowDiagram(duration,finalDuration);
+
+const base=num('ciBaseShutter');
+
+const nd=num('ciND');
+
+if(positive(base)&&positive(nd)){
+
+const factor=base*suggested;
+
+const stops=Math.log2(factor);
+
+const best=ndFilters.reduce((a,b)=>
+
+Math.abs(Math.log2(b/factor))<
+
+Math.abs(Math.log2(a/factor))?b:a
+
+);
+
+const actual=nd/base;
+
+const difference=Math.log2(suggested/actual);
+
+put('ciStops',fmt(stops,2));
+
+put('ciNDRecommended',
+
+factor<=1?'Sem ND':('ND'+best));
+
+put('ciActualShutter',shutter(actual));
+
+put('ciNDDifference',
+
+signed(difference)+' EV');
+
+put('ciNDAdvice',
+
+factor<1?
+
+'A cena está escura para o obturador desejado. Não utilize ND; ajuste ISO, abertura ou iluminação.':
+
+'Filtro mais próximo da densidade calculada: '+
+
+(best===1?'sem filtro':'ND'+best)+
+
+'. Confirme a exposição real com histograma ou zebras.'
+
+);
+
+put('ciNDWarning',
+
+difference>0.3?
+
+'O filtro selecionado é mais fraco que o necessário. Mantendo o obturador desejado, a exposição ficará mais clara.':
+
+difference<-.3?
+
+'O filtro selecionado é mais forte que o necessário. Mantendo o obturador desejado, a exposição ficará mais escura.':
+
+'O filtro selecionado está próximo da densidade necessária.'
+
+);
+
+if(actionCamera&&movingSupport){
+
+el('ciNDWarning').textContent+=
+
+' Em movimento, filtros ND podem reduzir a nitidez necessária à estabilização eletrônica.';
+
+}
+
+}else{
+
+['ciStops','ciNDRecommended','ciActualShutter',
+
+'ciNDDifference'].forEach(id=>put(id,'—'));
+
+put('ciNDAdvice','Informe um obturador medido válido.');
+
+put('ciNDWarning','');
+
+}
+
+const originalISO=num('ciOriginalISO');
+
+const originalAp=num('ciOriginalAp');
+
+const newAp=num('ciNewAp');
+
+const originalDenom=num('ciOriginalShutter');
+
+if([originalISO,originalAp,newAp,originalDenom].every(positive)){
+
+const ratio=
+
+Math.pow(newAp/originalAp,2)/
+
+(originalDenom*suggested);
+
+const equivalent=originalISO*ratio;
+
+put('ciEquivalentISO',fmt(equivalent,0));
+
+put('ciExposureDifference',
+
+signed(Math.log2(ratio))+' stops de ISO');
+
+}else{
+
+put('ciEquivalentISO','—');
+
+put('ciExposureDifference','—');
+
+}
+
+const movement=val('ciMovement');
+
+const m=movements[movement];
+
+put('ciMovementName',m.name);
+
+put('ciMovementDescription',m.description);
+
+put('ciMovementSupport',m.support);
+
+put('ciMovementAdvice',m.advice);
+
+const moveDuration=num('ciMoveDuration');
+
+const moveDistance=num('ciMoveDistance');
+
+const moveAngle=num('ciMoveAngle');
+
+const orbitRadius=num('ciOrbitRadius');
+
+const validMovement=
+
+positive(moveDuration)&&
+
+Number.isFinite(moveDistance)&&moveDistance>=0&&
+
+Number.isFinite(moveAngle)&&moveAngle>=0&&
+
+positive(orbitRadius);
+
+if(validMovement){
+
+const orbitDistance=
+
+orbitRadius*moveAngle*Math.PI/180;
+
+put('ciLinearSpeed',
+
+fmt(moveDistance/moveDuration*1000,1)+' mm/s');
+
+put('ciAngularSpeed',
+
+fmt(moveAngle/moveDuration,2)+'°/s');
+
+put('ciOrbitDistance',
+
+fmt(orbitDistance,3)+' m');
+
+put('ciOrbitSpeed',
+
+fmt(orbitDistance/moveDuration,3)+' m/s');
+
+put('ciMoveFrames',
+
+fmt(Math.round(moveDuration*fps),0));
+
+}else{
+
+['ciLinearSpeed','ciAngularSpeed','ciOrbitDistance',
+
+'ciOrbitSpeed','ciMoveFrames'].forEach(id=>put(id,'—'));
+
+}
+
+const moveWarnings=[];
+
+if(movement==='static'&&moveDistance>0){
+
+moveWarnings.push(
+
+'Static Shot não requer deslocamento físico. Os valores representam apenas uma simulação.'
+
+);
+
+}
+
+if(movement==='dollyzoom'&&actionCamera){
+
+moveWarnings.push(
+
+'Uma lente fixa não permite dolly zoom óptico convencional. O reenquadramento digital pode simular parte do efeito.'
+
+);
+
+}
+
+if(support==='drone'){
+
+moveWarnings.push(
+
+'Confirme obstáculos, distância segura, vento e capacidade do drone.'
+
+);
+
+}
+
+moveWarnings.push(
+
+'Velocidades médias teóricas. Aceleração, frenagem e limites mecânicos devem ser considerados.'
+
+);
+
+put('ciMovementWarning',moveWarnings.join(' '));
+
+updateMovementDiagram(movement);
+
+const dollyStart=num('ciDollyStart');
+
+const dollyEnd=num('ciDollyEnd');
+
+const dollyLens=num('ciDollyLens');
+
+if([dollyStart,dollyEnd,dollyLens].every(positive)&&
+
+dollyStart*1000>dollyLens){
+
+const finalLens=dollyLens*dollyEnd/dollyStart;
+
+put('ciDollyResult',fmt(finalLens,1)+' mm');
+
+put('ciDollyAdvice',
+
+finalLens>dollyLens?
+
+'Afastar a câmera e aumentar a distância focal.':
+
+finalLens<dollyLens?
+
+'Aproximar a câmera e reduzir a distância focal.':
+
+'Não há alteração de distância focal necessária.'
+
+);
+
+}else{
+
+put('ciDollyResult','—');
+
+put('ciDollyAdvice','Informe distâncias e distância focal válidas.');
+
+}
+
+let profile=val('ciProfile');
+
+if(profile==='auto')profile=c.profile;
+
+const bitDepth=num('ciBitDepth');
+
+const editing=val('ciEditing');
+
+put('ciProfileResult',
+
+profiles[profile]+
+
+(val('ciProfile')==='auto'?
+
+' · se disponível':''));
+
+let transform;
+
+if(editing==='managed'){
+
+transform='Identificar corretamente o espaço de cor e gamma de entrada; utilizar transformação gerenciada.';
+
+}else if(editing==='hdr'){
+
+transform='Transformação compatível com o perfil de origem e o formato HDR de destino.';
+
+}else if(profile==='normal'){
+
+transform='Geralmente não necessita LUT Log → Rec.709. Confirme o espaço de cor de origem.';
+
+}else if(profile==='hlg'){
+
+transform='Conversão HLG → SDR com gerenciamento de cor ou transformação apropriada.';
+
+}else{
+
+transform='Transformação '+profiles[profile]+' → Rec.709 compatível com o equipamento.';
+
+}
+
+put('ciTechnicalLUT',transform);
+
+put('ciCreativeLUT',looks[val('ciLook')]);
+
+put('ciColorAdvice',
+
+'Corrija exposição e balanço de branco, aplique a transformação técnica adequada e desenvolva o estilo criativo no espaço de trabalho correto. Use scopes para conferir o resultado.'
+
+);
+
+const colorWarnings=[];
+
+if(bitDepth<10&&profile!=='normal'){
+
+colorWarnings.push(
+
+'Material de 8-bit pode apresentar banding e degradação em correções intensas.'
+
+);
+
+}
+
+if(['dlogm','dlog'].includes(profile)&&
+
+!['pocket','action5','action6','nano','360','drone'].includes(camera)){
+
+colorWarnings.push(
+
+'O perfil DJI selecionado não corresponde ao equipamento escolhido.'
+
+);
+
+}
+
+if(profile==='clog'&&camera!=='canon'){
+
+colorWarnings.push(
+
+'Canon Log deve corresponder ao material efetivamente gravado em equipamento compatível.'
+
+);
+
+}
+
+if(camera==='canon'&&profile==='clog'){
+
+colorWarnings.push(
+
+'Confirme se o corpo Canon utilizado oferece a versão de Canon Log selecionada.'
+
+);
+
+}
+
+colorWarnings.push(
+
+'Não aplique uma LUT técnica duas vezes. Confirme perfil, gamma e gamut de origem.'
+
+);
+
+put('ciColorWarning',colorWarnings.join(' '));
+
+updateFraming();
+
+updateAudio(timeline);
+
+const bitrate=num('ciBitrate');
+
+const recordingMinutes=num('ciRecordingMinutes');
+
+const availableStorage=num('ciAvailableStorage');
+
+const storageMargin=num('ciStorageMargin');
+
+const storageValid=
+
+positive(bitrate)&&
+
+positive(recordingMinutes)&&
+
+positive(availableStorage)&&
+
+Number.isFinite(storageMargin)&&
+
+storageMargin>=0&&storageMargin<=90;
+
+if(storageValid){
+
+const storage=
+
+bitrate*recordingMinutes*60/8000;
+
+const required=
+
+storage*(1+storageMargin/100);
+
+const availableTime=
+
+availableStorage*8000/
+
+(bitrate*60*(1+storageMargin/100));
+
+put('ciStorageResult',fmt(storage)+' GB');
+
+put('ciStorageRequired',fmt(required)+' GB');
+
+put('ciAvailableTime',fmt(availableTime,1)+' min');
+
+put('ciWriteSpeed',fmt(bitrate/8,2)+' MB/s');
+
+put('ciStorageWarning',
+
+required<=availableStorage?
+
+'Espaço suficiente segundo o bitrate e a margem informados. Confira a capacidade real e a classe de velocidade da mídia.':
+
+'Espaço insuficiente para o tempo de gravação planejado.'
+
+);
+
+}else{
+
+['ciStorageResult','ciStorageRequired',
+
+'ciAvailableTime','ciWriteSpeed'].forEach(id=>put(id,'—'));
+
+put('ciStorageWarning','Confira os valores de armazenamento.');
+
+}
+
+put('ciPlanTitle',p.name);
+
+put('ciPlanAdvice',p.advice);
+
+if(lastProduction!==production){
+
+lastProduction=production;
+
+el('ciShotList').innerHTML='';
+
+p.shots.forEach((shot,i)=>{
+
+const row=document.createElement('label');
+
+row.className='ciCheck';
+
+const check=document.createElement('input');
+
+check.type='checkbox';
+
+check.id='ciShot'+i;
+
+row.appendChild(check);
+
+row.appendChild(document.createTextNode(shot));
+
+el('ciShotList').appendChild(row);
+
+});
+
+}
+
+}
+
+const checklist=[
+
+'Definir intenção narrativa e estilo visual.',
+
+'Confirmar câmera, lente e suporte.',
+
+'Limpar lentes e filtros.',
+
+'Conferir resolução e FPS disponíveis.',
+
+'Configurar obturador e exposição.',
+
+'Verificar ISO e abertura.',
+
+'Configurar balanço de branco.',
+
+'Confirmar perfil de cor e profundidade de bits.',
+
+'Testar filtros ND.',
+
+'Verificar flicker da iluminação.',
+
+'Testar estabilização.',
+
+'Planejar movimentos de câmera.',
+
+'Conferir enquadramento final.',
+
+'Verificar foco e profundidade de campo.',
+
+'Testar microfone e monitorar áudio.',
+
+'Confirmar armazenamento e autonomia.',
+
+'Gravar referência de sincronização.',
+
+'Registrar planos de cobertura e B-roll.',
+
+'Conferir material gravado.',
+
+'Criar backup antes da edição.'
+
+];
+
+checklist.forEach((item,i)=>{
+
+const row=document.createElement('label');
+
+row.className='ciCheck';
+
+const check=document.createElement('input');
+
+check.type='checkbox';
+
+check.id='ciCheck'+i;
+
+row.appendChild(check);
+
+row.appendChild(document.createTextNode(item));
+
+el('ciChecklist').appendChild(row);
+
+});
+
+el('ciResetChecklist').addEventListener('click',()=>{
+
+cinema.querySelectorAll('input[type=checkbox]')
+
+.forEach(check=>check.checked=false);
+
+});
+
+cinema.addEventListener('input',update);
+
+cinema.addEventListener('change',update);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+
+nav.hidden=false;
+
+[
+
+'studioCamera',
+
+'studioNature',
+
+'studioFilter',
+
+'studioNight',
+
+'studioMacro',
+
+'studioMotion',
+
+'studioStreet'
+
+].forEach(id=>{
+
+const node=el(id);
+
+if(node)node.hidden=true;
+
+});
+
+cinema.hidden=false;
+
+update();
+
+window.scrollTo(0,0);
+
+});
+
+const back=el('studioBack');
+
+if(back){
+
+back.addEventListener('click',()=>{
+
+cinema.hidden=true;
+
+});
+
+}
+
+modules.querySelectorAll('button').forEach(button=>{
+
+if(button!==tile){
+
+button.addEventListener('click',()=>{
+
+cinema.hidden=true;
+
+});
+
+}
+
+});
+
+update();
+
+})();
+</script>
