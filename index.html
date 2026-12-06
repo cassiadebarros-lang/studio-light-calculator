@@ -12164,3 +12164,1191 @@ home.appendChild(copyright);
 
 })();
 </script>
+
+<script>
+(function(){
+
+const motion=document.getElementById('studioMotion');
+
+if(!motion)return;
+
+if(document.getElementById('motionEquipmentPanel'))return;
+
+const el=id=>document.getElementById(id);
+
+const panel=document.createElement('section');
+
+panel.id='motionEquipmentPanel';
+
+panel.innerHTML=`
+
+<h2 style="color:#65d6d0">
+
+Equipment Assistant
+
+</h2>
+
+<p>
+
+Planejamento de captura conforme
+a câmera e o sistema de movimento.
+
+</p>
+
+<div style="background:#292e34;padding:16px;border-radius:12px">
+
+<strong id="meCameraName"
+style="color:#65d6d0"></strong>
+
+<p id="meCameraAdvice"></p>
+
+</div>
+
+<h3>Modo de aquisição</h3>
+
+<select id="meAcquisition">
+
+<option value="sequence">
+Sequência de fotografias
+</option>
+
+<option value="internal">
+Timelapse / Hyperlapse interno
+</option>
+
+<option value="video">
+Vídeo contínuo acelerado na edição
+</option>
+
+</select>
+
+<p id="meAcquisitionAdvice"></p>
+
+<h3>Configuração recomendada</h3>
+
+<div style="background:#292e34;padding:16px;border-radius:12px">
+
+<p>Modo: <strong id="meMode"></strong></p>
+
+<p>Resolução: <strong id="meResolution"></strong></p>
+
+<p>Exposição: <strong id="meExposure"></strong></p>
+
+<p>Perfil de cor: <strong id="meColor"></strong></p>
+
+<p>White Balance: <strong id="meWB"></strong></p>
+
+<p>Foco: <strong id="meFocus"></strong></p>
+
+<p>Estabilização: <strong id="meStabilization"></strong></p>
+
+<p>Campo de visão: <strong id="meFOV"></strong></p>
+
+</div>
+
+<p id="meProfileWarning"
+style="color:#efbd70"></p>
+
+<h3>Limites do equipamento</h3>
+
+<p>
+
+Informe os limites disponíveis
+no modo selecionado da sua câmera.
+
+</p>
+
+<label>Intervalo mínimo permitido · segundos</label>
+
+<input id="meMinInterval"
+type="number"
+min="0.1"
+step="0.1"
+value="1">
+
+<label>Intervalo máximo permitido · segundos</label>
+
+<input id="meMaxInterval"
+type="number"
+min="0.1"
+step="0.1"
+value="60">
+
+<label>Autonomia estimada · minutos</label>
+
+<input id="meBattery"
+type="number"
+min="1"
+value="90">
+
+<label>Margem de segurança da bateria · %</label>
+
+<input id="meBatteryReserve"
+type="number"
+min="0"
+max="90"
+value="20">
+
+<label>Espaço disponível · GB</label>
+
+<input id="meStorage"
+type="number"
+min="0.1"
+step="0.1"
+value="64">
+
+<h3>Viabilidade da captura</h3>
+
+<div style="background:#292e34;padding:16px;border-radius:12px">
+
+<p>Intervalo calculado: <strong id="meInterval"></strong></p>
+
+<p>Fotografias equivalentes: <strong id="meFrames"></strong></p>
+
+<p>Tempo de captura: <strong id="meDuration"></strong></p>
+
+<p>Autonomia útil: <strong id="meUsefulBattery"></strong></p>
+
+<p>Armazenamento estimado: <strong id="meStorageResult"></strong></p>
+
+</div>
+
+<p id="meIntervalWarning"></p>
+
+<p id="meBatteryWarning"></p>
+
+<p id="meStorageWarning"></p>
+
+<div id="meContinuousBox" hidden>
+
+<h3>Vídeo contínuo acelerado</h3>
+
+<label>FPS da gravação original</label>
+
+<select id="meRecordFPS">
+
+<option>24</option>
+
+<option selected>25</option>
+
+<option>30</option>
+
+<option>50</option>
+
+<option>60</option>
+
+<option>120</option>
+
+</select>
+
+<label>Bitrate da gravação · Mbps</label>
+
+<input id="meRecordBitrate"
+type="number"
+min="1"
+value="100">
+
+<p>Velocidade na edição:
+
+<strong id="meSpeed"></strong>
+
+</p>
+
+<p>Frames originais estimados:
+
+<strong id="meOriginalFrames"></strong>
+
+</p>
+
+<p>Espaço da gravação:
+
+<strong id="meVideoStorage"></strong>
+
+</p>
+
+<p>
+
+O vídeo contínuo exige mais armazenamento
+e energia do que uma sequência de fotografias.
+
+</p>
+
+</div>
+
+<div id="meMotorBox" hidden>
+
+<h2 style="color:#65d6d0">
+
+Motorized Motion Assistant
+
+</h2>
+
+<p>
+
+Simulador para sliders, dollys
+e cabeças panorâmicas motorizadas.
+
+</p>
+
+<label>Capacidade de deslocamento linear · metros</label>
+
+<input id="meTravel"
+type="number"
+min="0"
+step="0.01"
+value="1">
+
+<label>Velocidade linear máxima · mm/s</label>
+
+<input id="meMotorSpeed"
+type="number"
+min="0.01"
+step="0.01"
+value="20">
+
+<label>Amplitude de rotação disponível · graus</label>
+
+<input id="meRotationLimit"
+type="number"
+min="0"
+step="1"
+value="360">
+
+<label>Velocidade angular máxima · graus/s</label>
+
+<input id="meAngularSpeed"
+type="number"
+min="0.01"
+step="0.01"
+value="10">
+
+<label>Tempo de estabilização após movimento · segundos</label>
+
+<input id="meSettling"
+type="number"
+min="0"
+step="0.1"
+value="0.3">
+
+<h3>Resultado do movimento</h3>
+
+<div style="background:#292e34;padding:16px;border-radius:12px">
+
+<p>Deslocamento por etapa:
+
+<strong id="meStep"></strong>
+
+</p>
+
+<p>Rotação por etapa:
+
+<strong id="meRotationStep"></strong>
+
+</p>
+
+<p>Tempo mínimo de deslocamento linear:
+
+<strong id="meLinearTime"></strong>
+
+</p>
+
+<p>Tempo mínimo de rotação:
+
+<strong id="meAngularTime"></strong>
+
+</p>
+
+<p>Tempo disponível para movimento:
+
+<strong id="meMoveTime"></strong>
+
+</p>
+
+<p>Intervalo mínimo estimado:
+
+<strong id="meRequiredInterval"></strong>
+
+</p>
+
+</div>
+
+<p id="meMotorWarning"></p>
+
+<svg id="meMotorDiagram"
+viewBox="0 0 340 170"
+style="width:100%;background:#20242a;border-radius:12px">
+
+</svg>
+
+<p id="meMotorAdvice"></p>
+
+</div>
+
+<h3>Checklist de captura</h3>
+
+<div id="meChecklist"></div>
+
+`;
+
+const first=motion.querySelector('section');
+
+if(first){
+
+first.insertAdjacentElement('afterend',panel);
+
+}else{
+
+motion.prepend(panel);
+
+}
+
+const cameras={
+
+canon:{
+
+name:'Canon EOS · Mirrorless',
+
+advice:'Priorize sequências RAW quando disponíveis. Use intervalômetro interno ou externo e exposição manual.',
+
+mode:'Intervalômetro / fotografia sequencial',
+
+resolution:'Resolução fotográfica nativa',
+
+color:'RAW para fotografias; perfil compatível para vídeo',
+
+focus:'Manual após confirmar o foco',
+
+fov:'Definido pela lente utilizada'
+
+},
+
+mirrorless:{
+
+name:'Mirrorless / DSLR',
+
+advice:'Confirme a disponibilidade do intervalômetro, alimentação externa e gravação RAW.',
+
+mode:'Intervalômetro',
+
+resolution:'Resolução fotográfica nativa',
+
+color:'RAW ou perfil de vídeo compatível',
+
+focus:'Manual',
+
+fov:'Definido pela lente'
+
+},
+
+action5:{
+
+name:'DJI Osmo Action 5 Pro',
+
+advice:'Utilize montagem rígida para timelapse fixo. Para deslocamento, teste o modo Hyperlapse disponível na câmera.',
+
+mode:'Timelapse / Hyperlapse',
+
+resolution:'4K quando disponível no modo',
+
+color:'D-Log M se disponível; caso contrário Normal',
+
+focus:'Foco fixo; respeite a distância mínima',
+
+fov:'Amplo ou corrigido, conforme a cena'
+
+},
+
+action6:{
+
+name:'DJI Osmo Action 6',
+
+advice:'Confirme os controles de exposição e abertura disponíveis no modo escolhido. Evite alterações de exposição durante uma sequência estável.',
+
+mode:'Timelapse / Hyperlapse compatível',
+
+resolution:'4K quando disponível',
+
+color:'D-Log M se disponível; caso contrário Normal',
+
+focus:'Respeite a faixa de foco do equipamento',
+
+fov:'Amplo para movimento; corrigido para arquitetura'
+
+},
+
+nano:{
+
+name:'DJI Osmo Nano',
+
+advice:'Verifique autonomia, armazenamento e aquecimento antes de iniciar capturas prolongadas.',
+
+mode:'Modo temporal compatível ou vídeo acelerado',
+
+resolution:'4K quando disponível',
+
+color:'D-Log M se disponível; caso contrário Normal',
+
+focus:'Respeite a distância mínima de foco',
+
+fov:'Amplo para POV'
+
+},
+
+pocket:{
+
+name:'DJI Osmo Pocket',
+
+advice:'O gimbal pode permitir movimentos programados. Confirme a disponibilidade de Motionlapse e pontos de trajetória no seu modelo.',
+
+mode:'Timelapse / Motionlapse / Hyperlapse compatível',
+
+resolution:'4K quando disponível',
+
+color:'D-Log M se disponível; caso contrário Normal',
+
+focus:'Travar o foco quando possível',
+
+fov:'Lente principal para melhor consistência'
+
+},
+
+'360':{
+
+name:'DJI Osmo 360',
+
+advice:'Mantenha as lentes limpas, observe as linhas de costura e planeje o reenquadramento na edição.',
+
+mode:'Captura temporal 360 compatível',
+
+resolution:'Maior resolução 360 disponível no modo',
+
+color:'Perfil compatível com o fluxo de edição',
+
+focus:'Respeite a distância mínima de costura',
+
+fov:'360 graus ou reenquadramento posterior'
+
+},
+
+drone:{
+
+name:'DJI Drone',
+
+advice:'Planeje trajetória, vento, obstáculos, autonomia e retorno seguro. Confirme as funções Hyperlapse do modelo.',
+
+mode:'Hyperlapse aéreo compatível',
+
+resolution:'Resolução disponível no modo de voo',
+
+color:'RAW ou perfil Log compatível, quando disponível',
+
+focus:'Confirmar foco antes da trajetória',
+
+fov:'Lente principal, evitando zoom digital'
+
+},
+
+phone:{
+
+name:'Smartphone',
+
+advice:'Use suporte firme, desative notificações e verifique se o aplicativo permite travar a exposição.',
+
+mode:'Timelapse nativo ou aplicativo manual',
+
+resolution:'Maior resolução compatível',
+
+color:'Normal ou Log quando suportado',
+
+focus:'Bloquear foco quando possível',
+
+fov:'Câmera principal'
+
+}
+
+};
+
+function put(id,value){
+
+const node=el(id);
+
+if(node)node.textContent=value;
+
+}
+
+function num(id){
+
+const node=el(id);
+
+if(!node||node.value.trim()==='')return NaN;
+
+return Number(node.value);
+
+}
+
+function fmt(n,d=2){
+
+return Number.isFinite(n)?
+Number(n.toFixed(d)).toLocaleString('pt-BR',
+{maximumFractionDigits:d}):'—';
+
+}
+
+function warning(id,text,ok){
+
+const node=el(id);
+
+node.textContent=text;
+
+node.style.color=ok?'#b5d99a':'#ef9999';
+
+}
+
+function update(){
+
+const camera=el('motCamera').value;
+
+const c=cameras[camera]||cameras.mirrorless;
+
+const type=el('motType').value;
+
+const support=el('motSupport').value;
+
+const light=el('motLight').value;
+
+const acquisition=el('meAcquisition').value;
+
+const calc=el('motCalc').value;
+
+const fps=num('motFPS');
+
+let frames=Math.round(num('motVideo')*fps);
+
+let interval=num('motInterval');
+
+let capture=0;
+
+if(calc==='capture'){
+
+capture=(frames-1)*interval;
+
+}
+
+if(calc==='video'){
+
+frames=Math.floor(num('motCapture')*60/interval)+1;
+
+capture=(frames-1)*interval;
+
+}
+
+if(calc==='interval'){
+
+capture=num('motCapture')*60;
+
+interval=capture/(frames-1);
+
+}
+
+put('meCameraName',c.name);
+
+put('meCameraAdvice',c.advice);
+
+put('meMode',c.mode);
+
+put('meResolution',c.resolution);
+
+put('meColor',c.color);
+
+put('meFocus',c.focus);
+
+put('meFOV',c.fov);
+
+const wb={
+
+sun:'5600 K',
+
+cloud:'6500 K',
+
+shade:'7500 K',
+
+gold:'5500 K',
+
+night:'4000 K',
+
+variable:'5000 K como referência'
+
+};
+
+put('meWB',wb[light]||'5600 K');
+
+put('meExposure',
+
+type==='holy'?
+
+'Exposição progressiva para acompanhar a mudança de luz':
+
+'Manual ou bloqueada, quando disponível'
+
+);
+
+put('meStabilization',
+
+support==='tripod'?
+
+'Desativar estabilização eletrônica quando apropriado; manter o gimbal ativo se necessário':
+
+'Estabilização compatível com o movimento'
+
+);
+
+put('meProfileWarning',
+
+'Resolução, perfil de cor, intervalos e controles dependem do modelo, firmware e modo de captura. Confirme no equipamento.'
+
+);
+
+const acquisitionAdvice={
+
+sequence:'Permite controle individual dos frames e maior flexibilidade na edição.',
+
+internal:'A câmera gera o vídeo internamente. O número de fotografias calculado representa uma equivalência teórica.',
+
+video:'Grave continuamente e acelere na edição. O intervalo calculado representa uma referência de amostragem, não um disparo real.'
+
+};
+
+put('meAcquisitionAdvice',
+
+acquisitionAdvice[acquisition]
+
+);
+
+el('meContinuousBox').hidden=
+
+acquisition!=='video';
+
+const valid=
+
+Number.isFinite(interval)&&interval>0&&
+
+Number.isFinite(capture)&&capture>=0&&
+
+Number.isFinite(frames)&&frames>=2&&
+
+Number.isFinite(fps)&&fps>0;
+
+const motorized=
+
+['slider','dolly','pan'].includes(support);
+
+el('meMotorBox').hidden=!motorized;
+
+if(!valid){
+
+put('meInterval','—');
+
+put('meFrames','—');
+
+put('meDuration','—');
+
+put('meUsefulBattery','—');
+
+put('meStorageResult','—');
+
+put('meSpeed','—');
+
+put('meOriginalFrames','—');
+
+put('meVideoStorage','—');
+
+['meStep','meRotationStep','meLinearTime',
+
+'meAngularTime','meMoveTime',
+
+'meRequiredInterval'].forEach(id=>put(id,'—'));
+
+warning('meIntervalWarning',
+
+'Confira os valores da calculadora de tempo.',false);
+
+put('meBatteryWarning','');
+
+put('meStorageWarning','');
+
+put('meMotorWarning','');
+
+el('meMotorDiagram').innerHTML='';
+
+return;
+
+}
+
+const finalVideo=frames/fps;
+
+const reserve=num('motReserve');
+
+const angle=num('motBlur');
+
+const exposure=
+
+Math.max(0,Math.min(
+
+interval*angle/360,
+
+interval-reserve
+
+));
+
+const total=capture+exposure;
+
+put('meInterval',fmt(interval,3)+' s');
+
+put('meFrames',fmt(frames,0));
+
+put('meDuration',fmt(total/60,2)+' min');
+
+const minInterval=num('meMinInterval');
+
+const maxInterval=num('meMaxInterval');
+
+if(acquisition==='video'){
+
+put('meIntervalWarning',
+
+'Os limites de intervalo não se aplicam à gravação contínua.');
+
+}else{
+
+const intervalOK=
+
+minInterval>0&&
+
+maxInterval>=minInterval&&
+
+interval>=minInterval&&
+
+interval<=maxInterval;
+
+warning('meIntervalWarning',
+
+intervalOK?
+
+'Intervalo dentro dos limites informados.':
+
+'Intervalo fora dos limites informados. Revise a configuração.',
+
+intervalOK
+
+);
+
+}
+
+const battery=num('meBattery');
+
+const batteryReserve=num('meBatteryReserve');
+
+const usefulBattery=
+
+battery>0&&batteryReserve>=0&&batteryReserve<=90?
+
+battery*(1-batteryReserve/100):NaN;
+
+put('meUsefulBattery',fmt(usefulBattery)+' min');
+
+const recordingTime=
+
+acquisition==='video'?capture:total;
+
+const batteryOK=
+
+Number.isFinite(usefulBattery)&&
+
+recordingTime/60<=usefulBattery;
+
+warning('meBatteryWarning',
+
+batteryOK?
+
+'Autonomia estimada suficiente.':
+
+'Autonomia insuficiente ou não informada. Revise a duração e a alimentação.',
+
+batteryOK
+
+);
+
+if(camera==='drone'){
+
+el('meBatteryWarning').textContent+=
+
+' A estimativa não substitui o planejamento de voo e retorno seguro.';
+
+}
+
+let storage;
+
+if(acquisition==='sequence'){
+
+storage=frames*num('motFile')/1000;
+
+}else if(acquisition==='internal'){
+
+storage=finalVideo*num('motBitrate')/8000;
+
+}else{
+
+const recordFPS=num('meRecordFPS');
+
+const bitrate=num('meRecordBitrate');
+
+storage=capture*bitrate/8000;
+
+put('meSpeed',fmt(capture/finalVideo)+'×');
+
+put('meOriginalFrames',
+
+fmt(Math.round(capture*recordFPS),0));
+
+put('meVideoStorage',fmt(storage)+' GB');
+
+}
+
+const storageMargin=storage*1.2;
+
+put('meStorageResult',
+
+fmt(storage)+' GB · com margem: '+
+
+fmt(storageMargin)+' GB');
+
+const storageOK=
+
+Number.isFinite(storageMargin)&&
+
+storageMargin>=0&&
+
+num('meStorage')>=storageMargin;
+
+warning('meStorageWarning',
+
+storageOK?
+
+'Espaço suficiente segundo a estimativa.':
+
+'Espaço insuficiente ou valores inválidos.',
+
+storageOK
+
+);
+
+if(acquisition==='internal'){
+
+el('meStorageWarning').textContent+=
+
+' Arquivos intermediários, se gerados pela câmera, não estão incluídos.';
+
+}
+
+if(motorized){
+
+const distance=num('motDistance')*1000;
+
+const rotation=num('motRotation');
+
+const steps=frames-1;
+
+const step=distance/steps;
+
+const rotationStep=rotation/steps;
+
+const speed=num('meMotorSpeed');
+
+const angularSpeed=num('meAngularSpeed');
+
+const settling=num('meSettling');
+
+const movement=el('motMovement').value;
+
+const linearTime=step/speed;
+
+const angularTime=rotationStep/angularSpeed;
+
+const moveTime=
+
+Math.max(0,interval-exposure-reserve-settling);
+
+const required=
+
+exposure+reserve+settling+
+
+linearTime+angularTime;
+
+put('meStep',fmt(step,3)+' mm');
+
+put('meRotationStep',fmt(rotationStep,3)+'°');
+
+put('meLinearTime',fmt(linearTime,3)+' s');
+
+put('meAngularTime',fmt(angularTime,3)+' s');
+
+put('meMoveTime',fmt(moveTime,3)+' s');
+
+put('meRequiredInterval',fmt(required,3)+' s');
+
+const travelOK=
+
+distance>=0&&
+
+distance<=num('meTravel')*1000;
+
+const rotationOK=
+
+rotation>=0&&
+
+rotation<=num('meRotationLimit');
+
+const continuous=movement==='continuous';
+
+const linearAverage=distance/capture;
+
+const angularAverage=rotation/capture;
+
+const speedOK=
+
+speed>0&&angularSpeed>0&&settling>=0&&
+
+(continuous?
+
+linearAverage<=speed&&angularAverage<=angularSpeed:
+
+required<=interval&&exposure>0);
+
+const messages=[];
+
+if(!travelOK){
+
+messages.push('Deslocamento excede a capacidade informada.');
+
+}
+
+if(!rotationOK){
+
+messages.push('Rotação excede a amplitude informada.');
+
+}
+
+if(!speedOK){
+
+messages.push('Tempo ou velocidade insuficiente para o movimento planejado.');
+
+}
+
+if(acquisition==='video'&&!continuous){
+
+messages.push('Para vídeo contínuo, prefira movimento contínuo do motor.');
+
+}
+
+const motorOK=messages.length===0;
+
+warning('meMotorWarning',
+
+motorOK?
+
+'Movimento teoricamente viável segundo os limites informados.':
+
+messages.join(' '),
+
+motorOK
+
+);
+
+if(continuous){
+
+put('meMoveTime','Movimento contínuo');
+
+put('meRequiredInterval','Não se aplica');
+
+put('meMotorAdvice',
+
+'Velocidade linear média: '+fmt(linearAverage,3)+
+
+' mm/s. Velocidade angular média: '+
+
+fmt(angularAverage,3)+
+
+' graus/s. Verifique aceleração, desaceleração e suavidade do motor.');
+
+}else{
+
+put('meMotorAdvice',
+
+'Sequência: fotografar, processar, movimentar, estabilizar e repetir. O cálculo considera os movimentos linear e angular consecutivos.');
+
+}
+
+let svg=`
+
+<text x="170" y="23"
+
+fill="#65d6d0"
+
+text-anchor="middle"
+
+font-size="12">
+
+MOTORIZED MOTION
+
+</text>
+
+<line x1="30" y1="95" x2="310" y2="95"
+
+stroke="#65d6d0"
+
+stroke-width="5"
+
+stroke-linecap="round"/>
+
+`;
+
+for(let i=0;i<9;i++){
+
+const x=30+i*35;
+
+svg+=`
+
+<circle cx="${x}" cy="95"
+
+r="4" fill="#efbd70"/>
+
+`;
+
+}
+
+svg+=`
+
+<rect x="20" y="54"
+
+width="42" height="28"
+
+rx="5" fill="#65d6d0"/>
+
+<circle cx="41" cy="68"
+
+r="9" fill="#20242a"/>
+
+<rect x="278" y="54"
+
+width="42" height="28"
+
+rx="5" fill="none"
+
+stroke="#65d6d0"
+
+stroke-dasharray="4 3"/>
+
+<text x="30" y="120"
+
+fill="#ddd"
+
+font-size="10">
+
+START
+
+</text>
+
+<text x="310" y="120"
+
+fill="#ddd"
+
+font-size="10"
+
+text-anchor="end">
+
+END
+
+</text>
+
+<text x="170" y="145"
+
+fill="#efbd70"
+
+font-size="12"
+
+text-anchor="middle">
+
+${fmt(distance/1000)} m · ${fmt(rotation)}°
+
+</text>
+
+`;
+
+el('meMotorDiagram').innerHTML=svg;
+
+}
+
+}
+
+const checklist=[
+
+'Confirmar o modo de captura no equipamento.',
+
+'Verificar intervalo mínimo e máximo disponíveis.',
+
+'Limpar lente e filtros.',
+
+'Conferir enquadramento inicial e final.',
+
+'Verificar exposição e balanço de branco.',
+
+'Confirmar autonomia e armazenamento.',
+
+'Testar a trajetória antes da captura definitiva.',
+
+'Verificar fixação e estabilidade do equipamento.',
+
+'Conferir os primeiros frames.',
+
+'Preservar os arquivos originais.'
+
+];
+
+checklist.forEach((item,i)=>{
+
+const row=document.createElement('label');
+
+row.style.cssText=
+
+'display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px';
+
+const check=document.createElement('input');
+
+check.type='checkbox';
+
+check.id='meCheck'+i;
+
+check.style.cssText='width:18px;height:18px;margin:0;flex-shrink:0';
+
+row.appendChild(check);
+
+row.appendChild(document.createTextNode(item));
+
+el('meChecklist').appendChild(row);
+
+});
+
+motion.addEventListener('input',update);
+
+motion.addEventListener('change',update);
+
+motion.addEventListener('click',()=>{
+
+requestAnimationFrame(update);
+
+});
+
+update();
+
+})();
+</script>
