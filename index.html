@@ -36129,3 +36129,406 @@ window.addEventListener("load",scanAll);
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+if(document.getElementById("saChecklistDiagnostic")) return;
+
+const button=document.createElement("button");
+
+button.id="saChecklistDiagnostic";
+
+button.type="button";
+
+button.textContent="Diagnóstico dos checklists";
+
+button.style.cssText=`
+
+position:fixed;
+
+bottom:20px;
+
+right:15px;
+
+z-index:99999;
+
+background:#252a30;
+
+color:#79c5b7;
+
+border:1px solid #79c5b7;
+
+border-radius:10px;
+
+padding:12px;
+
+font-size:13px;
+
+cursor:pointer;
+
+`;
+
+document.body.appendChild(button);
+
+function diagnose(){
+
+const lines=[];
+
+lines.push("STUDIO ASSISTANT");
+
+lines.push("DIAGNÓSTICO DOS CHECKLISTS");
+
+lines.push("");
+
+lines.push(
+
+"Atualização anterior instalada: "+
+
+(document.getElementById("saChecklistStandard")
+
+?"SIM":"NÃO")
+
+);
+
+lines.push(
+
+"Indicadores criados: "+
+
+document.querySelectorAll(".saCheckProgress").length
+
+);
+
+lines.push("");
+
+const modules=[
+
+"studioLight",
+
+"studioCamera",
+
+"studioNature",
+
+"studioFilter",
+
+"studioNight",
+
+"studioMacro",
+
+"studioMotion",
+
+"studioStreet",
+
+"studioCinema",
+
+"studioDJI",
+
+"studioFood",
+
+"studioSlider",
+
+"studioGimbal"
+
+];
+
+function describe(node){
+
+if(!node) return "—";
+
+return node.tagName+
+
+(node.id?"#"+node.id:"")+
+
+(node.className&&typeof node.className==="string"
+
+?"."+node.className.trim().replace(/\s+/g,".")
+
+:"");
+
+}
+
+modules.forEach(id=>{
+
+const module=document.getElementById(id);
+
+lines.push("========== "+id+" ==========");
+
+if(!module){
+
+lines.push("Módulo não encontrado");
+
+lines.push("");
+
+return;
+
+}
+
+const boxes=Array.from(
+
+module.querySelectorAll('input[type="checkbox"]')
+
+);
+
+lines.push("Checkboxes: "+boxes.length);
+
+const headings=Array.from(
+
+module.querySelectorAll(
+
+"h1,h2,h3,h4,h5,h6,strong,b,legend"
+
+)
+
+).filter(node=>{
+
+const text=node.textContent.trim();
+
+return text.length<120&&
+
+/check\s*list|verifica|conferência/i.test(text);
+
+});
+
+lines.push("Títulos encontrados: "+headings.length);
+
+headings.forEach(heading=>{
+
+lines.push("Título: "+heading.textContent.trim());
+
+lines.push("Elemento: "+describe(heading));
+
+let parent=heading.parentElement;
+
+let level=0;
+
+while(parent&&parent!==module&&level<5){
+
+lines.push(
+
+"Container "+level+": "+
+
+describe(parent)+
+
+" | caixas: "+
+
+parent.querySelectorAll('input[type="checkbox"]').length
+
+);
+
+parent=parent.parentElement;
+
+level++;
+
+}
+
+});
+
+boxes.forEach((box,i)=>{
+
+const label=box.closest("label");
+
+lines.push(
+
+(i+1)+". "+describe(box)+
+
+" | "+(label?label.textContent.trim():"")+
+
+" | pai: "+describe(box.parentElement)
+
+);
+
+});
+
+const buttons=Array.from(
+
+module.querySelectorAll("button")
+
+).filter(b=>
+
+/limpar|reset|desmarcar/i.test(b.textContent)
+
+);
+
+buttons.forEach(b=>{
+
+lines.push(
+
+"Botão: "+describe(b)+
+
+" | "+b.textContent.trim()
+
+);
+
+});
+
+lines.push("");
+
+});
+
+return lines.join("\n");
+
+}
+
+button.addEventListener("click",()=>{
+
+const previous=document.getElementById("saDiagnosticWindow");
+
+if(previous){
+
+previous.remove();
+
+return;
+
+}
+
+const overlay=document.createElement("div");
+
+overlay.id="saDiagnosticWindow";
+
+overlay.style.cssText=`
+
+position:fixed;
+
+inset:0;
+
+z-index:100000;
+
+background:#171a1f;
+
+color:#ffffff;
+
+padding:20px;
+
+overflow:auto;
+
+box-sizing:border-box;
+
+`;
+
+const title=document.createElement("h2");
+
+title.textContent="Diagnóstico dos checklists";
+
+title.style.color="#79c5b7";
+
+const note=document.createElement("p");
+
+note.textContent=
+
+"Copie o relatório completo e envie ao assistente.";
+
+const report=document.createElement("textarea");
+
+report.value=diagnose();
+
+report.readOnly=true;
+
+report.style.cssText=`
+
+width:100%;
+
+height:55vh;
+
+background:#252a30;
+
+color:#ffffff;
+
+border:1px solid #79c5b7;
+
+border-radius:8px;
+
+padding:10px;
+
+font-size:12px;
+
+box-sizing:border-box;
+
+`;
+
+const copy=document.createElement("button");
+
+copy.type="button";
+
+copy.textContent="Copiar relatório";
+
+copy.style.cssText=`
+
+display:block;
+
+width:100%;
+
+padding:14px;
+
+margin-top:12px;
+
+background:#79c5b7;
+
+color:#171a1f;
+
+border:0;
+
+border-radius:8px;
+
+font-weight:bold;
+
+`;
+
+copy.addEventListener("click",async()=>{
+
+try{
+
+await navigator.clipboard.writeText(report.value);
+
+copy.textContent="Relatório copiado!";
+
+}catch(error){
+
+report.focus();
+
+report.select();
+
+report.setSelectionRange(0,report.value.length);
+
+copy.textContent="Selecione e copie o relatório";
+
+}
+
+});
+
+const close=document.createElement("button");
+
+close.type="button";
+
+close.textContent="Fechar diagnóstico";
+
+close.style.cssText=`
+
+display:block;
+
+width:100%;
+
+padding:14px;
+
+margin-top:12px;
+
+background:transparent;
+
+color:#79c5b7;
+
+border:1px solid #79c5b7;
+
+border-radius:8px;
+
+`;
+
+close.addEventListener("click",()=>overlay.remove());
+
+overlay.append(title,note,report,copy,close);
+
+document.body.appendChild(overlay);
+
+});
+
+})();
+</script>
