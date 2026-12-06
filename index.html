@@ -737,3 +737,471 @@ atualizarCamera();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+const nav=document.getElementById('studioNav');
+const camera=document.getElementById('studioCamera');
+const modules=home.querySelector('.studioModules');
+
+const tile=document.createElement('button');
+tile.className='studioTile';
+tile.style.color='#b5d99a';
+
+tile.innerHTML=`
+<svg viewBox="0 0 48 48" fill="none"
+stroke="currentColor" stroke-width="2.5"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 33L17 20Q17 8 29 8Q38 8 38 18L45 21L38 24Q34 38 19 38Z"/>
+<path d="M17 20L29 26L19 38M24 38V44M31 36V44"/>
+<circle cx="32" cy="15" r="1.5" fill="currentColor"/>
+</svg>
+<strong>Nature Calculator</strong>
+<small>Natureza e vida selvagem</small>
+`;
+
+modules.appendChild(tile);
+
+const nature=document.createElement('div');
+nature.id='studioNature';
+nature.hidden=true;
+
+nature.style.cssText=
+'max-width:800px;margin:auto;padding:16px';
+
+const style=document.createElement('style');
+style.textContent=
+'#studioNature[hidden]{display:none!important}';
+
+document.head.appendChild(style);
+document.body.appendChild(nature);
+
+nature.innerHTML=`
+
+<section>
+<h2 style="color:#b5d99a">Nature Calculator</h2>
+<p>Fotografia & Filmagem de natureza</p>
+
+<label>Tipo de trabalho</label>
+<select id="natMode">
+<option value="photo">Fotografia</option>
+<option value="video">Filmagem</option>
+</select>
+
+<label>Tipo de assunto</label>
+<select id="natSubject">
+<option value="still">Pássaros pousados</option>
+<option value="flight">Pássaros em voo</option>
+<option value="animal">Animais selvagens</option>
+<option value="running">Animais em movimento</option>
+<option value="macro">Insetos e macrofotografia</option>
+<option value="flower">Flores e vegetação</option>
+<option value="land">Paisagens</option>
+<option value="water">Água · congelar movimento</option>
+<option value="silk">Água · efeito sedoso</option>
+</select>
+
+<label>Sensor da câmera</label>
+<select id="natSensor">
+<option value="1.6">APS-C Canon · 1.6x</option>
+<option value="1.5">APS-C · 1.5x</option>
+<option value="1">Full Frame</option>
+</select>
+
+<label>Distância focal</label>
+<select id="natLens">
+<option>15</option>
+<option>24</option>
+<option>35</option>
+<option>50</option>
+<option>85</option>
+<option>100</option>
+<option>135</option>
+<option>200</option>
+<option>300</option>
+<option selected>400</option>
+<option>500</option>
+<option>600</option>
+<option>800</option>
+</select>
+
+<p id="natEquivalent"
+style="color:#b5d99a"></p>
+
+<label>Abertura máxima da lente</label>
+<select id="natMaxAp">
+<option>1.4</option>
+<option>1.8</option>
+<option>2</option>
+<option>2.8</option>
+<option>4</option>
+<option>4.5</option>
+<option>5.6</option>
+<option>6.3</option>
+<option>7.1</option>
+<option selected>8</option>
+<option>9</option>
+<option>11</option>
+</select>
+
+<label>Tipo de abertura</label>
+<select id="natFixed">
+<option value="variable">Ajustável</option>
+<option value="fixed">Fixa</option>
+</select>
+
+<label>Condições de luminosidade</label>
+<select id="natLight">
+<option value="sun">Sol intenso</option>
+<option value="cloud">Nublado</option>
+<option value="shade">Sombra</option>
+<option value="dawn">Amanhecer ou entardecer</option>
+</select>
+
+<label>Suporte da câmera</label>
+<select id="natSupport">
+<option value="hand">Na mão</option>
+<option value="mono">Monopé</option>
+<option value="tripod">Tripé</option>
+</select>
+
+<div id="natVideoOptions" hidden>
+<label>Quadros por segundo</label>
+<select id="natFps">
+<option>24</option>
+<option selected>25</option>
+<option>30</option>
+<option>50</option>
+<option>60</option>
+<option>100</option>
+<option>120</option>
+</select>
+</div>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">Modo Manual · M</h2>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center">
+
+<div>
+<small>Velocidade</small>
+<p id="natShutter"
+style="font-size:24px;color:#b5d99a;font-weight:bold"></p>
+</div>
+
+<div>
+<small>Abertura</small>
+<p id="natAperture"
+style="font-size:24px;color:#b5d99a;font-weight:bold"></p>
+</div>
+
+<div>
+<small>ISO</small>
+<p id="natIso"
+style="font-size:24px;color:#b5d99a;font-weight:bold"></p>
+</div>
+
+</div>
+
+<p>Balanço de branco inicial</p>
+<strong id="natWB"
+style="font-size:26px;color:#b5d99a"></strong>
+
+<p id="natExposureAdvice"></p>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">Foco e rastreamento</h2>
+
+<p>Modo de foco</p>
+<strong id="natAF"></strong>
+
+<p>Detecção do assunto</p>
+<strong id="natTracking"></strong>
+
+<div id="natBurstBox">
+<p>Modo de disparo</p>
+<strong id="natBurst"></strong>
+</div>
+
+<p>Estabilização</p>
+<strong id="natIS"></strong>
+
+</section>
+
+<section>
+
+<h2 style="color:#b5d99a">Recomendações</h2>
+
+<p id="natAdvice"></p>
+
+<p id="natFilter"></p>
+
+<small>
+Configurações iniciais estimadas.
+Confira o histograma, a exposição e a nitidez.
+As funções de foco dependem do modelo da câmera.
+</small>
+
+</section>
+
+`;
+
+function el(id){
+return document.getElementById(id);
+}
+
+const presets={
+
+still:{
+speed:500,
+ap:5.6,
+af:'Servo AF',
+tracking:'Animais · Detecção de olhos',
+burst:'Contínuo',
+advice:'Priorize o foco nos olhos. Observe pequenos movimentos da cabeça.'
+},
+
+flight:{
+speed:2500,
+ap:5.6,
+af:'Servo AF',
+tracking:'Animais · Olhos e rastreamento',
+burst:'Contínuo de alta velocidade',
+advice:'Acompanhe o pássaro antes de disparar. Mantenha espaço na direção do voo.'
+},
+
+animal:{
+speed:1000,
+ap:5.6,
+af:'Servo AF',
+tracking:'Animais · Detecção de olhos',
+burst:'Contínuo',
+advice:'Mantenha distância segura e respeite o comportamento do animal.'
+},
+
+running:{
+speed:2000,
+ap:5.6,
+af:'Servo AF',
+tracking:'Animais · Rastreamento contínuo',
+burst:'Contínuo de alta velocidade',
+advice:'Acompanhe o movimento e priorize a velocidade do obturador.'
+},
+
+macro:{
+speed:500,
+ap:8,
+af:'Manual ou AF pontual',
+tracking:'Ponto de foco pequeno',
+burst:'Único ou contínuo',
+advice:'A profundidade de campo é reduzida. Considere iluminação difusa ou focus stacking para assuntos imóveis.'
+},
+
+flower:{
+speed:250,
+ap:5.6,
+af:'One Shot ou Servo AF com vento',
+tracking:'Ponto único',
+burst:'Disparo único',
+advice:'Observe o vento e procure um fundo limpo.'
+},
+
+land:{
+speed:125,
+ap:8,
+af:'One Shot ou foco manual',
+tracking:'Ponto único',
+burst:'Disparo único',
+advice:'Use tripé quando possível e confira a nitidez do primeiro plano ao fundo.'
+},
+
+water:{
+speed:1000,
+ap:8,
+af:'One Shot ou foco manual',
+tracking:'Ponto único',
+burst:'Contínuo ou único',
+advice:'Use velocidade elevada para congelar gotas e respingos.'
+},
+
+silk:{
+speed:0.5,
+ap:8,
+af:'One Shot ou foco manual',
+tracking:'Ponto único',
+burst:'Disparo único',
+advice:'Use tripé e temporizador. Experimente exposições entre meio segundo e vários segundos.'
+}
+
+};
+
+function atualizarNature(){
+
+const modo=el('natMode').value;
+const assunto=el('natSubject').value;
+const f=Number(el('natLens').value);
+const crop=Number(el('natSensor').value);
+const maxAp=Number(el('natMaxAp').value);
+const fixa=el('natFixed').value==='fixed';
+const luz=el('natLight').value;
+const suporte=el('natSupport').value;
+const fps=Number(el('natFps').value);
+
+const p=presets[assunto];
+
+el('natVideoOptions').hidden=modo!=='video';
+el('natBurstBox').hidden=modo==='video';
+
+el('natEquivalent').textContent=
+f+' mm · Equivalência Full Frame: '+
+Math.round(f*crop)+' mm';
+
+let abertura=fixa?maxAp:Math.max(maxAp,p.ap);
+
+let velocidade=p.speed;
+
+const velocidades=[
+125,160,200,250,320,400,500,640,
+800,1000,1250,1600,2000,2500,
+3200,4000,5000,6400,8000
+];
+
+if(modo==='photo'&&suporte==='hand'
+&&assunto!=='silk'){
+
+const minimo=Math.max(p.speed,f*crop);
+
+velocidade=velocidades.find(v=>v>=minimo)||8000;
+
+}
+
+if(modo==='photo'&&assunto==='land'
+&&suporte==='tripod'){
+velocidade=30;
+}
+
+if(modo==='video'){
+
+const videoSpeeds={
+24:50,
+25:50,
+30:60,
+50:100,
+60:120,
+100:200,
+120:240
+};
+
+velocidade=videoSpeeds[fps];
+
+}
+
+el('natShutter').textContent=
+velocidade>=1?'1/'+velocidade:
+(1/velocidade)+' s';
+
+el('natAperture').textContent='f/'+abertura;
+
+el('natIso').textContent=
+modo==='photo'&&assunto==='silk'?'100':'Auto';
+
+const wb={
+sun:5600,
+cloud:6500,
+shade:7500,
+dawn:5500
+};
+
+el('natWB').textContent=wb[luz]+' K';
+
+const exposure={
+sun:'Confira as altas luzes e evite áreas estouradas.',
+cloud:'Observe a exposição e o contraste do assunto.',
+shade:'O ISO pode subir. Confira o ruído da imagem.',
+dawn:'Pouca luz pode exigir ISO elevado ou redução da velocidade, quando o movimento permitir.'
+};
+
+el('natExposureAdvice').textContent=
+exposure[luz];
+
+el('natAF').textContent=
+modo==='video'&&p.af==='Servo AF'
+?'Movie Servo AF':p.af;
+
+el('natTracking').textContent=p.tracking;
+el('natBurst').textContent=p.burst;
+
+el('natIS').textContent=
+suporte==='tripod'
+?'Verifique o modo de estabilização recomendado para tripé.'
+:'Ativar estabilização, se disponível.';
+
+let conselho=p.advice;
+
+if(modo==='video'){
+conselho+=' Na filmagem, a velocidade segue aproximadamente a regra dos 180 graus.';
+}
+
+if(modo==='video'&&assunto==='silk'){
+conselho='O efeito sedoso de longa exposição é uma técnica fotográfica. No vídeo, mantenha a velocidade adequada aos FPS.';
+}
+
+if(modo==='photo'&&assunto==='silk'
+&&suporte!=='tripod'){
+conselho+=' Atenção: utilize um tripé.';
+}
+
+el('natAdvice').textContent=conselho;
+
+let filtro='';
+
+if(modo==='video'){
+filtro='Filtro ND: considere utilizar se houver excesso de luz com a velocidade e abertura selecionadas.';
+}
+
+if(modo==='photo'&&assunto==='silk'){
+filtro='Filtro ND: pode ser necessário para obter longa exposição sem superexpor a imagem.';
+}
+
+if(modo==='photo'&&assunto==='land'){
+filtro='Filtro CPL: pode ajudar a controlar reflexos e realçar a vegetação.';
+}
+
+el('natFilter').textContent=filtro;
+
+}
+
+nature.addEventListener('input',atualizarNature);
+nature.addEventListener('change',atualizarNature);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+nav.hidden=false;
+camera.hidden=true;
+nature.hidden=false;
+
+window.scrollTo(0,0);
+
+});
+
+['studioBack','openLight','openCamera'].forEach(id=>{
+
+el(id).addEventListener('click',()=>{
+nature.hidden=true;
+});
+
+});
+
+atualizarNature();
+
+})();
+</script>
