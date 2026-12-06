@@ -28889,3 +28889,2246 @@ updateChecklist();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+const home=document.getElementById("studioHome");
+const nav=document.getElementById("studioNav");
+
+if(!home||!nav||document.getElementById("studioGimbal")) return;
+
+const modules=home.querySelector(".studioModules");
+
+if(!modules) return;
+
+const tile=document.createElement("button");
+
+tile.id="openGimbal";
+tile.className="studioTile";
+tile.style.borderColor="#79c5b7";
+
+tile.innerHTML=`
+
+<div style="font-size:30px;margin-bottom:10px">
+🎥
+</div>
+
+<strong style="color:#79c5b7">
+Gimbal Assistant
+</strong>
+
+<div style="font-size:12px;margin-top:8px">
+Balance · Tracking · Cinematic Motion
+</div>
+
+`;
+
+modules.appendChild(tile);
+
+const style=document.createElement("style");
+
+style.textContent=`
+
+#studioGimbal[hidden]{
+display:none!important;
+}
+
+#studioGimbal{
+max-width:900px;
+margin:0 auto;
+padding:15px;
+color:#e5e8ec;
+}
+
+#studioGimbal .gbCard{
+background:#22262c;
+border:1px solid #39434b;
+border-radius:16px;
+padding:18px;
+margin-bottom:20px;
+}
+
+#studioGimbal h2{
+font-size:19px;
+color:#79c5b7;
+margin:0 0 18px;
+}
+
+#studioGimbal label{
+display:block;
+font-size:13px;
+color:#c9cdd4;
+margin:16px 0 7px;
+}
+
+#studioGimbal input:not([type="checkbox"]):not([type="range"]),
+#studioGimbal select{
+box-sizing:border-box;
+width:100%;
+padding:12px;
+background:#171a1f;
+color:#f2f4f6;
+border:1px solid #46535a;
+border-radius:9px;
+font-size:16px;
+}
+
+#studioGimbal .gbGrid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px;
+margin-top:15px;
+}
+
+#studioGimbal .gbResult{
+background:#171a1f;
+border:1px solid #39434b;
+border-radius:10px;
+padding:13px;
+margin-top:10px;
+overflow-wrap:anywhere;
+}
+
+#studioGimbal .gbResult small{
+display:block;
+color:#aeb9bf;
+font-size:12px;
+margin-bottom:8px;
+}
+
+#studioGimbal .gbResult strong{
+display:block;
+color:#79c5b7;
+font-size:22px;
+}
+
+#studioGimbal .gbNote{
+font-size:12px;
+line-height:1.65;
+color:#b8c2c8;
+}
+
+#studioGimbal .gbWarning{
+font-size:12px;
+line-height:1.65;
+color:#efbd70;
+background:#302b24;
+border:1px solid #65563d;
+padding:12px;
+border-radius:9px;
+margin-top:15px;
+}
+
+#studioGimbal .gbButton{
+box-sizing:border-box;
+width:100%;
+background:#293b3a;
+color:#79c5b7;
+border:1px solid #547c75;
+border-radius:9px;
+padding:13px;
+margin-top:12px;
+font-size:14px;
+cursor:pointer;
+}
+
+#studioGimbal [hidden]{
+display:none!important;
+}
+
+`;
+
+document.head.appendChild(style);
+
+const panel=document.createElement("div");
+
+panel.id="studioGimbal";
+panel.hidden=true;
+
+panel.innerHTML=`
+
+<header style="text-align:center;margin:15px 0 25px">
+
+<h1 style="color:#79c5b7;font-size:26px;margin-bottom:8px">
+Gimbal Assistant
+</h1>
+
+<p class="gbNote">
+Camera Stabilization &amp; Cinematic Movement
+</p>
+
+</header>
+
+
+<section class="gbCard">
+
+<h2>01 · Equipment Database</h2>
+
+<label>Fabricante</label>
+
+<select id="gbBrand">
+
+<option value="dji">DJI Ronin</option>
+
+<option value="zhiyun">Zhiyun</option>
+
+<option value="hohem">Hohem</option>
+
+<option value="feiyu">FeiyuTech</option>
+
+<option value="other">Outro fabricante</option>
+
+</select>
+
+<label>Modelo</label>
+
+<select id="gbModel"></select>
+
+<div id="gbCustomBox" hidden>
+
+<label>Nome do equipamento</label>
+
+<input id="gbCustomName"
+type="text"
+placeholder="Fabricante e modelo">
+
+</div>
+
+<label>Capacidade de carga testada (kg)</label>
+
+<input id="gbPayload"
+type="number"
+min="0.1"
+step="0.1"
+placeholder="Informar especificação">
+
+<label>Peso do gimbal sem câmera (g)</label>
+
+<input id="gbBodyWeight"
+type="number"
+min="0"
+step="1"
+placeholder="Informar peso">
+
+<label>Autonomia nominal (horas)</label>
+
+<input id="gbBatteryHours"
+type="number"
+min="0.1"
+step="0.1"
+placeholder="Informar autonomia">
+
+<div class="gbGrid">
+
+<div>
+
+<label>Velocidade máxima Pan (°/s)</label>
+
+<input id="gbPanMax"
+type="number"
+min="1"
+step="1"
+placeholder="Não confirmada">
+
+</div>
+
+<div>
+
+<label>Velocidade máxima Tilt (°/s)</label>
+
+<input id="gbTiltMax"
+type="number"
+min="1"
+step="1"
+placeholder="Não confirmada">
+
+</div>
+
+<div>
+
+<label>Velocidade máxima Roll (°/s)</label>
+
+<input id="gbRollMax"
+type="number"
+min="1"
+step="1"
+placeholder="Não confirmada">
+
+</div>
+
+<div>
+
+<label>Rotação contínua de Pan</label>
+
+<select id="gbContinuousPan">
+
+<option value="unknown">
+Não confirmada
+</option>
+
+<option value="yes">
+Sim
+</option>
+
+<option value="no">
+Não
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button class="gbButton" id="gbRestoreEquipment">
+Restaurar dados do modelo
+</button>
+
+<div class="gbWarning" id="gbEquipmentNote"></div>
+
+<p class="gbNote">
+A capacidade de carga não garante compatibilidade
+com todas as combinações de câmera e lente.
+Dimensões, centro de gravidade, montagem e espaço
+para os movimentos também devem ser verificados.
+</p>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>02 · Payload &amp; Balance</h2>
+
+<label>Corpo da câmera</label>
+
+<select id="gbCamera">
+
+<option value="r10">
+Canon EOS R10
+</option>
+
+<option value="custom">
+Outra câmera / Peso personalizado
+</option>
+
+</select>
+
+<label>Peso da câmera com bateria e cartão (g)</label>
+
+<input id="gbCameraWeight"
+type="number"
+min="0"
+step="1"
+value="429">
+
+<label>Lente</label>
+
+<select id="gbLens">
+
+<option value="rf1845">
+Canon RF-S 18–45 mm
+</option>
+
+<option value="rf35" selected>
+Canon RF 35 mm F1.8 Macro
+</option>
+
+<option value="rf50">
+Canon RF 50 mm F1.8
+</option>
+
+<option value="rf24105">
+Canon RF 24–105 mm F4–7.1
+</option>
+
+<option value="rf100macro">
+Canon RF 100 mm F2.8L Macro
+</option>
+
+<option value="custom">
+Outra lente / Peso personalizado
+</option>
+
+</select>
+
+<label>Peso da lente (g)</label>
+
+<input id="gbLensWeight"
+type="number"
+min="0"
+step="1"
+value="305">
+
+<div class="gbGrid">
+
+<div>
+
+<label>Cage (g)</label>
+
+<input id="gbCageWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+</div>
+
+<div>
+
+<label>Placa e suporte adicionais (g)</label>
+
+<input id="gbPlateWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+</div>
+
+<div>
+
+<label>Microfone (g)</label>
+
+<input id="gbMicWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+</div>
+
+<div>
+
+<label>Monitor montado na câmera (g)</label>
+
+<input id="gbMonitorWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+</div>
+
+<div>
+
+<label>Filtros (g)</label>
+
+<input id="gbFilterWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+</div>
+
+<div>
+
+<label>Cabos e outros acessórios (g)</label>
+
+<input id="gbAccessoryWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+</div>
+
+</div>
+
+<label>Acessórios fixados no punho do gimbal (g)</label>
+
+<input id="gbHandleWeight"
+type="number"
+min="0"
+step="1"
+value="0">
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Carga sobre os eixos</small>
+
+<strong id="gbTotalPayload">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Utilização da capacidade</small>
+
+<strong id="gbLoadPercent">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Margem de carga</small>
+
+<strong id="gbPayloadMargin">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Peso total transportado</small>
+
+<strong id="gbTotalRig">--</strong>
+
+</div>
+
+</div>
+
+<div style="height:12px;
+background:#39434b;
+border-radius:10px;
+overflow:hidden;
+margin-top:18px">
+
+<div id="gbLoadBar"
+style="height:100%;width:0%;
+background:#79c5b7;border-radius:10px">
+</div>
+
+</div>
+
+<div class="gbWarning" id="gbPayloadWarning"></div>
+
+<h3 style="color:#79c5b7;font-size:15px;margin-top:25px">
+Balanceamento mecânico
+</h3>
+
+<svg viewBox="0 0 340 280"
+width="100%"
+style="background:#171a1f;border-radius:12px">
+
+<rect x="143" y="205"
+width="54" height="60"
+rx="12"
+fill="#343d49"
+stroke="#79c5b7"
+stroke-width="2"/>
+
+<circle cx="170" cy="188"
+r="19"
+fill="#343d49"
+stroke="#79c5b7"
+stroke-width="3"/>
+
+<path d="M170 170V155H240V105"
+fill="none"
+stroke="#79c5b7"
+stroke-width="12"
+stroke-linejoin="round"/>
+
+<circle cx="240" cy="105"
+r="17"
+fill="#343d49"
+stroke="#9cb9d8"
+stroke-width="3"/>
+
+<path d="M224 105H170"
+stroke="#9cb9d8"
+stroke-width="10"/>
+
+<rect x="120" y="82"
+width="75" height="52"
+rx="8"
+fill="#343d49"
+stroke="#b8c2c8"
+stroke-width="2"/>
+
+<rect x="143" y="71"
+width="25" height="13"
+rx="3"
+fill="#343d49"
+stroke="#b8c2c8"/>
+
+<circle cx="157" cy="108"
+r="20"
+fill="#171a1f"
+stroke="#efbd70"
+stroke-width="3"/>
+
+<circle cx="157" cy="108"
+r="10"
+fill="#39434b"
+stroke="#efbd70"/>
+
+<ellipse cx="170" cy="188"
+rx="58" ry="19"
+fill="none"
+stroke="#79c5b7"
+stroke-width="2"
+stroke-dasharray="5 4"/>
+
+<path d="M269 72Q290 105 269 138"
+fill="none"
+stroke="#9cb9d8"
+stroke-width="2"/>
+
+<path d="M265 131L269 138L277 134"
+fill="none"
+stroke="#9cb9d8"
+stroke-width="2"/>
+
+<path d="M108 72Q157 37 205 72"
+fill="none"
+stroke="#efbd70"
+stroke-width="2"/>
+
+<path d="M195 72H205L202 62"
+fill="none"
+stroke="#efbd70"
+stroke-width="2"/>
+
+<text x="170" y="32"
+text-anchor="middle"
+font-size="13"
+fill="#efbd70">
+ROLL
+</text>
+
+<text x="290" y="58"
+text-anchor="middle"
+font-size="13"
+fill="#9cb9d8">
+TILT
+</text>
+
+<text x="78" y="193"
+text-anchor="middle"
+font-size="13"
+fill="#79c5b7">
+PAN
+</text>
+
+</svg>
+
+<p class="gbNote">
+Balanceie o conjunto com os motores desligados,
+seguindo a sequência indicada pelo fabricante.
+A ordem abaixo é um roteiro de verificação,
+não uma sequência universal de montagem.
+</p>
+
+<label>Equilíbrio do eixo Tilt · Frente e trás</label>
+
+<select id="gbBalanceTilt">
+
+<option value="pending">Não verificado</option>
+
+<option value="ok">Equilibrado</option>
+
+<option value="fail">Precisa de ajuste</option>
+
+</select>
+
+<label>Equilíbrio vertical do eixo Tilt</label>
+
+<select id="gbBalanceVertical">
+
+<option value="pending">Não verificado</option>
+
+<option value="ok">Equilibrado</option>
+
+<option value="fail">Precisa de ajuste</option>
+
+</select>
+
+<label>Equilíbrio do eixo Roll</label>
+
+<select id="gbBalanceRoll">
+
+<option value="pending">Não verificado</option>
+
+<option value="ok">Equilibrado</option>
+
+<option value="fail">Precisa de ajuste</option>
+
+</select>
+
+<label>Equilíbrio do eixo Pan</label>
+
+<select id="gbBalancePan">
+
+<option value="pending">Não verificado</option>
+
+<option value="ok">Equilibrado</option>
+
+<option value="fail">Precisa de ajuste</option>
+
+</select>
+
+<label>Liberdade de movimento dos eixos</label>
+
+<select id="gbClearance">
+
+<option value="pending">Não verificada</option>
+
+<option value="ok">Sem colisões ou cabos tensionados</option>
+
+<option value="fail">Interferência identificada</option>
+
+</select>
+
+<div class="gbResult">
+
+<small>Verificações mecânicas</small>
+
+<strong id="gbBalanceScore">0 de 5</strong>
+
+</div>
+
+<div class="gbWarning" id="gbBalanceWarning"></div>
+
+<button class="gbButton" id="gbResetBalance">
+Reiniciar verificação de equilíbrio
+</button>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>03 · Gimbal Modes</h2>
+
+<label>Modo de estabilização planejado</label>
+
+<select id="gbMode">
+
+<option value="pf">
+PF · Pan Follow
+</option>
+
+<option value="ptf">
+PTF · Pan &amp; Tilt Follow
+</option>
+
+<option value="fpv">
+FPV · Follow All Axes
+</option>
+
+<option value="lock">
+Lock · Orientação bloqueada
+</option>
+
+<option value="custom">
+Custom · Configuração personalizada
+</option>
+
+</select>
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Pan · Horizontal</small>
+
+<strong id="gbModePan"
+style="font-size:16px">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Tilt · Vertical</small>
+
+<strong id="gbModeTilt"
+style="font-size:16px">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Roll · Horizonte</small>
+
+<strong id="gbModeRoll"
+style="font-size:16px">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Estilo de movimento</small>
+
+<strong id="gbModeStyle"
+style="font-size:16px">--</strong>
+
+</div>
+
+</div>
+
+<div id="gbCustomAxes" hidden>
+
+<label>Pan</label>
+
+<select id="gbCustomPan">
+
+<option value="follow">Follow</option>
+
+<option value="lock">Lock</option>
+
+</select>
+
+<label>Tilt</label>
+
+<select id="gbCustomTilt">
+
+<option value="lock">Lock</option>
+
+<option value="follow">Follow</option>
+
+</select>
+
+<label>Roll</label>
+
+<select id="gbCustomRoll">
+
+<option value="lock">Lock</option>
+
+<option value="follow">Follow</option>
+
+</select>
+
+</div>
+
+<svg id="gbModeDiagram"
+viewBox="0 0 340 200"
+width="100%"
+style="margin-top:18px;background:#171a1f;border-radius:12px">
+</svg>
+
+<div class="gbResult">
+
+<small>Comportamento do gimbal</small>
+
+<p class="gbNote" id="gbModeDescription"></p>
+
+</div>
+
+<div class="gbResult">
+
+<small>Aplicações recomendadas</small>
+
+<p class="gbNote" id="gbModeApplications"></p>
+
+</div>
+
+<label>Tipo de produção</label>
+
+<select id="gbProduction">
+
+<option value="food">Food Photography &amp; Video</option>
+
+<option value="product">Product Video</option>
+
+<option value="portrait">Retrato / Pessoas</option>
+
+<option value="cinema">Cinema / Narrativa</option>
+
+<option value="documentary">Documentário</option>
+
+<option value="street">Street / Travel</option>
+
+<option value="sports">Esporte / Ação</option>
+
+<option value="architecture">Arquitetura / Interiores</option>
+
+<option value="social">Redes sociais</option>
+
+</select>
+
+<div class="gbResult">
+
+<small>Sugestão para esta produção</small>
+
+<p class="gbNote" id="gbProductionAdvice"></p>
+
+</div>
+
+<div class="gbWarning">
+Os modos representam comportamentos de estabilização.
+Os nomes, comandos de ativação e possibilidades de
+personalização variam conforme o modelo e firmware.
+</div>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>04 · Axis Configuration</h2>
+
+<label>Perfil de movimento</label>
+
+<select id="gbProfile">
+
+<option value="cinematic">
+Cinematic · Suave e controlado
+</option>
+
+<option value="food">
+Food / Product · Movimento delicado
+</option>
+
+<option value="walking">
+Walking · Caminhada
+</option>
+
+<option value="tracking">
+Tracking · Acompanhamento
+</option>
+
+<option value="action">
+Action · Resposta rápida
+</option>
+
+<option value="custom">
+Custom · Personalizado
+</option>
+
+</select>
+
+<p class="gbNote">
+Os ajustes abaixo utilizam uma escala relativa
+de planejamento de 0 a 100.
+Não correspondem diretamente aos valores
+do aplicativo DJI Ronin ou de outros fabricantes.
+</p>
+
+<div id="gbAxisControls"></div>
+
+<button class="gbButton" id="gbRestoreProfile">
+Restaurar perfil de movimento
+</button>
+
+<div class="gbResult">
+
+<small>Resumo do comportamento</small>
+
+<p class="gbNote" id="gbAxisSummary"></p>
+
+</div>
+
+<svg id="gbAxisDiagram"
+viewBox="0 0 340 240"
+width="100%"
+style="margin-top:15px;background:#171a1f;border-radius:12px">
+</svg>
+
+<div class="gbWarning" id="gbAxisWarning"></div>
+
+</section>
+
+`;
+
+document.body.appendChild(panel);
+
+const el=id=>document.getElementById(id);
+
+const num=id=>{
+
+const field=el(id);
+
+if(!field||field.value.trim()==="") return NaN;
+
+return Number(field.value);
+
+};
+
+const fmt=(n,d=2)=>Number.isFinite(n)
+
+?n.toLocaleString("pt-BR",{
+
+maximumFractionDigits:d
+
+})
+
+:"—";
+
+const out=(id,n,unit="",d=2)=>{
+
+el(id).textContent=Number.isFinite(n)
+
+?fmt(n,d)+unit
+
+:"—";
+
+};
+
+const nonneg=n=>Number.isFinite(n)&&n>=0;
+
+const pos=n=>Number.isFinite(n)&&n>0;
+
+const database=[
+
+{brand:"dji",id:"rs3mini",name:"DJI RS 3 Mini",payload:2},
+
+{brand:"dji",id:"rs3",name:"DJI RS 3",payload:3},
+
+{brand:"dji",id:"rs3pro",name:"DJI RS 3 Pro",payload:4.5},
+
+{brand:"dji",id:"rs4mini",name:"DJI RS 4 Mini",payload:2},
+
+{brand:"dji",id:"rs4",name:"DJI RS 4",payload:3},
+
+{brand:"dji",id:"rs4pro",name:"DJI RS 4 Pro",payload:4.5},
+
+{brand:"dji",id:"rs5",name:"DJI RS 5",payload:3}
+
+];
+
+function currentEquipment(){
+
+return database.find(
+
+item=>item.id===el("gbModel").value
+
+)||null;
+
+}
+
+function populateModels(){
+
+const brand=el("gbBrand").value;
+
+const field=el("gbModel");
+
+field.innerHTML="";
+
+database.filter(
+
+item=>item.brand===brand
+
+).forEach(item=>{
+
+const option=document.createElement("option");
+
+option.value=item.id;
+
+option.textContent=item.name;
+
+field.appendChild(option);
+
+});
+
+const custom=document.createElement("option");
+
+custom.value="custom";
+
+custom.textContent="Custom Gimbal";
+
+field.appendChild(custom);
+
+if(brand==="dji"){
+
+field.value="rs4";
+
+}
+
+loadEquipment();
+
+}
+
+function loadEquipment(){
+
+const item=currentEquipment();
+
+el("gbCustomBox").hidden=!!item;
+
+el("gbPayload").value=
+
+item&&pos(item.payload)?item.payload:"";
+
+el("gbBodyWeight").value=
+
+item&&pos(item.weight)?item.weight:"";
+
+el("gbBatteryHours").value=
+
+item&&pos(item.battery)?item.battery:"";
+
+el("gbPanMax").value=
+
+item&&pos(item.panMax)?item.panMax:"";
+
+el("gbTiltMax").value=
+
+item&&pos(item.tiltMax)?item.tiltMax:"";
+
+el("gbRollMax").value=
+
+item&&pos(item.rollMax)?item.rollMax:"";
+
+el("gbContinuousPan").value=
+
+item&&item.continuousPan
+
+?item.continuousPan
+
+:"unknown";
+
+el("gbEquipmentNote").textContent=item
+
+?"Capacidade inicial de referência: "+
+
+fmt(item.payload)+" kg. "+
+
+"Confirme na documentação do modelo. "+
+
+"Os demais campos permanecem em branco "+
+
+"até que as especificações sejam verificadas."
+
+:"Modelo personalizado. Informe os valores "+
+
+"da documentação oficial do fabricante.";
+
+resetBalance();
+
+updatePayload();
+
+updateAxis();
+
+}
+
+const lensWeights={
+
+rf1845:130,
+
+rf35:305,
+
+rf50:160,
+
+rf24105:395,
+
+rf100macro:730
+
+};
+
+el("gbCamera").addEventListener("change",()=>{
+
+el("gbCameraWeight").value=
+
+el("gbCamera").value==="r10"?429:"";
+
+resetBalance();
+
+updatePayload();
+
+});
+
+el("gbLens").addEventListener("change",()=>{
+
+const weight=lensWeights[el("gbLens").value];
+
+el("gbLensWeight").value=
+
+Number.isFinite(weight)?weight:"";
+
+resetBalance();
+
+updatePayload();
+
+});
+
+const weightFields=[
+
+"gbCameraWeight",
+
+"gbLensWeight",
+
+"gbCageWeight",
+
+"gbPlateWeight",
+
+"gbMicWeight",
+
+"gbMonitorWeight",
+
+"gbFilterWeight",
+
+"gbAccessoryWeight"
+
+];
+
+function updatePayload(){
+
+const weights=weightFields.map(num);
+
+const valid=weights.every(nonneg)
+
+&&pos(num("gbCameraWeight"));
+
+const total=valid
+
+?weights.reduce((a,b)=>a+b,0)
+
+:NaN;
+
+const limit=num("gbPayload")*1000;
+
+const known=pos(limit)&&valid;
+
+const percent=known?total/limit*100:NaN;
+
+const margin=known?limit-total:NaN;
+
+const body=num("gbBodyWeight");
+
+const handle=num("gbHandleWeight");
+
+const rig=valid&&pos(body)&&nonneg(handle)
+
+?total+body+handle
+
+:NaN;
+
+out("gbTotalPayload",total," g",0);
+
+out("gbLoadPercent",percent,"%",1);
+
+out("gbPayloadMargin",margin," g",0);
+
+out("gbTotalRig",rig," g",0);
+
+const bar=el("gbLoadBar");
+
+bar.style.width=known
+
+?Math.min(100,percent)+"%"
+
+:"0%";
+
+bar.style.background=
+
+!known?"#68717d":
+
+percent>100?"#ef7979":
+
+percent>=80?"#efbd70":
+
+"#79c5b7";
+
+let warning="";
+
+if(!valid){
+
+warning="Informe corretamente os pesos da câmera, "+
+
+"lente e acessórios.";
+
+}else if(!known){
+
+warning="Capacidade de carga ainda não informada.";
+
+}else if(percent>100){
+
+warning="ATENÇÃO: carga acima do limite informado. "+
+
+"Não utilize esta configuração sem reduzir a carga.";
+
+}else if(percent>=80){
+
+warning="Carga próxima do limite informado. "+
+
+"Verifique cuidadosamente o equilíbrio, "+
+
+"o comprimento da lente e a liberdade dos eixos.";
+
+}else{
+
+warning="Carga abaixo do limite informado. "+
+
+"Isso não confirma compatibilidade mecânica.";
+
+}
+
+if(!pos(body)){
+
+warning+=" Informe o peso do gimbal para calcular "+
+
+"o peso total transportado.";
+
+}
+
+el("gbPayloadWarning").textContent=warning;
+
+}
+
+const balanceFields=[
+
+"gbBalanceTilt",
+
+"gbBalanceVertical",
+
+"gbBalanceRoll",
+
+"gbBalancePan",
+
+"gbClearance"
+
+];
+
+function updateBalance(){
+
+const states=balanceFields.map(
+
+id=>el(id).value
+
+);
+
+const ok=states.filter(
+
+value=>value==="ok"
+
+).length;
+
+el("gbBalanceScore").textContent=
+
+ok+" de "+states.length;
+
+let message="";
+
+if(states.includes("fail")){
+
+message="Ajuste os pontos identificados antes "+
+
+"de ligar os motores ou iniciar a operação.";
+
+}else if(ok===states.length){
+
+message="Todas as verificações foram marcadas. "+
+
+"Confirme o resultado físico e siga o procedimento "+
+
+"de ajuste dos motores do fabricante.";
+
+}else{
+
+message="Verificação mecânica incompleta. "+
+
+"Confira os eixos e a liberdade de movimento.";
+
+}
+
+el("gbBalanceWarning").textContent=message;
+
+}
+
+function resetBalance(){
+
+balanceFields.forEach(id=>{
+
+el(id).value="pending";
+
+});
+
+updateBalance();
+
+}
+
+el("gbResetBalance").addEventListener(
+
+"click",resetBalance
+
+);
+
+const modes={
+
+pf:{
+
+pan:"follow",
+
+tilt:"lock",
+
+roll:"lock",
+
+style:"Horizontal",
+
+description:"A câmera acompanha a rotação horizontal "+
+
+"do punho. A inclinação vertical e o horizonte "+
+
+"permanecem estabilizados na orientação definida.",
+
+applications:"Travellings laterais, caminhadas, "+
+
+"arquitetura, acompanhamento horizontal e "+
+
+"movimentos suaves de apresentação."
+
+},
+
+ptf:{
+
+pan:"follow",
+
+tilt:"follow",
+
+roll:"lock",
+
+style:"Multidirecional",
+
+description:"A câmera acompanha os movimentos "+
+
+"horizontais e verticais do punho, mantendo "+
+
+"o horizonte estabilizado.",
+
+applications:"Acompanhamento de pessoas, "+
+
+"movimentos verticais, revelações e mudanças "+
+
+"de altura do enquadramento."
+
+},
+
+fpv:{
+
+pan:"follow",
+
+tilt:"follow",
+
+roll:"follow",
+
+style:"Imersivo",
+
+description:"Os três eixos acompanham os movimentos "+
+
+"do operador, conforme os limites do equipamento.",
+
+applications:"Movimentos imersivos, inclinação "+
+
+"criativa do horizonte e sequências dinâmicas."
+
+},
+
+lock:{
+
+pan:"lock",
+
+tilt:"lock",
+
+roll:"lock",
+
+style:"Orientação fixa",
+
+description:"A orientação da câmera permanece "+
+
+"estabilizada enquanto o operador desloca "+
+
+"fisicamente o conjunto.",
+
+applications:"Push-in, pull-out, travellings "+
+
+"retos, fotografia gastronômica e produtos."
+
+}
+
+};
+
+function modeState(){
+
+const mode=el("gbMode").value;
+
+if(mode!=="custom"){
+
+return modes[mode];
+
+}
+
+return{
+
+pan:el("gbCustomPan").value,
+
+tilt:el("gbCustomTilt").value,
+
+roll:el("gbCustomRoll").value,
+
+style:"Personalizado",
+
+description:"Comportamento planejado separadamente "+
+
+"para cada eixo.",
+
+applications:"Produções que exigem uma combinação "+
+
+"específica de acompanhamento e estabilização."
+
+};
+
+}
+
+function drawMode(state){
+
+const axes=[
+
+{name:"PAN",value:state.pan,color:"#79c5b7"},
+
+{name:"TILT",value:state.tilt,color:"#9cb9d8"},
+
+{name:"ROLL",value:state.roll,color:"#efbd70"}
+
+];
+
+el("gbModeDiagram").innerHTML=`
+
+<text x="170" y="25"
+
+text-anchor="middle"
+
+font-size="12"
+
+fill="#b8c2c8">
+
+Comportamento dos três eixos
+
+</text>
+
+${axes.map((axis,i)=>{
+
+const x=60+i*110;
+
+const follow=axis.value==="follow";
+
+return`
+
+<circle cx="${x}" cy="88"
+
+r="35"
+
+fill="${axis.color}"
+
+fill-opacity="${follow?".15":".04"}"
+
+stroke="${follow?axis.color:"#68717d"}"
+
+stroke-width="2"
+
+stroke-dasharray="${follow?"0":"5 4"}"/>
+
+${follow?`
+
+<path d="M${x-15} 88
+
+A15 15 0 1 1 ${x+8} 101"
+
+fill="none"
+
+stroke="${axis.color}"
+
+stroke-width="2"/>
+
+<path d="M${x+3} 96
+
+L${x+8} 101
+
+L${x+13} 94"
+
+fill="none"
+
+stroke="${axis.color}"
+
+stroke-width="2"/>
+
+`:`
+
+<rect x="${x-10}" y="85"
+
+width="20" height="16"
+
+rx="3"
+
+fill="none"
+
+stroke="#b8c2c8"
+
+stroke-width="2"/>
+
+<path d="M${x-6} 85V79
+
+A6 6 0 0 1 ${x+6} 79V85"
+
+fill="none"
+
+stroke="#b8c2c8"
+
+stroke-width="2"/>
+
+`}
+
+<text x="${x}" y="145"
+
+text-anchor="middle"
+
+font-size="13"
+
+fill="${axis.color}">
+
+${axis.name}
+
+</text>
+
+<text x="${x}" y="166"
+
+text-anchor="middle"
+
+font-size="11"
+
+fill="#b8c2c8">
+
+${follow?"Follow":"Lock"}
+
+</text>
+
+`;
+
+}).join("")}
+
+`;
+
+}
+
+const productionAdvice={
+
+food:"Experimente Lock para deslocamentos retos "+
+
+"e PF para revelações laterais. Priorize "+
+
+"movimentos lentos, foco consistente e "+
+
+"controle preciso da composição.",
+
+product:"Comece com Lock ou PF. Utilize "+
+
+"movimentos curtos e mantenha a distância "+
+
+"e a perspectiva sob controle.",
+
+portrait:"PF ou PTF são bons pontos de partida "+
+
+"para acompanhar pessoas sem inclinar o horizonte.",
+
+cinema:"Escolha o modo conforme a intenção "+
+
+"narrativa. Lock para movimentos controlados, "+
+
+"PTF para mudanças de enquadramento e FPV "+
+
+"para movimentos expressivos.",
+
+documentary:"PF ou PTF permitem acompanhar "+
+
+"mudanças de direção com flexibilidade.",
+
+street:"PF favorece caminhadas e panorâmicas. "+
+
+"PTF ajuda quando o enquadramento exige "+
+
+"mudanças verticais.",
+
+sports:"PF ou PTF com resposta mais rápida "+
+
+"podem ajudar no acompanhamento. "+
+
+"Teste a capacidade real do equipamento.",
+
+architecture:"Lock ou PF ajudam a preservar "+
+
+"linhas verticais e um horizonte estável.",
+
+social:"PF e PTF são pontos de partida versáteis. "+
+
+"Confirme a montagem vertical quando necessária."
+
+};
+
+function updateMode(){
+
+const state=modeState();
+
+el("gbCustomAxes").hidden=
+
+el("gbMode").value!=="custom";
+
+const names={
+
+follow:"Follow",
+
+lock:"Lock"
+
+};
+
+el("gbModePan").textContent=names[state.pan];
+
+el("gbModeTilt").textContent=names[state.tilt];
+
+el("gbModeRoll").textContent=names[state.roll];
+
+el("gbModeStyle").textContent=state.style;
+
+el("gbModeDescription").textContent=
+
+state.description;
+
+el("gbModeApplications").textContent=
+
+state.applications;
+
+el("gbProductionAdvice").textContent=
+
+productionAdvice[el("gbProduction").value];
+
+drawMode(state);
+
+updateAxis();
+
+}
+
+const axes=[
+
+{id:"Pan",name:"Pan · Horizontal",color:"#79c5b7"},
+
+{id:"Tilt",name:"Tilt · Vertical",color:"#9cb9d8"},
+
+{id:"Roll",name:"Roll · Horizonte",color:"#efbd70"}
+
+];
+
+const controls=[
+
+{id:"Speed",name:"Velocidade de resposta"},
+
+{id:"Smooth",name:"Suavidade"},
+
+{id:"Deadband",name:"Zona morta / Deadband"}
+
+];
+
+const profiles={
+
+cinematic:{
+
+Pan:[25,80,15],
+
+Tilt:[20,85,20],
+
+Roll:[15,85,25]
+
+},
+
+food:{
+
+Pan:[15,90,10],
+
+Tilt:[15,90,15],
+
+Roll:[10,90,20]
+
+},
+
+walking:{
+
+Pan:[40,70,20],
+
+Tilt:[30,75,25],
+
+Roll:[20,80,25]
+
+},
+
+tracking:{
+
+Pan:[65,45,10],
+
+Tilt:[55,50,10],
+
+Roll:[30,65,20]
+
+},
+
+action:{
+
+Pan:[85,25,5],
+
+Tilt:[80,30,5],
+
+Roll:[65,35,10]
+
+}
+
+};
+
+el("gbAxisControls").innerHTML=
+
+axes.map(axis=>`
+
+<div class="gbResult">
+
+<h3 style="font-size:15px;color:${axis.color}">
+
+${axis.name}
+
+</h3>
+
+<p class="gbNote" id="gb${axis.id}Status"></p>
+
+${controls.map(control=>`
+
+<label>
+
+${control.name}
+
+<strong id="gb${axis.id}${control.id}Value"
+
+style="display:inline;font-size:14px;
+
+color:${axis.color};float:right">
+
+50
+
+</strong>
+
+</label>
+
+<input
+
+id="gb${axis.id}${control.id}"
+
+type="range"
+
+min="0"
+
+max="100"
+
+step="1"
+
+value="50"
+
+style="width:100%;
+
+accent-color:${axis.color}">
+
+`).join("")}
+
+</div>
+
+`).join("");
+
+function applyProfile(){
+
+const profile=profiles[el("gbProfile").value];
+
+if(profile){
+
+axes.forEach(axis=>{
+
+controls.forEach((control,index)=>{
+
+el("gb"+axis.id+control.id).value=
+
+profile[axis.id][index];
+
+});
+
+});
+
+}
+
+updateAxis();
+
+}
+
+function updateAxis(){
+
+const state=modeState();
+
+axes.forEach(axis=>{
+
+const active=
+
+state[axis.id.toLowerCase()]==="follow";
+
+el("gb"+axis.id+"Status").textContent=
+
+active
+
+?"Eixo em acompanhamento."
+
+:"Eixo bloqueado no modo atual. "+
+
+"Ajustes de acompanhamento não se aplicam.";
+
+controls.forEach(control=>{
+
+const id="gb"+axis.id+control.id;
+
+el(id).disabled=!active;
+
+el(id+"Value").textContent=el(id).value;
+
+});
+
+});
+
+const activeAxes=axes.filter(
+
+axis=>state[axis.id.toLowerCase()]==="follow"
+
+);
+
+const speed=activeAxes.length
+
+?activeAxes.reduce(
+
+(sum,axis)=>sum+num("gb"+axis.id+"Speed"),0
+
+)/activeAxes.length
+
+:0;
+
+const smooth=activeAxes.length
+
+?activeAxes.reduce(
+
+(sum,axis)=>sum+num("gb"+axis.id+"Smooth"),0
+
+)/activeAxes.length
+
+:0;
+
+let summary="";
+
+if(!activeAxes.length){
+
+summary="Orientação bloqueada nos três eixos. "+
+
+"O deslocamento depende do movimento físico "+
+
+"do operador.";
+
+}else{
+
+summary="Eixos em acompanhamento: "+
+
+activeAxes.map(axis=>axis.id).join(", ")+". ";
+
+summary+=speed<30
+
+?"Resposta planejada lenta. "
+
+:speed<65
+
+?"Resposta planejada moderada. "
+
+:"Resposta planejada rápida. ";
+
+summary+=smooth>=70
+
+?"Transições mais suaves. "
+
+:smooth>=40
+
+?"Suavidade intermediária. "
+
+:"Transições mais diretas. ";
+
+summary+="Os valores são referências relativas, "+
+
+"não comandos calibrados do motor.";
+
+}
+
+el("gbAxisSummary").textContent=summary;
+
+const warnings=[];
+
+activeAxes.forEach(axis=>{
+
+const response=num("gb"+axis.id+"Speed");
+
+const smoothing=num("gb"+axis.id+"Smooth");
+
+const deadband=num("gb"+axis.id+"Deadband");
+
+if(response>=75&&smoothing<=30){
+
+warnings.push(axis.id+
+
+": resposta rápida com pouca suavização "+
+
+"pode produzir mudanças bruscas.");
+
+}
+
+if(deadband>=70){
+
+warnings.push(axis.id+
+
+": zona morta elevada pode atrasar "+
+
+"o início do acompanhamento.");
+
+}
+
+});
+
+warnings.push(
+
+"Confirme a resposta real no equipamento. "+
+
+"Os ajustes não definem diretamente graus por segundo."
+
+);
+
+el("gbAxisWarning").textContent=
+
+warnings.join(" ");
+
+drawAxisDiagram(state);
+
+}
+
+function drawAxisDiagram(state){
+
+el("gbAxisDiagram").innerHTML=`
+
+<text x="170" y="23"
+
+text-anchor="middle"
+
+font-size="12"
+
+fill="#b8c2c8">
+
+Perfil relativo de resposta
+
+</text>
+
+${axes.map((axis,i)=>{
+
+const y=48+i*62;
+
+const active=
+
+state[axis.id.toLowerCase()]==="follow";
+
+const speed=num("gb"+axis.id+"Speed");
+
+const smooth=num("gb"+axis.id+"Smooth");
+
+return`
+
+<text x="18" y="${y}"
+
+font-size="12"
+
+fill="${axis.color}">
+
+${axis.id.toUpperCase()}
+
+${active?"":" · LOCK"}
+
+</text>
+
+<rect x="18" y="${y+10}"
+
+width="304" height="10"
+
+rx="5" fill="#39434b"/>
+
+<rect x="18" y="${y+10}"
+
+width="${active?speed*3.04:0}"
+
+height="10" rx="5"
+
+fill="${axis.color}"/>
+
+<rect x="18" y="${y+25}"
+
+width="304" height="6"
+
+rx="3" fill="#39434b"/>
+
+<rect x="18" y="${y+25}"
+
+width="${active?smooth*3.04:0}"
+
+height="6" rx="3"
+
+fill="${axis.color}"
+
+fill-opacity=".45"/>
+
+`;
+
+}).join("")}
+
+<text x="170" y="231"
+
+text-anchor="middle"
+
+font-size="10"
+
+fill="#b8c2c8">
+
+Barra superior: resposta · Inferior: suavidade
+
+</text>
+
+`;
+
+}
+
+el("gbBrand").addEventListener(
+
+"change",populateModels
+
+);
+
+el("gbModel").addEventListener(
+
+"change",loadEquipment
+
+);
+
+el("gbRestoreEquipment").addEventListener(
+
+"click",loadEquipment
+
+);
+
+el("gbProfile").addEventListener(
+
+"change",applyProfile
+
+);
+
+el("gbRestoreProfile").addEventListener(
+
+"click",applyProfile
+
+);
+
+panel.addEventListener("input",event=>{
+
+const id=event.target.id||"";
+
+if(weightFields.includes(id)){
+
+resetBalance();
+
+}
+
+if(/^gb(Pan|Tilt|Roll)(Speed|Smooth|Deadband)$/.test(id)){
+
+el("gbProfile").value="custom";
+
+}
+
+updatePayload();
+
+updateBalance();
+
+updateMode();
+
+});
+
+panel.addEventListener("change",()=>{
+
+updatePayload();
+
+updateBalance();
+
+updateMode();
+
+});
+
+tile.addEventListener("click",()=>{
+
+home.hidden=true;
+
+[
+
+"studioCamera",
+
+"studioNature",
+
+"studioFilter",
+
+"studioNight",
+
+"studioMacro",
+
+"studioMotion",
+
+"studioStreet",
+
+"studioCinema",
+
+"studioDJI",
+
+"studioFood",
+
+"studioSlider"
+
+].forEach(id=>{
+
+const other=el(id);
+
+if(other) other.hidden=true;
+
+});
+
+panel.hidden=false;
+
+nav.hidden=false;
+
+window.scrollTo(0,0);
+
+});
+
+home.querySelectorAll(".studioTile").forEach(other=>{
+
+if(other!==tile){
+
+other.addEventListener("click",()=>{
+
+panel.hidden=true;
+
+});
+
+}
+
+});
+
+const back=el("studioBack");
+
+if(back){
+
+back.addEventListener("click",()=>{
+
+panel.hidden=true;
+
+});
+
+}
+
+populateModels();
+
+applyProfile();
+
+updatePayload();
+
+updateBalance();
+
+updateMode();
+
+})();
+</script>
