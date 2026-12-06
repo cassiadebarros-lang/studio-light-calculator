@@ -23899,3 +23899,125 @@ updateOptics();
 
 })();
 </script>
+
+<script>
+(function(){
+const root=document.getElementById('studioCinema');
+if(!root||document.getElementById('ciMovementPatch'))return;
+const el=id=>document.getElementById(id);
+const style=document.createElement('style');
+style.id='ciMovementPatch';
+style.textContent='#studioCinema [data-ci-hide="true"]{display:none!important}';
+document.head.appendChild(style);
+
+const show=(node,on)=>{
+if(node)node.dataset.ciHide=String(!on);
+};
+
+const field=(id,on)=>{
+const n=el(id);
+if(!n)return;
+show(n,on);
+show(n.previousElementSibling,on);
+};
+
+const practical=document.createElement('p');
+practical.className='ciWarning';
+el('ciShutterWarning').after(practical);
+
+const ndNote=document.createElement('p');
+ndNote.className='ciWarning';
+el('ciNDWarning').after(ndNote);
+
+function refresh(){
+
+const mode=el('ciMovement').value;
+
+const linear=['in','out','track','reveal','parallax','pedestal','crane','pov','follow','dollyzoom'].includes(mode);
+
+const angular=['pan','tilt','whip','orbit','crane','parallax'].includes(mode);
+
+const orbit=mode==='orbit';
+
+field('ciMoveDistance',linear);
+field('ciMoveAngle',angular);
+field('ciOrbitRadius',orbit);
+
+const l=el('ciLinearSpeed').parentElement;
+const a=el('ciAngularSpeed').parentElement;
+
+show(l,linear);
+show(a,angular);
+show(l.parentElement,linear||angular);
+
+show(el('ciOrbitDistance').parentElement,orbit);
+show(el('ciOrbitSpeed').parentElement,orbit);
+
+const duration=Number(el('ciMoveDuration').value);
+const fps=Number(el('ciFPS').value);
+
+const fmt=(n,d=3)=>n.toLocaleString('pt-BR',{
+maximumFractionDigits:d
+});
+
+const valid=(id,min)=>
+el(id).value.trim()!==''&&
+Number.isFinite(Number(el(id).value))&&
+Number(el(id).value)>=min;
+
+const ok=valid('ciMoveDuration',0.1)&&fps>0;
+
+el('ciMoveFrames').textContent=
+ok?fmt(Math.round(duration*fps),0):'—';
+
+if(linear)
+el('ciLinearSpeed').textContent=
+ok&&valid('ciMoveDistance',0)?
+fmt(Number(el('ciMoveDistance').value)*1000/duration,1)+' mm/s':'—';
+
+if(angular)
+el('ciAngularSpeed').textContent=
+ok&&valid('ciMoveAngle',0)?
+fmt(Number(el('ciMoveAngle').value)/duration,2)+'°/s':'—';
+
+if(orbit){
+
+const good=ok&&valid('ciMoveAngle',0)&&valid('ciOrbitRadius',0.01);
+
+const arc=
+Number(el('ciOrbitRadius').value)*
+Number(el('ciMoveAngle').value)*
+Math.PI/180;
+
+el('ciOrbitDistance').textContent=
+good?fmt(arc)+' m':'—';
+
+el('ciOrbitSpeed').textContent=
+good?fmt(arc/duration)+' m/s':'—';
+
+}
+
+if(mode==='static')
+el('ciMovementWarning').textContent=
+'Câmera imóvel. Não há deslocamento nem rotação.';
+
+practical.textContent=
+'O obturador sugerido é uma referência matemática, não uma confirmação de disponibilidade no equipamento. Se não existir no menu da câmera, escolha o valor disponível mais próximo e confira a exposição.';
+
+const base=Number(el('ciBaseShutter').value);
+const nd=Number(el('ciND').value);
+
+ndNote.textContent=
+base>0&&nd>0&&nd/base>1/fps?
+'A exposição equivalente com este filtro excede a duração de um frame. Use um ND mais fraco ou ajuste ISO, abertura ou FPS.':'';
+
+}
+
+root.addEventListener('input',refresh);
+root.addEventListener('change',refresh);
+el('openCinema')?.addEventListener('click',refresh);
+
+refresh();
+
+})();
+</script>
