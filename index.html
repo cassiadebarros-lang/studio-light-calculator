@@ -2637,3 +2637,1066 @@ atualizarNight();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const home=document.getElementById('studioHome');
+const nav=document.getElementById('studioNav');
+const modules=home.querySelector('.studioModules');
+
+const tile=document.createElement('button');
+tile.className='studioTile';
+tile.id='openMacro';
+tile.style.color='#e99bb8';
+
+tile.innerHTML=`
+<svg viewBox="0 0 48 48" fill="none"
+stroke="currentColor" stroke-width="2.5"
+stroke-linecap="round" stroke-linejoin="round">
+<circle cx="24" cy="20" r="5"/>
+<path d="M20 15C7 2 1 22 18 22
+C3 34 23 43 24 26
+C33 43 47 28 30 22
+C47 12 29 1 26 15"/>
+<path d="M24 27V45M24 39Q12 29 9 37Q15 44 24 42"/>
+</svg>
+<strong>Macro Calculator</strong>
+<small>Macrofotografia e Close-up</small>
+`;
+
+modules.appendChild(tile);
+
+const macro=document.createElement('div');
+macro.id='studioMacro';
+macro.hidden=true;
+
+macro.style.cssText=
+'max-width:800px;margin:auto;padding:16px';
+
+const style=document.createElement('style');
+
+style.textContent=`
+#studioMacro[hidden],
+#studioMacro [hidden]{
+display:none!important
+}
+`;
+
+document.head.appendChild(style);
+document.body.appendChild(macro);
+
+macro.innerHTML=`
+
+<section>
+
+<h2 style="color:#e99bb8">Macro Calculator</h2>
+
+<p>Macrofotografia & Close-up</p>
+
+<label>Tipo de trabalho</label>
+
+<select id="macMode">
+<option value="photo">Fotografia</option>
+<option value="video">Filmagem</option>
+</select>
+
+<label>Tipo de assunto</label>
+
+<select id="macSubject">
+<option value="insect">Insetos em movimento</option>
+<option value="still">Insetos imóveis</option>
+<option value="flower">Flores e vegetação</option>
+<option value="jewel">Joias e pequenos objetos</option>
+<option value="food">Detalhes gastronômicos</option>
+<option value="texture">Texturas e superfícies</option>
+<option value="water">Gotas de água</option>
+</select>
+
+<label>Sensor da câmera</label>
+
+<select id="macSensor">
+<option value="canon">APS-C Canon · 1.6x</option>
+<option value="apsc">APS-C · 1.5x</option>
+<option value="full">Full Frame</option>
+<option value="m43">Micro Four Thirds</option>
+</select>
+
+<label>Distância focal da lente</label>
+
+<select id="macLens">
+<option>15</option>
+<option>24</option>
+<option selected>35</option>
+<option>50</option>
+<option>60</option>
+<option>65</option>
+<option>85</option>
+<option>90</option>
+<option>100</option>
+<option>105</option>
+<option>150</option>
+<option>180</option>
+<option>200</option>
+</select>
+
+<p id="macEquivalent"
+style="color:#e99bb8"></p>
+
+<label>Taxa de ampliação desejada</label>
+
+<select id="macRatio">
+<option value="0.1">1:10 · 0.1x</option>
+<option value="0.2">1:5 · 0.2x</option>
+<option value="0.25">1:4 · 0.25x</option>
+<option value="0.5" selected>1:2 · 0.5x</option>
+<option value="1">1:1 · 1x</option>
+<option value="1.4">1.4:1 · 1.4x</option>
+<option value="2">2:1 · 2x</option>
+<option value="3">3:1 · 3x</option>
+<option value="5">5:1 · 5x</option>
+</select>
+
+<label>Ampliação máxima da lente</label>
+
+<select id="macMaxRatio">
+<option value="0.1">0.1x</option>
+<option value="0.2">0.2x</option>
+<option value="0.25">0.25x</option>
+<option value="0.5" selected>0.5x</option>
+<option value="1">1x</option>
+<option value="1.4">1.4x</option>
+<option value="2">2x</option>
+<option value="3">3x</option>
+<option value="5">5x</option>
+</select>
+
+<p id="macRatioWarning"
+style="color:#ef9999"></p>
+
+<label>Abertura selecionada</label>
+
+<select id="macAperture">
+<option>1.4</option>
+<option>1.8</option>
+<option>2</option>
+<option>2.8</option>
+<option>4</option>
+<option>5.6</option>
+<option selected>8</option>
+<option>11</option>
+<option>16</option>
+<option>22</option>
+<option>32</option>
+</select>
+
+<label>Iluminação</label>
+
+<select id="macLight">
+<option value="natural">Luz natural</option>
+<option value="continuous">Luz contínua</option>
+<option value="flash">Flash com difusor</option>
+<option value="ring">Ring flash</option>
+</select>
+
+<label>Suporte da câmera</label>
+
+<select id="macSupport">
+<option value="hand">Na mão</option>
+<option value="tripod">Tripé</option>
+<option value="rail">Trilho micrométrico</option>
+</select>
+
+<div id="macVideoOptions" hidden>
+
+<label>Quadros por segundo</label>
+
+<select id="macFPS">
+<option>24</option>
+<option selected>25</option>
+<option>30</option>
+<option>50</option>
+<option>60</option>
+<option>100</option>
+<option>120</option>
+</select>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Área fotografada
+</h2>
+
+<p>Largura do campo</p>
+
+<strong id="macWidth"
+style="font-size:32px;color:#e99bb8"></strong>
+
+<p>Altura do campo</p>
+
+<strong id="macHeight"
+style="font-size:32px;color:#e99bb8"></strong>
+
+<svg id="macDiagram"
+viewBox="0 0 340 230"
+style="width:100%;height:auto">
+</svg>
+
+<small>
+Área estimada utilizando a ampliação óptica
+e as dimensões do sensor, sem recorte digital.
+Em vídeo, o campo pode variar conforme
+a proporção e o recorte da câmera.
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Calculadora óptica
+</h2>
+
+<p>Profundidade de campo aproximada</p>
+
+<strong id="macDOF"
+style="font-size:36px;color:#e99bb8"></strong>
+
+<p>Abertura efetiva estimada</p>
+
+<strong id="macEffective"
+style="font-size:30px;color:#e99bb8"></strong>
+
+<p>Perda teórica de luminosidade</p>
+
+<strong id="macLoss"
+style="font-size:26px;color:#e99bb8"></strong>
+
+<p id="macDiffraction"
+style="color:#efbd70"></p>
+
+<small>
+Modelo óptico simplificado, assumindo
+ampliação pupilar igual a 1.
+Lentes com foco interno podem apresentar
+resultados diferentes.
+A medição TTL normalmente considera
+a perda real de luminosidade.
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Modo Manual · M
+</h2>
+
+<div style="display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:8px;text-align:center">
+
+<div>
+
+<small>Velocidade</small>
+
+<p id="macShutter"
+style="font-size:24px;color:#e99bb8;font-weight:bold"></p>
+
+</div>
+
+<div>
+
+<small>Abertura</small>
+
+<p id="macApResult"
+style="font-size:24px;color:#e99bb8;font-weight:bold"></p>
+
+</div>
+
+<div>
+
+<small>ISO inicial</small>
+
+<p id="macISO"
+style="font-size:24px;color:#e99bb8;font-weight:bold"></p>
+
+</div>
+
+</div>
+
+<p>Balanço de branco inicial</p>
+
+<strong id="macWB"
+style="font-size:26px;color:#e99bb8"></strong>
+
+<p id="macExposureAdvice"></p>
+
+<p id="macWarning"
+style="color:#ef9999"></p>
+
+</section>
+
+<div id="macStackBox">
+
+<section>
+
+<h2 style="color:#e99bb8">
+Focus Stacking Calculator
+</h2>
+
+<p>
+Empilhamento de fotografias com diferentes
+planos de foco para ampliar a região nítida.
+</p>
+
+<label>Profundidade do assunto · mm</label>
+
+<input id="macDepth"
+type="number"
+min="0.1"
+max="500"
+step="0.1"
+value="10">
+
+<label>Sobreposição entre planos de foco</label>
+
+<select id="macOverlap">
+<option value="0.2">20%</option>
+<option value="0.3" selected>30%</option>
+<option value="0.5">50%</option>
+<option value="0.7">70%</option>
+</select>
+
+<p>Deslocamento estimado entre fotografias</p>
+
+<strong id="macStep"
+style="font-size:30px;color:#e99bb8"></strong>
+
+<p>Número estimado de fotografias</p>
+
+<strong id="macShots"
+style="font-size:40px;color:#e99bb8"></strong>
+
+<p>Armazenamento estimado</p>
+
+<label>Tamanho médio de cada RAW · MB</label>
+
+<input id="macFile"
+type="number"
+min="1"
+max="200"
+step="1"
+value="30">
+
+<strong id="macStorage"
+style="font-size:26px;color:#e99bb8"></strong>
+
+<p id="macStackAdvice"></p>
+
+<small>
+O deslocamento representa a mudança
+aproximada do plano de foco.
+Não corresponde diretamente aos passos
+eletrônicos de focus bracketing da câmera.
+Use uma margem adicional na prática.
+</small>
+
+</section>
+
+</div>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Foco e estabilização
+</h2>
+
+<p>Modo de foco</p>
+
+<strong id="macFocus"></strong>
+
+<p>Estabilização</p>
+
+<strong id="macIS"></strong>
+
+<p>Modo de disparo</p>
+
+<strong id="macRelease"></strong>
+
+<p>Formato recomendado</p>
+
+<strong id="macFormat"></strong>
+
+</section>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Iluminação e composição
+</h2>
+
+<p id="macLightAdvice"></p>
+
+<p id="macSubjectAdvice"></p>
+
+<p id="macLensAdvice"></p>
+
+<small>
+As configurações de exposição são sugestões
+iniciais. Confira a exposição real,
+o histograma e a nitidez.
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Referência de ampliação
+</h2>
+
+<div style="display:grid;
+grid-template-columns:1fr 1fr 1fr;
+gap:10px;text-align:center">
+
+<strong>Proporção</strong>
+<strong>Ampliação</strong>
+<strong>Campo</strong>
+
+<span>1:10</span>
+<span>0.1x</span>
+<span>10x sensor</span>
+
+<span>1:4</span>
+<span>0.25x</span>
+<span>4x sensor</span>
+
+<span>1:2</span>
+<span>0.5x</span>
+<span>2x sensor</span>
+
+<span>1:1</span>
+<span>1x</span>
+<span>Igual sensor</span>
+
+<span>2:1</span>
+<span>2x</span>
+<span>1/2 sensor</span>
+
+<span>5:1</span>
+<span>5x</span>
+<span>1/5 sensor</span>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 style="color:#e99bb8">
+Checklist de macrofotografia
+</h2>
+
+<label>
+<input type="checkbox">
+Lente limpa
+</label>
+
+<label>
+<input type="checkbox">
+Ampliação conferida
+</label>
+
+<label>
+<input type="checkbox">
+Fundo organizado
+</label>
+
+<label>
+<input type="checkbox">
+Iluminação difusa
+</label>
+
+<label>
+<input type="checkbox">
+Foco no detalhe principal
+</label>
+
+<label>
+<input type="checkbox">
+Histograma verificado
+</label>
+
+<label>
+<input type="checkbox">
+Nitidez conferida com ampliação
+</label>
+
+</section>
+
+`;
+
+function el(id){
+
+return document.getElementById(id);
+
+}
+
+function fmt(n,d=2){
+
+return Number(n.toFixed(d))
+.toString().replace('.',',');
+
+}
+
+const sensors={
+
+canon:{
+w:22.3,
+h:14.9,
+crop:1.6,
+coc:0.019
+},
+
+apsc:{
+w:23.6,
+h:15.7,
+crop:1.5,
+coc:0.020
+},
+
+full:{
+w:36,
+h:24,
+crop:1,
+coc:0.030
+},
+
+m43:{
+w:17.3,
+h:13,
+crop:2,
+coc:0.015
+}
+
+};
+
+const presets={
+
+insect:{
+
+speed:1000,
+iso:400,
+focus:'Servo AF ou foco manual',
+release:'Contínuo de alta velocidade',
+advice:'Priorize os olhos do inseto. Evite movimentos bruscos e não perturbe o animal.'
+
+},
+
+still:{
+
+speed:250,
+iso:200,
+focus:'Manual · Ampliação do detalhe',
+release:'Disparo único ou focus stacking',
+advice:'Observe pequenos movimentos do inseto. Use difusão para suavizar reflexos.'
+
+},
+
+flower:{
+
+speed:250,
+iso:100,
+focus:'Manual ou AF pontual',
+release:'Único ou focus stacking',
+advice:'Proteja a composição do vento. Observe as pétalas e a separação do fundo.'
+
+},
+
+jewel:{
+
+speed:125,
+iso:100,
+focus:'Manual · Ampliação do detalhe',
+release:'Temporizador ou focus stacking',
+advice:'Utilize iluminação difusa e controle os reflexos nas superfícies metálicas.'
+
+},
+
+food:{
+
+speed:125,
+iso:100,
+focus:'Manual ou AF pontual',
+release:'Disparo único',
+advice:'Use iluminação lateral suave para destacar texturas. Evite profundidade de campo excessivamente pequena.'
+
+},
+
+texture:{
+
+speed:125,
+iso:100,
+focus:'Manual ou AF pontual',
+release:'Disparo único ou focus stacking',
+advice:'Use iluminação lateral para destacar o relevo. Mantenha o sensor paralelo à superfície quando desejar nitidez uniforme.'
+
+},
+
+water:{
+
+speed:1000,
+iso:400,
+focus:'Manual · Ponto de queda',
+release:'Contínuo de alta velocidade',
+advice:'Pré-ajuste o foco no local da gota. Um flash de curta duração pode ajudar a congelar o movimento.'
+
+}
+
+};
+
+const lights={
+
+natural:'Use luz natural difusa. Evite sol direto e sombras muito duras. Um pequeno refletor pode ajudar.',
+
+continuous:'A luz contínua permite visualizar as sombras antes do disparo. Aproxime a fonte com um difusor e controle a intensidade.',
+
+flash:'Use flash com difusor. Potências menores podem produzir pulsos mais curtos e ajudar a congelar movimentos.',
+
+ring:'O ring flash oferece iluminação próxima ao eixo da lente. Ajuste a intensidade e observe reflexos circulares.'
+
+};
+
+function atualizarMacro(){
+
+const modo=el('macMode').value;
+
+const assunto=el('macSubject').value;
+
+const sensor=sensors[
+el('macSensor').value
+];
+
+const f=Number(
+el('macLens').value
+);
+
+const m=Number(
+el('macRatio').value
+);
+
+const maxRatio=Number(
+el('macMaxRatio').value
+);
+
+const N=Number(
+el('macAperture').value
+);
+
+const luz=el('macLight').value;
+
+const suporte=el('macSupport').value;
+
+const fps=Number(
+el('macFPS').value
+);
+
+const p=presets[assunto];
+
+el('macVideoOptions').hidden=
+modo!=='video';
+
+el('macStackBox').hidden=
+modo==='video';
+
+el('macEquivalent').textContent=
+f+' mm · Equivalência Full Frame: '+
+Math.round(f*sensor.crop)+' mm';
+
+let ratioWarning='';
+
+if(m>maxRatio){
+
+ratioWarning=
+'A ampliação desejada ultrapassa a capacidade informada da lente. Os cálculos abaixo são teóricos. Utilize uma lente ou acessório compatível.';
+
+}
+
+el('macRatioWarning').textContent=
+ratioWarning;
+
+const largura=sensor.w/m;
+
+const altura=sensor.h/m;
+
+el('macWidth').textContent=
+fmt(largura)+' mm';
+
+el('macHeight').textContent=
+fmt(altura)+' mm';
+
+const efetiva=N*(1+m);
+
+const dof=
+2*N*sensor.coc*(1+m)/(m*m);
+
+const perda=
+2*Math.log2(1+m);
+
+el('macDOF').textContent=
+fmt(dof,3)+' mm';
+
+el('macEffective').textContent=
+'f/'+fmt(efetiva,1);
+
+el('macLoss').textContent=
+fmt(perda)+' stops';
+
+let diffraction='';
+
+if(efetiva>=22){
+
+diffraction=
+'A abertura efetiva é pequena. A difração pode reduzir a nitidez. Considere abrir o diafragma e utilizar focus stacking.';
+
+}else if(efetiva>=16){
+
+diffraction=
+'Observe a nitidez fina: a difração pode começar a limitar os detalhes, dependendo do sensor.';
+
+}
+
+el('macDiffraction').textContent=
+diffraction;
+
+let velocidade=p.speed;
+
+let iso=p.iso;
+
+let warning='';
+
+if(suporte==='hand'){
+
+const minimo=
+Math.max(
+velocidade,
+f*sensor.crop*(1+m)
+);
+
+const speeds=[
+125,160,200,250,320,400,
+500,640,800,1000,1250,
+1600,2000,2500,3200,
+4000,5000,6400,8000
+];
+
+velocidade=
+speeds.find(v=>v>=minimo)
+||8000;
+
+}
+
+if(suporte!=='hand'&&
+assunto!=='insect'&&
+assunto!=='water'){
+
+velocidade=60;
+
+}
+
+if(luz==='flash'||luz==='ring'){
+
+if(modo==='photo'){
+
+velocidade=125;
+
+iso=100;
+
+warning=
+'Confirme a velocidade de sincronização do flash. Para congelar movimento, reduza a contribuição da luz ambiente.';
+
+}else{
+
+warning=
+'Flash fotográfico não ilumina vídeo continuamente. Utilize luz contínua ou um ring light adequado.';
+
+}
+
+}
+
+if(modo==='video'){
+
+const videoSpeeds={
+
+24:50,
+25:50,
+30:60,
+50:100,
+60:120,
+100:200,
+120:240
+
+};
+
+velocidade=videoSpeeds[fps];
+
+iso=400;
+
+}
+
+el('macShutter').textContent=
+'1/'+velocidade;
+
+el('macApResult').textContent=
+'f/'+N;
+
+el('macISO').textContent=
+iso;
+
+el('macWB').textContent=
+luz==='flash'||luz==='ring'
+?'5500 K'
+:'5600 K';
+
+el('macExposureAdvice').textContent=
+'Ajuste o ISO conforme a luz disponível. A perda de luminosidade aumenta com a ampliação. Confira o histograma.';
+
+el('macWarning').textContent=
+warning;
+
+el('macFocus').textContent=
+modo==='video'
+?'Manual ou Movie Servo AF, conforme o assunto'
+:p.focus;
+
+el('macIS').textContent=
+suporte==='hand'
+?'Ativar estabilização, quando disponível.'
+:'Confira a recomendação da lente para uso em tripé.';
+
+el('macRelease').textContent=
+modo==='video'
+?'Gravação contínua'
+:p.release;
+
+el('macFormat').textContent=
+modo==='photo'
+?'RAW'
+:'10-bit ou Log, quando disponível e adequado à exposição.';
+
+el('macLightAdvice').textContent=
+lights[luz];
+
+el('macSubjectAdvice').textContent=
+p.advice;
+
+el('macLensAdvice').textContent=
+f>=90
+?'Lentes macro mais longas geralmente permitem maior distância de trabalho para a mesma ampliação. Confira a especificação da lente.'
+:'Lentes macro curtas podem exigir maior proximidade do assunto. Evite bloquear a iluminação.';
+
+const depth=el('macDepth').valueAsNumber;
+
+const overlap=Number(
+el('macOverlap').value
+);
+
+const file=el('macFile').valueAsNumber;
+
+const step=dof*(1-overlap);
+
+el('macStep').textContent=
+fmt(step,3)+' mm';
+
+if(!Number.isFinite(depth)||
+depth<0.1||depth>500){
+
+el('macShots').textContent='—';
+
+el('macStorage').textContent='—';
+
+el('macStackAdvice').textContent=
+'Informe uma profundidade entre 0,1 e 500 mm.';
+
+}else{
+
+const fotos=
+1+Math.ceil(
+Math.max(0,depth-dof)/step
+);
+
+el('macShots').textContent=
+fotos;
+
+if(Number.isFinite(file)&&
+file>=1&&file<=200){
+
+const total=fotos*file;
+
+el('macStorage').textContent=
+total>=1000
+?fmt(total/1000)+' GB'
+:fmt(total)+' MB';
+
+}else{
+
+el('macStorage').textContent='—';
+
+}
+
+let stackAdvice=
+'Use exposição e balanço de branco fixos. Mantenha a composição estável durante toda a sequência.';
+
+if(assunto==='insect'||
+assunto==='water'){
+
+stackAdvice+=
+' Assuntos em movimento podem produzir artefatos no empilhamento.';
+
+}
+
+if(suporte==='hand'){
+
+stackAdvice+=
+' Para maior precisão, utilize tripé ou trilho micrométrico.';
+
+}
+
+if(fotos>200){
+
+stackAdvice+=
+' Sequência extensa: confira a capacidade do cartão, a estabilidade e o tempo de captura.';
+
+}
+
+el('macStackAdvice').textContent=
+stackAdvice;
+
+}
+
+const rw=260;
+
+const rh=rw*sensor.h/sensor.w;
+
+const x=40;
+
+const y=(210-rh)/2;
+
+el('macDiagram').innerHTML=`
+
+<rect x="${x}" y="${y}"
+width="${rw}" height="${rh}"
+rx="6"
+fill="#24272c"
+stroke="#e99bb8"
+stroke-width="2"/>
+
+<path d="M40 ${y-8}H300"
+stroke="#e99bb8"
+stroke-width="1"/>
+
+<text x="170" y="${y-14}"
+fill="#e99bb8"
+font-size="12"
+text-anchor="middle">
+${fmt(largura)} mm
+</text>
+
+<text x="18" y="105"
+fill="#e99bb8"
+font-size="12"
+text-anchor="middle"
+transform="rotate(-90 18 105)">
+${fmt(altura)} mm
+</text>
+
+<circle cx="170" cy="105"
+r="32"
+fill="none"
+stroke="#777"
+stroke-dasharray="5 5"/>
+
+<path d="M155 105H185M170 90V120"
+stroke="#e99bb8"
+stroke-width="1.5"/>
+
+<text x="170" y="220"
+fill="#e99bb8"
+font-size="12"
+text-anchor="middle">
+Ampliação ${fmt(m)}x · Campo total
+</text>
+
+`;
+
+}
+
+macro.addEventListener(
+'input',atualizarMacro
+);
+
+macro.addEventListener(
+'change',atualizarMacro
+);
+
+tile.addEventListener('click',()=>{
+
+home.hidden=true;
+
+nav.hidden=false;
+
+[
+'studioCamera',
+'studioNature',
+'studioFilter',
+'studioNight'
+].forEach(id=>{
+
+const modulo=el(id);
+
+if(modulo)modulo.hidden=true;
+
+});
+
+macro.hidden=false;
+
+window.scrollTo(0,0);
+
+});
+
+const back=el('studioBack');
+
+if(back){
+
+back.addEventListener('click',()=>{
+
+macro.hidden=true;
+
+});
+
+}
+
+modules.querySelectorAll('button')
+.forEach(botao=>{
+
+if(botao!==tile){
+
+botao.addEventListener('click',()=>{
+
+macro.hidden=true;
+
+});
+
+}
+
+});
+
+atualizarMacro();
+
+})();
+</script>
