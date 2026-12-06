@@ -7333,3 +7333,1071 @@ atualizarStreet();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const street=document.getElementById('studioStreet');
+
+if(!street)return;
+
+const original=Array.from(street.children);
+
+const panel=document.createElement('section');
+
+panel.innerHTML=`
+
+<h2 style="color:#e5dfb5">
+Equipamento
+</h2>
+
+<label>Selecione sua câmera</label>
+
+<select id="streetEquipment">
+
+<option value="canon">Canon EOS R10</option>
+
+<option value="mirrorless">Outras mirrorless</option>
+
+<option value="pocket">DJI Osmo Pocket 4 Pro</option>
+
+<option value="action6">DJI Osmo Action 6</option>
+
+<option value="action5">DJI Osmo Action 5 Pro</option>
+
+<option value="360">DJI Osmo 360</option>
+
+<option value="nano">DJI Osmo Nano</option>
+
+</select>
+
+<p id="streetEquipmentAdvice"></p>
+
+`;
+
+street.prepend(panel);
+
+const dji=document.createElement('div');
+
+dji.id='streetDJI';
+
+dji.hidden=true;
+
+street.appendChild(dji);
+
+dji.innerHTML=`
+
+<section>
+
+<h2 style="color:#e5dfb5">
+DJI · Urban Shooting
+</h2>
+
+<p id="sdCameraName"
+style="color:#e5dfb5;font-size:23px">
+</p>
+
+<label>Tipo de cena</label>
+
+<select id="sdScene">
+
+<option value="walk">Caminhada urbana</option>
+
+<option value="pov">POV · Primeira pessoa</option>
+
+<option value="architecture">Arquitetura</option>
+
+<option value="cinematic">Passeio cinematográfico</option>
+
+<option value="documentary">Documentário urbano</option>
+
+<option value="people">Pessoas em movimento</option>
+
+<option value="transport">Transportes</option>
+
+<option value="bike">Bicicleta</option>
+
+<option value="night">Cidade noturna</option>
+
+<option value="rain">Chuva e reflexos</option>
+
+<option value="detail">Detalhes urbanos</option>
+
+<option value="immersive">Experiência imersiva</option>
+
+</select>
+
+<label>Condições de iluminação</label>
+
+<select id="sdLight">
+
+<option value="sun">Sol intenso</option>
+
+<option value="cloud">Nublado</option>
+
+<option value="shade">Sombra urbana</option>
+
+<option value="gold">Golden Hour</option>
+
+<option value="blue">Blue Hour</option>
+
+<option value="night">Noite</option>
+
+<option value="indoor">Interior</option>
+
+</select>
+
+<label>Objetivo da filmagem</label>
+
+<select id="sdPurpose">
+
+<option value="cinema">Cinematográfico</option>
+
+<option value="natural">Movimento natural</option>
+
+<option value="action">Movimento rápido</option>
+
+<option value="slow">Slow Motion</option>
+
+<option value="lowlight">Baixa luminosidade</option>
+
+</select>
+
+<label>Frequência elétrica do local</label>
+
+<select id="sdFrequency">
+
+<option value="50">50 Hz · Reino Unido / Europa / África do Sul</option>
+
+<option value="60">60 Hz · Brasil / Estados Unidos</option>
+
+</select>
+
+<label>Formato de entrega</label>
+
+<select id="sdFormat">
+
+<option value="169">16:9 · YouTube</option>
+
+<option value="916">9:16 · Shorts / Reels</option>
+
+<option value="43">4:3</option>
+
+<option value="11">1:1 · Quadrado</option>
+
+<option value="360">360° · Imersivo</option>
+
+</select>
+
+</section>
+
+<section>
+
+<h2 style="color:#e5dfb5">
+Configuração inicial
+</h2>
+
+<p>Resolução de referência</p>
+
+<strong id="sdResolution"
+style="font-size:28px;color:#e5dfb5">
+</strong>
+
+<div style="display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;text-align:center">
+
+<div>
+
+<p>FPS</p>
+
+<strong id="sdFPS"
+style="font-size:32px;color:#e5dfb5">
+</strong>
+
+</div>
+
+<div>
+
+<p>Obturador</p>
+
+<strong id="sdShutter"
+style="font-size:32px;color:#e5dfb5">
+</strong>
+
+</div>
+
+</div>
+
+<p>Abertura</p>
+
+<strong id="sdAperture"></strong>
+
+<p>ISO</p>
+
+<strong id="sdISO"
+style="color:#e5dfb5;font-size:22px">
+</strong>
+
+<p>Compensação de exposição</p>
+
+<strong id="sdEV"></strong>
+
+<p>Balanço de branco inicial</p>
+
+<strong id="sdWB"
+style="color:#e5dfb5;font-size:25px">
+</strong>
+
+<p>Perfil de cor</p>
+
+<strong id="sdColor"></strong>
+
+<p>Redução de ruído e textura</p>
+
+<strong id="sdTexture"></strong>
+
+<p id="sdExposureWarning"
+style="color:#efbd70"></p>
+
+<small>
+
+Configurações de referência.
+
+Confirme a disponibilidade dos modos,
+resoluções e controles no equipamento.
+
+</small>
+
+</section>
+
+<section>
+
+<h2 style="color:#e5dfb5">
+Estabilização e movimento
+</h2>
+
+<p>Estabilização recomendada</p>
+
+<strong id="sdStabilization"></strong>
+
+<p>Movimento de câmera</p>
+
+<strong id="sdMovement"></strong>
+
+<p>Campo de visão</p>
+
+<strong id="sdFOV"></strong>
+
+<p>Enquadramento</p>
+
+<strong id="sdFraming"></strong>
+
+<p id="sdMotionWarning"
+style="color:#efbd70"></p>
+
+</section>
+
+<section>
+
+<h2 style="color:#e5dfb5">
+Filtros ND
+</h2>
+
+<p>
+
+Meça a exposição correta sem filtro,
+mantendo o ISO e a abertura escolhidos.
+
+</p>
+
+<label>Obturador medido sem filtro</label>
+
+<select id="sdBase">
+
+<option value="8000">1/8000</option>
+
+<option value="4000">1/4000</option>
+
+<option value="2000">1/2000</option>
+
+<option value="1000" selected>1/1000</option>
+
+<option value="500">1/500</option>
+
+<option value="250">1/250</option>
+
+<option value="125">1/125</option>
+
+<option value="100">1/100</option>
+
+<option value="60">1/60</option>
+
+<option value="50">1/50</option>
+
+<option value="30">1/30</option>
+
+</select>
+
+<label>Ângulo do obturador</label>
+
+<select id="sdAngle">
+
+<option value="90">90°</option>
+
+<option value="180" selected>180°</option>
+
+<option value="270">270°</option>
+
+<option value="360">360°</option>
+
+</select>
+
+<p>Obturador desejado</p>
+
+<strong id="sdTarget"
+style="color:#e5dfb5;font-size:28px">
+</strong>
+
+<p>Redução de luz necessária</p>
+
+<strong id="sdStops"
+style="color:#e5dfb5;font-size:28px">
+</strong>
+
+<p>Filtro de referência</p>
+
+<strong id="sdND"
+style="color:#e5dfb5;font-size:36px">
+</strong>
+
+<p id="sdNDAdvice"></p>
+
+<p id="sdFilterWarning"
+style="color:#efbd70"></p>
+
+</section>
+
+<section>
+
+<h2 style="color:#e5dfb5">
+Composição urbana
+</h2>
+
+<p id="sdComposition"></p>
+
+<p id="sdCameraTips"></p>
+
+<p id="sdLightTips"></p>
+
+</section>
+
+<section>
+
+<h2 style="color:#e5dfb5">
+Checklist DJI
+</h2>
+
+<label>
+<input type="checkbox">
+Bateria carregada
+</label>
+
+<label>
+<input type="checkbox">
+Espaço de armazenamento
+</label>
+
+<label>
+<input type="checkbox">
+Lentes limpas
+</label>
+
+<label>
+<input type="checkbox">
+Resolução e FPS conferidos
+</label>
+
+<label>
+<input type="checkbox">
+Perfil de cor conferido
+</label>
+
+<label>
+<input type="checkbox">
+Balanço de branco conferido
+</label>
+
+<label>
+<input type="checkbox">
+Estabilização conferida
+</label>
+
+<label>
+<input type="checkbox">
+Filtro adequado à exposição
+</label>
+
+<label>
+<input type="checkbox">
+Áudio conferido
+</label>
+
+<label>
+<input type="checkbox">
+Teste de exposição realizado
+</label>
+
+<label>
+<input type="checkbox">
+Posição segura e atenção ao trânsito
+</label>
+
+</section>
+
+`;
+
+function el(id){
+
+return document.getElementById(id);
+
+}
+
+function put(id,value){
+
+el(id).textContent=value;
+
+}
+
+const cameras={
+
+canon:{
+
+name:'Canon EOS R10',
+
+advice:'Fotografia e filmagem com lentes intercambiáveis.'
+
+},
+
+mirrorless:{
+
+name:'Mirrorless',
+
+advice:'Calculadoras ópticas e configurações para câmeras com lentes intercambiáveis.'
+
+},
+
+pocket:{
+
+name:'DJI Osmo Pocket 4 Pro',
+
+advice:'Passeios cinematográficos, documentários e movimentos suaves.',
+
+stabilization:'Gimbal mecânico. Utilize movimentos suaves e o modo de acompanhamento adequado.',
+
+fov:'Campo de visão nativo. Evite zoom digital excessivo.',
+
+aperture:'Conforme a abertura disponível no equipamento.',
+
+tips:'Caminhe suavemente, mantenha os cotovelos próximos ao corpo e evite movimentos bruscos do gimbal.'
+
+},
+
+action6:{
+
+name:'DJI Osmo Action 6',
+
+advice:'Cenas dinâmicas, bicicleta, caminhadas e POV.',
+
+stabilization:'Estabilização eletrônica compatível com o modo selecionado.',
+
+fov:'Amplo para POV. Natural ou corrigido para arquitetura, quando disponível.',
+
+aperture:'Ajuste conforme as opções de abertura disponíveis no modo selecionado.',
+
+tips:'Confira a fixação da câmera. Para movimentos intensos, priorize a estabilidade antes do desfoque cinematográfico.'
+
+},
+
+action5:{
+
+name:'DJI Osmo Action 5 Pro',
+
+advice:'Filmagem urbana dinâmica e perspectivas amplas.',
+
+stabilization:'RockSteady ou modo compatível de estabilização.',
+
+fov:'Amplo para ação e corrigido para linhas arquitetônicas.',
+
+aperture:'Fixa · f/2.8',
+
+tips:'Evite exposições excessivamente lentas durante caminhadas e movimentos intensos.'
+
+},
+
+nano:{
+
+name:'DJI Osmo Nano',
+
+advice:'Filmagem discreta, POV e cenas espontâneas.',
+
+stabilization:'Estabilização eletrônica, quando disponível no modo escolhido.',
+
+fov:'Amplo para registrar o ambiente e a perspectiva em primeira pessoa.',
+
+aperture:'Abertura fixa do equipamento.',
+
+tips:'Confira a fixação magnética e a orientação da câmera antes de iniciar a gravação.'
+
+},
+
+'360':{
+
+name:'DJI Osmo 360',
+
+advice:'Captura imersiva e liberdade de reenquadramento na edição.',
+
+stabilization:'Estabilização e nivelamento disponíveis no modo de captura.',
+
+fov:'Captura esférica no modo 360°. Reenquadramento na edição.',
+
+aperture:'Abertura fixa das lentes.',
+
+tips:'Mantenha as duas lentes limpas. Evite assuntos muito próximos das zonas de costura da imagem.'
+
+}
+
+};
+
+const scenes={
+
+walk:{
+
+movement:'Travelling frontal ou lateral suave.',
+
+composition:'Explore linhas de fuga, profundidade e elementos de primeiro plano.'
+
+},
+
+pov:{
+
+movement:'Movimento natural em primeira pessoa.',
+
+composition:'Inclua mãos, objetos e elementos que transmitam a experiência do percurso.'
+
+},
+
+architecture:{
+
+movement:'Panorâmica lenta, tilt ou aproximação controlada.',
+
+composition:'Observe simetria, linhas verticais e perspectiva.'
+
+},
+
+cinematic:{
+
+movement:'Push-in, pull-out, reveal e travelling lateral.',
+
+composition:'Combine planos gerais, médios e detalhes para construir uma sequência.'
+
+},
+
+documentary:{
+
+movement:'Acompanhamento suave e planos de observação.',
+
+composition:'Registre contexto, ações, detalhes e sons ambientes.'
+
+},
+
+people:{
+
+movement:'Acompanhamento lateral ou frontal.',
+
+composition:'Deixe espaço na direção do movimento.'
+
+},
+
+transport:{
+
+movement:'Panorâmica acompanhando o deslocamento.',
+
+composition:'Explore linhas de fuga, reflexos e padrões urbanos.'
+
+},
+
+bike:{
+
+movement:'POV frontal ou lateral com suporte seguro.',
+
+composition:'Mantenha o horizonte e o caminho visíveis.'
+
+},
+
+night:{
+
+movement:'Movimentos lentos e controlados.',
+
+composition:'Explore iluminação urbana, letreiros e reflexos.'
+
+},
+
+rain:{
+
+movement:'Aproximação lenta de superfícies molhadas.',
+
+composition:'Explore reflexos, gotas e contraluz.'
+
+},
+
+detail:{
+
+movement:'Aproximação lenta e controlada.',
+
+composition:'Isole texturas, formas, cores e pequenos detalhes.'
+
+},
+
+immersive:{
+
+movement:'Deslocamento contínuo e suave.',
+
+composition:'Observe o ambiente em todas as direções.'
+
+}
+
+};
+
+const lights={
+
+sun:{
+
+wb:5600,
+
+iso:'ISO mínimo disponível',
+
+tips:'Proteja as altas luzes e avalie a necessidade de ND.'
+
+},
+
+cloud:{
+
+wb:6500,
+
+iso:'ISO baixo, conforme exposição',
+
+tips:'A luz difusa favorece detalhes e cores naturais.'
+
+},
+
+shade:{
+
+wb:7500,
+
+iso:'ISO baixo a moderado',
+
+tips:'Observe dominantes de cor e diferenças entre sombra e sol.'
+
+},
+
+gold:{
+
+wb:5500,
+
+iso:'ISO baixo a moderado',
+
+tips:'Explore contraluz, sombras alongadas e tons quentes.'
+
+},
+
+blue:{
+
+wb:4500,
+
+iso:'ISO conforme exposição e ruído',
+
+tips:'Equilibre o céu com a iluminação urbana.'
+
+},
+
+night:{
+
+wb:4000,
+
+iso:'ISO conforme exposição e ruído',
+
+tips:'Proteja letreiros luminosos e evite subexposição excessiva.'
+
+},
+
+indoor:{
+
+wb:4500,
+
+iso:'ISO conforme exposição',
+
+tips:'Confira a cintilação das lâmpadas e painéis LED.'
+
+}
+
+};
+
+const filters=[
+
+{factor:1,name:'Sem ND'},
+
+{factor:2,name:'ND2'},
+
+{factor:4,name:'ND4'},
+
+{factor:8,name:'ND8'},
+
+{factor:16,name:'ND16'},
+
+{factor:32,name:'ND32'},
+
+{factor:64,name:'ND64'},
+
+{factor:128,name:'ND128'},
+
+{factor:256,name:'ND256'},
+
+{factor:512,name:'ND512'},
+
+{factor:1000,name:'ND1000'}
+
+];
+
+function fmt(n,d=1){
+
+return Number(n.toFixed(d))
+.toString().replace('.',',');
+
+}
+
+function update(){
+
+const model=el('streetEquipment').value;
+
+const camera=cameras[model];
+
+const isDJI=
+model!=='canon'&&model!=='mirrorless';
+
+original.forEach(section=>{
+
+section.hidden=isDJI;
+
+});
+
+dji.hidden=!isDJI;
+
+put('streetEquipmentAdvice',camera.advice);
+
+if(!isDJI){
+
+if(model==='canon'){
+
+const sensor=el('strSensor');
+
+if(sensor&&sensor.value!=='canon'){
+
+sensor.value='canon';
+
+sensor.dispatchEvent(
+new Event('change',{bubbles:true})
+);
+
+}
+
+}
+
+return;
+
+}
+
+const scene=el('sdScene').value;
+
+const light=el('sdLight').value;
+
+const purpose=el('sdPurpose').value;
+
+const frequency=Number(
+el('sdFrequency').value
+);
+
+const format=el('sdFormat').value;
+
+const angle=Number(
+el('sdAngle').value
+);
+
+const l=lights[light];
+
+const s=scenes[scene];
+
+const lowlight=
+['night','blue'].includes(light)||
+purpose==='lowlight';
+
+const fast=
+['bike','pov','people','transport'].includes(scene)||
+purpose==='action';
+
+let fps=frequency===50?25:30;
+
+if(purpose==='cinema'&&
+!['indoor','night'].includes(light)){
+
+fps=24;
+
+}
+
+if(purpose==='action'||
+purpose==='natural'&&fast){
+
+fps=frequency===50?50:60;
+
+}
+
+if(purpose==='slow'){
+
+fps=frequency===50?100:120;
+
+}
+
+if(lowlight&&purpose!=='slow'){
+
+fps=frequency===50?25:30;
+
+}
+
+let denominator=360*fps/angle;
+
+if(fps===24&&angle===180){
+
+denominator=50;
+
+}
+
+if(fast&&
+['action6','action5','nano','360'].includes(model)&&
+!lowlight){
+
+denominator=Math.max(denominator,100);
+
+}
+
+const exposure=1/denominator;
+
+put('sdCameraName',camera.name);
+
+put('sdResolution',
+
+model==='360'
+?'360° · maior resolução compatível com o FPS'
+:'4K, se disponível no modo e FPS escolhidos'
+
+);
+
+put('sdFPS',fps+' fps');
+
+put('sdShutter','1/'+fmt(denominator)+' s');
+
+put('sdAperture',camera.aperture);
+
+put('sdISO',l.iso);
+
+put('sdEV',
+
+light==='sun'
+?'−0,3 EV como teste em exposição automática'
+:'0 EV como ponto de partida em exposição automática'
+
+);
+
+put('sdWB',l.wb+' K');
+
+put('sdColor',
+
+lowlight
+?'Normal ou Log, conforme exposição e qualidade em baixa luz.'
+:'D-Log M, se disponível no modo escolhido; caso contrário, perfil compatível.'
+
+);
+
+put('sdTexture',
+
+lowlight
+?'Evite redução de ruído excessiva. Confira detalhes e movimento.'
+:'Textura e nitidez moderadas. Ajuste conforme o perfil e a edição.'
+
+);
+
+let warning=
+'Confirme o FPS e o obturador disponíveis no modo selecionado.';
+
+if(purpose==='slow'){
+
+warning+=
+' FPS elevado exige mais luz e pode limitar resolução, perfil de cor e estabilização.';
+
+}
+
+if(lowlight){
+
+warning+=
+' Evite ND desnecessário e confira o ruído e a exposição.';
+
+}
+
+if(['indoor','night'].includes(light)){
+
+warning+=
+' Faça um teste de flicker sob iluminação artificial.';
+
+}
+
+put('sdExposureWarning',warning);
+
+put('sdStabilization',camera.stabilization);
+
+put('sdMovement',s.movement);
+
+put('sdFOV',camera.fov);
+
+const formats={
+
+'169':'16:9 · Entrega horizontal.',
+
+'916':'9:16 · Preserve espaço para o reenquadramento vertical.',
+
+'43':'4:3 · Utilize captura compatível ou recorte na edição.',
+
+'11':'1:1 · Preserve o assunto na região central.',
+
+'360':'360° · Entrega esférica em plataforma compatível.'
+
+};
+
+put('sdFraming',formats[format]);
+
+let motionWarning='';
+
+if(format==='360'&&model!=='360'){
+
+motionWarning=
+'Esta câmera não oferece captura esférica completa. Selecione a Osmo 360.';
+
+}
+
+if(fast&&model==='pocket'){
+
+motionWarning+=
+' Evite impactos e movimentos que ultrapassem os limites do gimbal.';
+
+}
+
+if(fast&&model!=='pocket'){
+
+motionWarning+=
+' Obturadores lentos podem prejudicar a estabilização eletrônica durante movimentos rápidos.';
+
+}
+
+put('sdMotionWarning',motionWarning);
+
+const base=Number(
+el('sdBase').value
+);
+
+const factor=base*exposure;
+
+const stops=Math.log2(factor);
+
+const closest=filters.reduce((a,b)=>
+
+Math.abs(Math.log2(b.factor/factor))<
+Math.abs(Math.log2(a.factor/factor))
+?b:a
+
+);
+
+put('sdTarget','1/'+fmt(denominator)+' s');
+
+put('sdStops',
+
+factor>1
+?fmt(stops,2)+' stops'
+:'0 stops'
+
+);
+
+put('sdND',
+
+factor>1?closest.name:'Sem ND'
+
+);
+
+put('sdNDAdvice',
+
+factor>1
+?'Fator de redução calculado: '+fmt(factor,2)+
+'x. Confira a exposição após instalar o filtro.'
+:'Não é necessário reduzir a luz para atingir o obturador desejado.'
+
+);
+
+let filterWarning='';
+
+if(model==='360'){
+
+filterWarning=
+'Use somente filtros compatíveis com captura 360°. Acessórios podem interferir na costura da imagem.';
+
+}
+
+if(model==='nano'){
+
+filterWarning=
+'Confirme a existência de filtros compatíveis com este equipamento.';
+
+}
+
+if(factor<1){
+
+filterWarning+=
+' A cena precisa de mais luz ou de ajuste de ISO, abertura ou obturador.';
+
+}
+
+if(factor>1000){
+
+filterWarning+=
+' O resultado ultrapassa a faixa de filtros desta tabela.';
+
+}
+
+put('sdFilterWarning',filterWarning);
+
+put('sdComposition',s.composition);
+
+put('sdCameraTips',camera.tips);
+
+put('sdLightTips',l.tips);
+
+}
+
+el('streetEquipment').addEventListener(
+'change',update
+);
+
+dji.addEventListener('input',update);
+
+dji.addEventListener('change',update);
+
+update();
+
+})();
+</script>
