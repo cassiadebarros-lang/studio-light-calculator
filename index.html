@@ -23505,3 +23505,114 @@ null
 
 })();
 </script>
+
+<script>
+(()=>{
+'use strict';
+
+const style=document.createElement('style');
+
+style.textContent=`
+.sa28-equipment-original[hidden],
+#studioNature [hidden],
+#studioStreet [hidden]{
+display:none!important;
+}
+`;
+
+document.head.appendChild(style);
+
+const modules=[
+{
+root:'studioStreet',
+selector:'streetEquipment',
+dji:'streetDJI',
+mode:'strMode'
+},
+{
+root:'studioNature',
+selector:'natureEquipment',
+dji:'natureDJI',
+mode:'natMode'
+}
+];
+
+modules.forEach(config=>{
+
+const root=document.getElementById(config.root);
+
+const selector=document.getElementById(
+config.selector
+);
+
+const dji=document.getElementById(config.dji);
+
+const mode=document.getElementById(config.mode);
+
+if(!root||!selector||!dji||!mode)return;
+
+const equipment=selector.closest('section');
+
+if(!equipment)return;
+
+const original=Array.from(root.children)
+.filter(element=>
+element!==equipment&&element!==dji
+);
+
+const wrapper=document.createElement('div');
+
+wrapper.className='sa28-equipment-original';
+
+equipment.after(wrapper);
+
+original.forEach(element=>{
+wrapper.appendChild(element);
+});
+
+function synchronize(){
+
+const conventional=
+selector.value==='canon'||
+selector.value==='mirrorless';
+
+wrapper.hidden=!conventional;
+
+dji.hidden=conventional;
+
+if(conventional){
+
+original.forEach(element=>{
+element.hidden=false;
+});
+
+mode.dispatchEvent(
+new Event('change',{bubbles:true})
+);
+
+}
+
+}
+
+selector.addEventListener(
+'change',synchronize
+);
+
+dji.addEventListener('input',()=>{
+
+wrapper.hidden=true;
+
+});
+
+dji.addEventListener('change',()=>{
+
+wrapper.hidden=true;
+
+});
+
+synchronize();
+
+});
+
+})();
+</script>
