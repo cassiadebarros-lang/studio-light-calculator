@@ -23285,3 +23285,223 @@ update();
 
 })();
 </script>
+
+<script>
+(()=>{
+'use strict';
+
+const style=document.createElement('style');
+
+style.textContent=`
+.sa28-checkrow{
+display:flex!important;
+align-items:center;
+gap:10px;
+min-height:44px;
+cursor:pointer
+}
+.sa28-checkrow input[type=checkbox]{
+width:20px!important;
+height:20px!important;
+flex:0 0 20px;
+margin:0!important;
+padding:0!important;
+accent-color:#efbd70
+}
+.sa28-count{
+display:block;
+color:#aeb5bf;
+font-size:13px;
+margin:8px 0
+}
+.sa28-clear{
+margin-top:12px;
+min-height:44px
+}
+`;
+
+document.head.appendChild(style);
+
+const night=document.getElementById('nightOriginal');
+
+if(night){
+
+night.querySelectorAll('p').forEach(p=>{
+
+if(!p.textContent.trim().startsWith('□'))return;
+
+const label=document.createElement('label');
+
+const input=document.createElement('input');
+
+input.type='checkbox';
+
+label.append(
+input,
+document.createTextNode(
+p.textContent.trim().replace(/^□\s*/,'')
+)
+);
+
+p.replaceWith(label);
+
+});
+
+}
+
+const headings=[
+...document.querySelectorAll('h2,h3')
+].filter(h=>/checklist/i.test(h.textContent));
+
+function setup(heading,scope,existing){
+
+if(!scope||heading.dataset.sa28)return;
+
+heading.dataset.sa28='1';
+
+const count=document.createElement('small');
+
+count.className='sa28-count';
+
+count.setAttribute('aria-live','polite');
+
+heading.after(count);
+
+const boxes=()=>[
+...scope.querySelectorAll('input[type=checkbox]')
+];
+
+function refresh(){
+
+const b=boxes();
+
+b.forEach(x=>
+x.closest('label')?.classList.add('sa28-checkrow')
+);
+
+const text=
+`${b.filter(x=>x.checked).length} de ${b.length} concluídos`;
+
+if(count.textContent!==text){
+count.textContent=text;
+}
+
+}
+
+const button=
+existing||document.createElement('button');
+
+button.type='button';
+
+button.classList.add('sa28-clear');
+
+button.textContent='Limpar checklist';
+
+if(!existing){
+
+if(scope.tagName==='SECTION'){
+scope.append(button);
+}else{
+scope.after(button);
+}
+
+}
+
+function clear(){
+
+boxes().forEach(x=>x.checked=false);
+
+refresh();
+
+}
+
+if(existing){
+
+const clone=button.cloneNode(true);
+
+button.replaceWith(clone);
+
+clone.addEventListener('click',clear);
+
+}else{
+
+button.addEventListener('click',clear);
+
+}
+
+scope.addEventListener('change',refresh);
+
+new MutationObserver(records=>{
+
+if(records.some(r=>r.target!==count)){
+refresh();
+}
+
+}).observe(scope,{
+childList:true,
+subtree:true
+});
+
+refresh();
+
+}
+
+const special={
+meChecklist:null,
+ciChecklist:'ciResetChecklist',
+djChecklist:'djResetChecklist',
+fdChecklist:'fdResetChecklist'
+};
+
+headings.forEach(h=>{
+
+const next=h.nextElementSibling;
+
+if(
+next&&
+Object.prototype.hasOwnProperty.call(
+special,next.id
+)
+){
+
+setup(
+h,
+next,
+document.getElementById(special[next.id]||'')
+);
+
+return;
+
+}
+
+const section=h.closest('section');
+
+if(
+section&&
+section.querySelector('input[type=checkbox]')
+){
+
+setup(h,section,null);
+
+}
+
+});
+
+for(const id of ['ciShotList','fdShotList']){
+
+const scope=document.getElementById(id);
+
+if(scope&&scope.previousElementSibling){
+
+setup(
+scope.previousElementSibling,
+scope,
+null
+);
+
+}
+
+}
+
+})();
+</script>
