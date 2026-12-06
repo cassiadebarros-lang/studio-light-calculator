@@ -31132,3 +31132,2242 @@ updateMode();
 
 })();
 </script>
+
+<script>
+(function(){
+"use strict";
+
+const panel=document.getElementById("studioGimbal");
+
+if(!panel||document.getElementById("gbAdvanced")) return;
+
+const tile=document.getElementById("openGimbal");
+
+if(tile&&tile.firstElementChild){
+
+tile.firstElementChild.innerHTML=`
+
+<svg viewBox="0 0 120 120"
+width="48" height="48"
+style="vertical-align:middle">
+
+<g fill="none"
+stroke="#79c5b7"
+stroke-width="4"
+stroke-linejoin="round"
+stroke-linecap="round">
+
+<rect x="49" y="81"
+width="22" height="32" rx="6"/>
+
+<circle cx="60" cy="72" r="9"/>
+
+<path d="M60 63V56H96V31"/>
+
+<circle cx="96" cy="31" r="9"/>
+
+<path d="M87 31H75"/>
+
+<rect x="24" y="15"
+width="51" height="34" rx="6"/>
+
+<rect x="34" y="9"
+width="17" height="6" rx="2"/>
+
+<circle cx="49" cy="32" r="12"/>
+
+<circle cx="49" cy="32" r="6"/>
+
+<path d="M55 89H65"/>
+
+</g>
+
+</svg>
+
+`;
+
+}
+
+const advanced=document.createElement("div");
+
+advanced.id="gbAdvanced";
+
+advanced.innerHTML=`
+
+<section class="gbCard">
+
+<h2>05 · Cinematic Movements</h2>
+
+<label>Movimento cinematográfico</label>
+
+<select id="gbCinemaType">
+
+<option value="push">Push-in · Aproximação</option>
+
+<option value="pull">Pull-out · Afastamento</option>
+
+<option value="slide">Side Tracking · Lateral</option>
+
+<option value="orbit">Orbit · Movimento orbital</option>
+
+<option value="reveal">Reveal · Revelação</option>
+
+<option value="follow">Follow · Acompanhamento</option>
+
+<option value="lead">Lead · Acompanhamento frontal</option>
+
+<option value="rise">Rise · Elevação</option>
+
+<option value="drop">Drop · Descida</option>
+
+<option value="diagonal">Diagonal · Movimento combinado</option>
+
+<option value="pan">Pan · Rotação horizontal</option>
+
+<option value="tilt">Tilt · Rotação vertical</option>
+
+<option value="roll">Roll · Rotação do horizonte</option>
+
+</select>
+
+<label>Distância inicial câmera–assunto (m)</label>
+
+<input id="gbCinemaSubject"
+type="number"
+min="0.1"
+step="0.1"
+value="2">
+
+<div id="gbCinemaDistanceBox">
+
+<label>Deslocamento físico da câmera (m)</label>
+
+<input id="gbCinemaDistance"
+type="number"
+min="0.01"
+step="0.01"
+value="1">
+
+</div>
+
+<div id="gbCinemaAngleBox" hidden>
+
+<label>Amplitude angular (°)</label>
+
+<input id="gbCinemaAngle"
+type="number"
+min="0.1"
+max="360"
+step="1"
+value="90">
+
+</div>
+
+<label>Duração da captura (s)</label>
+
+<input id="gbCinemaDuration"
+type="number"
+min="0.1"
+step="0.1"
+value="10">
+
+<div class="gbGrid">
+
+<div>
+
+<label>Frame rate da captura</label>
+
+<select id="gbCinemaFPS">
+
+<option value="24">24 fps</option>
+
+<option value="25" selected>25 fps</option>
+
+<option value="30">30 fps</option>
+
+<option value="50">50 fps</option>
+
+<option value="60">60 fps</option>
+
+<option value="100">100 fps</option>
+
+<option value="120">120 fps</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>Frame rate da timeline</label>
+
+<select id="gbCinemaTimeline">
+
+<option value="24">24 fps</option>
+
+<option value="25" selected>25 fps</option>
+
+<option value="30">30 fps</option>
+
+<option value="50">50 fps</option>
+
+<option value="60">60 fps</option>
+
+</select>
+
+</div>
+
+</div>
+
+<svg id="gbCinemaDiagram"
+viewBox="0 0 340 270"
+width="100%"
+style="margin-top:18px;background:#171a1f;border-radius:12px">
+</svg>
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Percurso físico</small>
+
+<strong id="gbCinemaPath">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade linear média</small>
+
+<strong id="gbCinemaSpeed">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade angular média</small>
+
+<strong id="gbCinemaAngular">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Distância final do assunto</small>
+
+<strong id="gbCinemaFinalDistance">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Duração na timeline</small>
+
+<strong id="gbCinemaPlayback">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade de reprodução</small>
+
+<strong id="gbCinemaPlaybackRate">--</strong>
+
+</div>
+
+</div>
+
+<div class="gbResult">
+
+<small>Modo sugerido</small>
+
+<strong id="gbCinemaMode"
+style="font-size:18px">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Técnica de execução</small>
+
+<p class="gbNote" id="gbCinemaTechnique"></p>
+
+</div>
+
+<div class="gbWarning" id="gbCinemaWarning"></div>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>06 · Movement Calculator</h2>
+
+<label>Tipo de cálculo</label>
+
+<select id="gbCalcType">
+
+<option value="linear">
+Movimento linear
+</option>
+
+<option value="angular">
+Movimento angular
+</option>
+
+<option value="orbital">
+Movimento orbital
+</option>
+
+</select>
+
+<label>Calcular</label>
+
+<select id="gbCalcTarget">
+
+<option value="speed">Velocidade</option>
+
+<option value="duration">Duração</option>
+
+<option value="distance">Deslocamento / Ângulo</option>
+
+</select>
+
+<div id="gbCalcAxisBox" hidden>
+
+<label>Eixo de referência</label>
+
+<select id="gbCalcAxis">
+
+<option value="Pan">Pan</option>
+
+<option value="Tilt">Tilt</option>
+
+<option value="Roll">Roll</option>
+
+</select>
+
+</div>
+
+<div id="gbCalcRadiusBox" hidden>
+
+<label>Raio da órbita (m)</label>
+
+<input id="gbCalcRadius"
+type="number"
+min="0.01"
+step="0.01"
+value="2">
+
+</div>
+
+<div id="gbCalcDistanceBox">
+
+<label id="gbCalcDistanceLabel">
+Deslocamento (m)
+</label>
+
+<input id="gbCalcDistance"
+type="number"
+min="0.01"
+step="0.01"
+value="1">
+
+</div>
+
+<div id="gbCalcDurationBox">
+
+<label>Duração (s)</label>
+
+<input id="gbCalcDuration"
+type="number"
+min="0.01"
+step="0.01"
+value="10">
+
+</div>
+
+<div id="gbCalcSpeedBox" hidden>
+
+<label id="gbCalcSpeedLabel">
+Velocidade (m/s)
+</label>
+
+<input id="gbCalcSpeed"
+type="number"
+min="0.001"
+step="0.001"
+value="0.1">
+
+</div>
+
+<label>Frame rate</label>
+
+<select id="gbCalcFPS">
+
+<option value="24">24 fps</option>
+
+<option value="25" selected>25 fps</option>
+
+<option value="30">30 fps</option>
+
+<option value="50">50 fps</option>
+
+<option value="60">60 fps</option>
+
+<option value="120">120 fps</option>
+
+</select>
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Percurso físico</small>
+
+<strong id="gbCalcOutDistance">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Amplitude angular</small>
+
+<strong id="gbCalcOutAngle">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Duração</small>
+
+<strong id="gbCalcOutDuration">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade linear</small>
+
+<strong id="gbCalcOutSpeed">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade angular</small>
+
+<strong id="gbCalcOutAngular">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade linear por minuto</small>
+
+<strong id="gbCalcOutMinute">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Deslocamento por frame</small>
+
+<strong id="gbCalcOutFrame">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Rotação por frame</small>
+
+<strong id="gbCalcOutFrameAngle">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Total aproximado de frames</small>
+
+<strong id="gbCalcOutFrames">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Utilização da velocidade máxima</small>
+
+<strong id="gbCalcOutUtilization">--</strong>
+
+</div>
+
+</div>
+
+<div class="gbWarning" id="gbCalcWarning"></div>
+
+<p class="gbNote">
+Os cálculos consideram velocidade constante.
+A aceleração, desaceleração e resposta real
+dos motores podem alterar a duração necessária.
+</p>
+
+</section>
+
+
+<section class="gbCard">
+
+<h2>07 · Tracking Assistant</h2>
+
+<label>Tipo de assunto</label>
+
+<select id="gbTrackingSubject">
+
+<option value="person">Pessoa</option>
+
+<option value="runner">Corredor</option>
+
+<option value="cyclist">Ciclista</option>
+
+<option value="animal">Animal</option>
+
+<option value="vehicle">Veículo</option>
+
+<option value="object">Objeto em movimento</option>
+
+<option value="custom">Personalizado</option>
+
+</select>
+
+<label>Geometria do acompanhamento</label>
+
+<select id="gbTrackingType">
+
+<option value="fixed">
+Câmera fixa · Assunto atravessando
+</option>
+
+<option value="parallel">
+Câmera acompanhando em paralelo
+</option>
+
+<option value="approach">
+Assunto aproximando-se da câmera
+</option>
+
+<option value="away">
+Assunto afastando-se da câmera
+</option>
+
+</select>
+
+<label>Velocidade do assunto (km/h)</label>
+
+<input id="gbTrackingSpeed"
+type="number"
+min="0"
+step="0.1"
+value="5">
+
+<div id="gbTrackingCameraBox" hidden>
+
+<label>Velocidade da câmera na mesma direção (km/h)</label>
+
+<input id="gbTrackingCameraSpeed"
+type="number"
+min="0"
+step="0.1"
+value="5">
+
+</div>
+
+<label id="gbTrackingDistanceLabel">
+Distância perpendicular câmera–trajetória (m)
+</label>
+
+<input id="gbTrackingDistance"
+type="number"
+min="0.1"
+step="0.1"
+value="5">
+
+<label>Duração do acompanhamento (s)</label>
+
+<input id="gbTrackingDuration"
+type="number"
+min="0.1"
+step="0.1"
+value="5">
+
+<label>Sensor / largura horizontal utilizada</label>
+
+<select id="gbTrackingSensor">
+
+<option value="22.3">Canon APS-C · 22,3 mm</option>
+
+<option value="36">Full Frame · 36 mm</option>
+
+<option value="23.5">APS-C · 23,5 mm</option>
+
+<option value="17.3">Micro Four Thirds · 17,3 mm</option>
+
+<option value="custom">Personalizado</option>
+
+</select>
+
+<div id="gbTrackingSensorBox" hidden>
+
+<label>Largura efetiva do sensor (mm)</label>
+
+<input id="gbTrackingSensorWidth"
+type="number"
+min="0.1"
+step="0.1"
+value="22.3">
+
+</div>
+
+<label>Distância focal real (mm)</label>
+
+<input id="gbTrackingLens"
+type="number"
+min="1"
+step="1"
+value="35">
+
+<label>Frame rate</label>
+
+<select id="gbTrackingFPS">
+
+<option value="24">24 fps</option>
+
+<option value="25" selected>25 fps</option>
+
+<option value="30">30 fps</option>
+
+<option value="50">50 fps</option>
+
+<option value="60">60 fps</option>
+
+<option value="120">120 fps</option>
+
+</select>
+
+<svg id="gbTrackingDiagram"
+viewBox="0 0 340 280"
+width="100%"
+style="margin-top:18px;background:#171a1f;border-radius:12px">
+</svg>
+
+<div class="gbGrid">
+
+<div class="gbResult">
+
+<small>Velocidade do assunto</small>
+
+<strong id="gbTrackingOutSpeed">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Deslocamento do assunto</small>
+
+<strong id="gbTrackingOutDistance">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Velocidade relativa</small>
+
+<strong id="gbTrackingRelative">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Rotação máxima necessária</small>
+
+<strong id="gbTrackingAngular">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Amplitude total de Pan</small>
+
+<strong id="gbTrackingPan">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Distância final câmera–assunto</small>
+
+<strong id="gbTrackingFinalDistance">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Campo de visão horizontal</small>
+
+<strong id="gbTrackingFOV">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Largura enquadrada na distância de referência</small>
+
+<strong id="gbTrackingFrameWidth">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Rotação máxima por frame</small>
+
+<strong id="gbTrackingFrameAngle">--</strong>
+
+</div>
+
+<div class="gbResult">
+
+<small>Tempo até a borda sem correção de Pan</small>
+
+<strong id="gbTrackingExitTime">--</strong>
+
+</div>
+
+</div>
+
+<div class="gbResult">
+
+<small>Estratégia de acompanhamento</small>
+
+<p class="gbNote" id="gbTrackingAdvice"></p>
+
+</div>
+
+<div class="gbWarning" id="gbTrackingWarning"></div>
+
+<p class="gbNote">
+Modelo geométrico idealizado, considerando
+trajetória reta, velocidade constante e assunto
+representado pelo seu ponto central.
+Não ativa rastreamento automático.
+</p>
+
+</section>
+
+`;
+
+panel.appendChild(advanced);
+
+const el=id=>document.getElementById(id);
+
+const num=id=>{
+
+const field=el(id);
+
+if(!field||field.value.trim()==="") return NaN;
+
+return Number(field.value);
+
+};
+
+const pos=n=>Number.isFinite(n)&&n>0;
+
+const nonneg=n=>Number.isFinite(n)&&n>=0;
+
+const rad=n=>n*Math.PI/180;
+
+const deg=n=>n*180/Math.PI;
+
+const fmt=(n,d=2)=>Number.isFinite(n)
+
+?n.toLocaleString("pt-BR",{
+
+maximumFractionDigits:d
+
+})
+
+:"—";
+
+const out=(id,n,unit="",d=2)=>{
+
+el(id).textContent=Number.isFinite(n)
+
+?fmt(n,d)+unit
+
+:"—";
+
+};
+
+const techniques={
+
+push:{
+
+mode:"Lock / PF",
+
+text:"Avance lentamente em direção ao assunto. "+
+"Mantenha o enquadramento e controle a mudança "+
+"de foco durante a aproximação."
+
+},
+
+pull:{
+
+mode:"Lock / PF",
+
+text:"Afaste-se mantendo o assunto enquadrado. "+
+"Verifique previamente o caminho e evite "+
+"caminhar para trás sem assistência."
+
+},
+
+slide:{
+
+mode:"Lock / PF",
+
+text:"Desloque-se lateralmente com passos "+
+"curtos e regulares. Corrija o Pan se "+
+"quiser manter o assunto centralizado."
+
+},
+
+orbit:{
+
+mode:"PF / PTF",
+
+text:"Contorne o assunto mantendo o raio "+
+"aproximadamente constante. Oriente a câmera "+
+"para o centro da trajetória."
+
+},
+
+reveal:{
+
+mode:"PF / Lock",
+
+text:"Comece com um elemento de primeiro plano "+
+"ocultando parte do assunto. Desloque-se "+
+"lateralmente para revelar a composição."
+
+},
+
+follow:{
+
+mode:"PF / PTF",
+
+text:"Acompanhe o assunto por trás ou em "+
+"ângulo oblíquo. Ajuste a distância e "+
+"mantenha os passos regulares."
+
+},
+
+lead:{
+
+mode:"PF / PTF",
+
+text:"Filme o assunto pela frente. Utilize "+
+"um caminho livre e assistência quando "+
+"for necessário caminhar para trás."
+
+},
+
+rise:{
+
+mode:"Lock / PTF",
+
+text:"Eleve fisicamente o gimbal de forma "+
+"controlada. Use Tilt quando precisar "+
+"corrigir a composição vertical."
+
+},
+
+drop:{
+
+mode:"Lock / PTF",
+
+text:"Reduza a altura da câmera suavemente, "+
+"sem movimentos bruscos dos braços."
+
+},
+
+diagonal:{
+
+mode:"PF / PTF",
+
+text:"Combine deslocamento lateral e mudança "+
+"de distância. Planeje os pontos de início "+
+"e fim e mantenha a velocidade regular."
+
+},
+
+pan:{
+
+mode:"PF / Joystick",
+
+text:"Gire horizontalmente mantendo "+
+"a altura e a inclinação da câmera."
+
+},
+
+tilt:{
+
+mode:"PTF / Joystick",
+
+text:"Incline a câmera verticalmente "+
+"sem deslocar fisicamente o conjunto."
+
+},
+
+roll:{
+
+mode:"FPV / Custom",
+
+text:"Gire o horizonte de forma intencional. "+
+"Confirme os limites mecânicos e a "+
+"compatibilidade do modo selecionado."
+
+}
+
+};
+
+function camera(x,y,angle=0){
+
+return`
+
+<g transform="translate(${x} ${y}) rotate(${angle})">
+
+<rect x="-19" y="-12"
+width="38" height="24"
+rx="5"
+fill="#39434b"
+stroke="#79c5b7"
+stroke-width="2"/>
+
+<rect x="-7" y="-20"
+width="14" height="9"
+rx="2"
+fill="#79c5b7"/>
+
+<circle cx="0" cy="0"
+r="7"
+fill="#171a1f"
+stroke="#79c5b7"/>
+
+</g>
+
+`;
+
+}
+
+function subject(x,y){
+
+return`
+
+<circle cx="${x}" cy="${y}"
+r="22"
+fill="#efbd70"
+fill-opacity=".12"
+stroke="#efbd70"
+stroke-width="2"/>
+
+<text x="${x}" y="${y+4}"
+text-anchor="middle"
+font-size="10"
+fill="#efbd70">
+
+Assunto
+
+</text>
+
+`;
+
+}
+
+function getCinema(){
+
+const type=el("gbCinemaType").value;
+
+const distance=num("gbCinemaDistance");
+
+const reference=num("gbCinemaSubject");
+
+const angle=num("gbCinemaAngle");
+
+const duration=num("gbCinemaDuration");
+
+const fps=num("gbCinemaFPS");
+
+const timeline=num("gbCinemaTimeline");
+
+const orbital=type==="orbit";
+
+const rotation=["pan","tilt","roll"].includes(type);
+
+let path=rotation?0:distance;
+
+let angular=NaN;
+
+let finalDistance=NaN;
+
+let valid=pos(reference)&&pos(duration)
+
+&&pos(fps)&&pos(timeline);
+
+if(orbital||rotation){
+
+valid=valid&&pos(angle)&&angle<=360;
+
+angular=angle/duration;
+
+}else{
+
+valid=valid&&pos(distance);
+
+}
+
+if(orbital){
+
+path=reference*rad(angle);
+
+finalDistance=reference;
+
+}
+
+if(rotation){
+
+finalDistance=reference;
+
+}
+
+if(type==="push"){
+
+finalDistance=reference-distance;
+
+valid=valid&&finalDistance>0;
+
+}
+
+if(type==="pull"){
+
+finalDistance=reference+distance;
+
+}
+
+if(["slide","reveal","rise","drop"].includes(type)){
+
+finalDistance=Math.hypot(reference,distance);
+
+}
+
+if(["follow","lead"].includes(type)){
+
+finalDistance=reference;
+
+}
+
+return{
+
+type,reference,distance,angle,duration,
+
+fps,timeline,orbital,rotation,path,
+
+angular,finalDistance,valid
+
+};
+
+}
+
+function drawCinema(m){
+
+const svg=el("gbCinemaDiagram");
+
+if(!m.valid){
+
+svg.innerHTML=`
+
+<text x="170" y="135"
+text-anchor="middle"
+font-size="12"
+fill="#efbd70">
+
+Revise os valores
+
+</text>
+
+`;
+
+return;
+
+}
+
+let drawing="";
+
+if(m.orbital){
+
+const cx=170;
+
+const cy=130;
+
+const r=85;
+
+const points=[];
+
+const steps=Math.max(2,Math.ceil(m.angle/5));
+
+for(let i=0;i<=steps;i++){
+
+const a=rad(90+m.angle*i/steps);
+
+points.push(
+
+(cx+r*Math.cos(a))+","+
+
+(cy+r*Math.sin(a))
+
+);
+
+}
+
+const end=rad(90+m.angle);
+
+const ex=cx+r*Math.cos(end);
+
+const ey=cy+r*Math.sin(end);
+
+drawing=`
+
+<circle cx="${cx}" cy="${cy}" r="${r}"
+fill="none"
+stroke="#68717d"
+stroke-dasharray="4 5"/>
+
+<polyline points="${points.join(" ")}"
+fill="none"
+stroke="#79c5b7"
+stroke-width="3"/>
+
+${subject(cx,cy)}
+
+${camera(cx,cy+r)}
+
+<circle cx="${ex}" cy="${ey}"
+r="6" fill="#efbd70"/>
+
+<path d="M${cx} ${cy}L${ex} ${ey}"
+stroke="#9cb9d8"
+stroke-dasharray="4 4"/>
+
+`;
+
+}else if(m.rotation){
+
+const color=m.type==="pan"
+
+?"#79c5b7"
+
+:m.type==="tilt"
+
+?"#9cb9d8"
+
+:"#efbd70";
+
+drawing=`
+
+${camera(170,130)}
+
+<circle cx="170" cy="130" r="65"
+fill="none"
+stroke="${color}"
+stroke-width="2"
+stroke-dasharray="5 4"/>
+
+<path d="M170 65
+A65 65 0 0 1 235 130"
+fill="none"
+stroke="${color}"
+stroke-width="4"/>
+
+<path d="M228 120L235 130L242 120"
+fill="none"
+stroke="${color}"
+stroke-width="3"/>
+
+<text x="170" y="218"
+text-anchor="middle"
+font-size="14"
+fill="${color}">
+
+${m.type.toUpperCase()} · ${fmt(m.angle)}°
+
+</text>
+
+`;
+
+}else{
+
+const routes={
+
+push:[[170,225],[170,150]],
+
+pull:[[170,150],[170,225]],
+
+slide:[[45,195],[295,195]],
+
+reveal:[[45,195],[295,195]],
+
+follow:[[110,220],[110,145]],
+
+lead:[[230,145],[230,220]],
+
+rise:[[170,220],[170,130]],
+
+drop:[[170,130],[170,220]],
+
+diagonal:[[45,220],[250,145]]
+
+};
+
+const route=routes[m.type];
+
+const a=route[0];
+
+const b=route[1];
+
+drawing=`
+
+${subject(170,75)}
+
+<path d="M${a[0]} ${a[1]}
+L${b[0]} ${b[1]}"
+stroke="#79c5b7"
+stroke-width="3"
+stroke-dasharray="5 4"/>
+
+${m.type==="reveal"
+
+?`<rect x="65" y="120"
+width="50" height="35"
+rx="5" fill="#68717d"/>`
+
+:""}
+
+${camera(a[0],a[1])}
+
+<circle cx="${b[0]}" cy="${b[1]}"
+r="7"
+fill="#efbd70"/>
+
+<text x="${a[0]}" y="${a[1]+30}"
+text-anchor="middle"
+font-size="10"
+fill="#79c5b7">
+
+Início
+
+</text>
+
+<text x="${b[0]}" y="${b[1]+20}"
+text-anchor="middle"
+font-size="10"
+fill="#efbd70">
+
+Final
+
+</text>
+
+`;
+
+}
+
+svg.innerHTML=`
+
+<text x="170" y="23"
+text-anchor="middle"
+font-size="12"
+fill="#79c5b7">
+
+${m.type.toUpperCase()} · ${fmt(m.duration)} s
+
+</text>
+
+${drawing}
+
+<text x="170" y="258"
+text-anchor="middle"
+font-size="10"
+fill="#b8c2c8">
+
+Esquema de movimento · Sem escala
+
+</text>
+
+`;
+
+}
+
+function updateCinema(){
+
+const m=getCinema();
+
+el("gbCinemaDistanceBox").hidden=
+
+m.orbital||m.rotation;
+
+el("gbCinemaAngleBox").hidden=
+
+!m.orbital&&!m.rotation;
+
+out("gbCinemaPath",
+
+m.valid?m.path:NaN," m",3);
+
+out("gbCinemaSpeed",
+
+m.valid?m.path/m.duration:NaN," m/s",3);
+
+out("gbCinemaAngular",
+
+m.valid?m.angular:NaN,"°/s",2);
+
+out("gbCinemaFinalDistance",
+
+m.valid?m.finalDistance:NaN," m",3);
+
+out("gbCinemaPlayback",
+
+m.valid?m.duration*m.fps/m.timeline:NaN,
+
+" s");
+
+out("gbCinemaPlaybackRate",
+
+m.valid?m.timeline/m.fps*100:NaN,
+
+"%",1);
+
+const technique=techniques[m.type];
+
+el("gbCinemaMode").textContent=technique.mode;
+
+el("gbCinemaTechnique").textContent=
+
+technique.text;
+
+const warnings=[];
+
+if(!m.valid){
+
+warnings.push(
+
+"Valores inválidos. Em Push-in, a distância "+
+"percorrida deve ser menor que a distância "+
+"inicial do assunto."
+
+);
+
+}else{
+
+const axis=m.orbital?"Pan":
+
+m.rotation?
+
+m.type.charAt(0).toUpperCase()+m.type.slice(1)
+
+:null;
+
+if(axis){
+
+const max=num("gb"+axis+"Max");
+
+if(!pos(max)){
+
+warnings.push(
+
+"Velocidade máxima do eixo "+axis+
+
+" ainda não informada."
+
+);
+
+}else if(m.angular>max){
+
+warnings.push(
+
+"Velocidade angular acima do limite informado."
+
+);
+
+}
+
+}
+
+if(m.type==="diagonal"){
+
+warnings.push(
+
+"A distância final depende da direção "+
+"e do ângulo do deslocamento."
+
+);
+
+}
+
+if(["follow","lead"].includes(m.type)){
+
+warnings.push(
+
+"Distância constante pressupõe que câmera "+
+"e assunto se desloquem juntos."
+
+);
+
+}
+
+if(m.rotation&&m.angle>=360){
+
+warnings.push(
+
+"Rotação completa exige compatibilidade "+
+"mecânica e espaço livre para cabos."
+
+);
+
+}
+
+if(m.fps<m.timeline){
+
+warnings.push(
+
+"A timeline utiliza mais frames por segundo "+
+"que a captura. A conformação pode acelerar "+
+"a reprodução."
+
+);
+
+}
+
+}
+
+warnings.push(
+
+"A duração de reprodução pressupõe conformação "+
+"de todos os frames capturados à timeline. "+
+"Movimentos físicos dependem do operador."
+
+);
+
+el("gbCinemaWarning").textContent=
+
+warnings.join(" ");
+
+drawCinema(m);
+
+}
+
+function getCalculation(){
+
+const type=el("gbCalcType").value;
+
+const target=el("gbCalcTarget").value;
+
+const radius=num("gbCalcRadius");
+
+const axis=el("gbCalcAxis").value;
+
+const fps=num("gbCalcFPS");
+
+let distance=num("gbCalcDistance");
+
+let duration=num("gbCalcDuration");
+
+let speed=num("gbCalcSpeed");
+
+if(target==="speed"){
+
+speed=pos(distance)&&pos(duration)
+
+?distance/duration:NaN;
+
+}
+
+if(target==="duration"){
+
+duration=pos(distance)&&pos(speed)
+
+?distance/speed:NaN;
+
+}
+
+if(target==="distance"){
+
+distance=pos(duration)&&pos(speed)
+
+?duration*speed:NaN;
+
+}
+
+let valid=pos(distance)&&pos(duration)
+
+&&pos(speed)&&pos(fps);
+
+if(type==="orbital"){
+
+valid=valid&&pos(radius);
+
+}
+
+let path=NaN;
+
+let angle=NaN;
+
+let linear=NaN;
+
+let angular=NaN;
+
+if(type==="linear"){
+
+path=distance;
+
+linear=speed;
+
+}
+
+if(type==="angular"){
+
+path=0;
+
+linear=0;
+
+angle=distance;
+
+angular=speed;
+
+}
+
+if(type==="orbital"){
+
+angle=distance;
+
+angular=speed;
+
+path=radius*rad(angle);
+
+linear=radius*rad(angular);
+
+}
+
+return{
+
+type,target,radius,axis,fps,
+
+distance,duration,speed,path,
+
+angle,linear,angular,valid
+
+};
+
+}
+
+function updateCalculation(){
+
+const m=getCalculation();
+
+const linear=m.type==="linear";
+
+el("gbCalcAxisBox").hidden=
+
+m.type!=="angular";
+
+el("gbCalcRadiusBox").hidden=
+
+m.type!=="orbital";
+
+el("gbCalcDistanceBox").hidden=
+
+m.target==="distance";
+
+el("gbCalcDurationBox").hidden=
+
+m.target==="duration";
+
+el("gbCalcSpeedBox").hidden=
+
+m.target==="speed";
+
+el("gbCalcDistanceLabel").textContent=
+
+linear?"Deslocamento (m)":"Amplitude angular (°)";
+
+el("gbCalcSpeedLabel").textContent=
+
+linear?"Velocidade (m/s)":"Velocidade angular (°/s)";
+
+const value=n=>m.valid?n:NaN;
+
+out("gbCalcOutDistance",value(m.path)," m",3);
+
+out("gbCalcOutAngle",value(m.angle),"°",2);
+
+out("gbCalcOutDuration",value(m.duration)," s",3);
+
+out("gbCalcOutSpeed",value(m.linear)," m/s",3);
+
+out("gbCalcOutAngular",value(m.angular),"°/s",3);
+
+out("gbCalcOutMinute",value(m.linear*60)," m/min",2);
+
+out("gbCalcOutFrame",value(m.linear*1000/m.fps)," mm",3);
+
+out("gbCalcOutFrameAngle",value(m.angular/m.fps),"°",4);
+
+out("gbCalcOutFrames",value(Math.round(m.duration*m.fps)),"",0);
+
+const axis=m.type==="orbital"?"Pan":m.axis;
+
+const max=num("gb"+axis+"Max");
+
+const utilization=
+
+m.valid&&!linear&&pos(max)
+
+?m.angular/max*100
+
+:NaN;
+
+out("gbCalcOutUtilization",utilization,"%",1);
+
+const warnings=[];
+
+if(!m.valid){
+
+warnings.push("Revise os valores informados.");
+
+}else if(linear){
+
+warnings.push(
+
+"A velocidade linear corresponde ao "+
+"deslocamento físico do operador, "+
+"não à velocidade de um motor do gimbal."
+
+);
+
+}else{
+
+if(!pos(max)){
+
+warnings.push(
+
+"Velocidade máxima do eixo "+axis+
+
+" não confirmada."
+
+);
+
+}else if(utilization>100){
+
+warnings.push(
+
+"Velocidade acima do limite informado."
+
+);
+
+}else if(utilization>=80){
+
+warnings.push(
+
+"Velocidade próxima do limite informado."
+
+);
+
+}
+
+if(m.angle>=360){
+
+warnings.push(
+
+"Percurso angular igual ou superior a 360°. "+
+"Confirme os limites e a possibilidade "+
+"de rotação contínua."
+
+);
+
+}
+
+if(m.type==="orbital"){
+
+warnings.push(
+
+"A órbita pressupõe raio constante "+
+"e câmera orientada para o centro."
+
+);
+
+}
+
+}
+
+warnings.push(
+
+"Limites de velocidade não garantem "+
+"que a amplitude angular seja mecanicamente possível."
+
+);
+
+el("gbCalcWarning").textContent=
+
+warnings.join(" ");
+
+}
+
+let previousCalcType="linear";
+
+el("gbCalcType").addEventListener("change",()=>{
+
+const type=el("gbCalcType").value;
+
+if(type!==previousCalcType){
+
+if(type==="linear"){
+
+el("gbCalcDistance").value=1;
+
+el("gbCalcSpeed").value=0.1;
+
+}else if(previousCalcType==="linear"){
+
+el("gbCalcDistance").value=90;
+
+el("gbCalcSpeed").value=9;
+
+}
+
+previousCalcType=type;
+
+}
+
+updateCalculation();
+
+});
+
+function getTracking(){
+
+const type=el("gbTrackingType").value;
+
+const subjectSpeed=num("gbTrackingSpeed")/3.6;
+
+const cameraSpeed=type==="parallel"
+
+?num("gbTrackingCameraSpeed")/3.6
+
+:0;
+
+const distance=num("gbTrackingDistance");
+
+const duration=num("gbTrackingDuration");
+
+const lens=num("gbTrackingLens");
+
+const fps=num("gbTrackingFPS");
+
+const sensor=el("gbTrackingSensor").value==="custom"
+
+?num("gbTrackingSensorWidth")
+
+:Number(el("gbTrackingSensor").value);
+
+const lateral=["fixed","parallel"].includes(type);
+
+const relative=subjectSpeed-cameraSpeed;
+
+const travel=subjectSpeed*duration;
+
+const relativeTravel=relative*duration;
+
+let angular=0;
+
+let pan=0;
+
+let finalDistance=distance;
+
+let exitTime=NaN;
+
+const fov=2*deg(Math.atan(sensor/(2*lens)));
+
+const frameWidth=distance*sensor/lens;
+
+let valid=nonneg(subjectSpeed)
+
+&&nonneg(cameraSpeed)
+
+&&pos(distance)&&pos(duration)
+
+&&pos(lens)&&pos(sensor)&&pos(fps);
+
+if(lateral){
+
+angular=deg(Math.abs(relative)/distance);
+
+pan=2*deg(Math.atan(
+
+Math.abs(relativeTravel)/(2*distance)
+
+));
+
+finalDistance=Math.hypot(
+
+distance,relativeTravel/2
+
+);
+
+if(Math.abs(relative)>0){
+
+exitTime=distance*Math.tan(rad(fov/2))
+
+/Math.abs(relative);
+
+}
+
+}else if(type==="approach"){
+
+finalDistance=distance-travel;
+
+valid=valid&&finalDistance>0;
+
+}else if(type==="away"){
+
+finalDistance=distance+travel;
+
+}
+
+return{
+
+type,subjectSpeed,cameraSpeed,distance,
+
+duration,lens,fps,sensor,lateral,
+
+relative,travel,relativeTravel,
+
+angular,pan,finalDistance,exitTime,
+
+fov,frameWidth,valid
+
+};
+
+}
+
+function drawTracking(m){
+
+const svg=el("gbTrackingDiagram");
+
+if(!m.valid){
+
+svg.innerHTML=`
+
+<text x="170" y="140"
+text-anchor="middle"
+font-size="12"
+fill="#efbd70">
+
+Revise a geometria do acompanhamento
+
+</text>
+
+`;
+
+return;
+
+}
+
+let drawing="";
+
+if(m.lateral){
+
+const cx=170;
+
+const cy=225;
+
+const subjectY=75;
+
+const span=Math.max(
+
+m.distance,
+
+Math.abs(m.relativeTravel)/2,
+
+m.frameWidth/2,
+
+0.01
+
+);
+
+const scale=Math.min(130/span,150/m.distance);
+
+const y=cy-m.distance*scale;
+
+const half=m.relativeTravel/2*scale;
+
+const x1=cx-half;
+
+const x2=cx+half;
+
+const fovHalf=m.frameWidth/2*scale;
+
+drawing=`
+
+<path d="M${cx} ${cy}
+
+L${cx-fovHalf} ${y}
+
+L${cx+fovHalf} ${y}Z"
+
+fill="#79c5b7"
+
+fill-opacity=".09"
+
+stroke="#79c5b7"
+
+stroke-dasharray="4 4"/>
+
+<path d="M20 ${y}H320"
+stroke="#68717d"
+stroke-dasharray="5 4"/>
+
+<path d="M${x1} ${y}L${x2} ${y}"
+stroke="#efbd70"
+stroke-width="3"/>
+
+<circle cx="${x1}" cy="${y}"
+r="6" fill="#efbd70"/>
+
+<circle cx="${x2}" cy="${y}"
+r="6" fill="#efbd70"
+fill-opacity=".4"
+stroke="#efbd70"/>
+
+${subject(cx,y)}
+
+<path d="M${cx} ${cy}L${x1} ${y}
+M${cx} ${cy}L${x2} ${y}"
+stroke="#9cb9d8"
+stroke-dasharray="4 4"/>
+
+${camera(cx,cy)}
+
+<text x="170" y="253"
+text-anchor="middle"
+font-size="11"
+fill="#79c5b7">
+
+Câmera · Referência relativa
+
+</text>
+
+`;
+
+}else{
+
+const cx=170;
+
+const cy=225;
+
+const scale=145/Math.max(
+
+m.distance,m.finalDistance
+
+);
+
+const startY=cy-m.distance*scale;
+
+const endY=cy-m.finalDistance*scale;
+
+drawing=`
+
+<path d="M${cx} ${cy}L${cx} 45"
+stroke="#68717d"
+stroke-dasharray="4 4"/>
+
+<path d="M${cx} ${startY}
+L${cx} ${endY}"
+stroke="#efbd70"
+stroke-width="3"/>
+
+${subject(cx,startY)}
+
+<circle cx="${cx}" cy="${endY}"
+r="7" fill="#efbd70"/>
+
+${camera(cx,cy)}
+
+<text x="170" y="253"
+text-anchor="middle"
+font-size="11"
+fill="#79c5b7">
+
+Câmera fixa
+
+</text>
+
+`;
+
+}
+
+svg.innerHTML=`
+
+<text x="170" y="22"
+text-anchor="middle"
+font-size="12"
+fill="#79c5b7">
+
+Tracking Geometry
+
+</text>
+
+${drawing}
+
+<text x="170" y="272"
+text-anchor="middle"
+font-size="10"
+fill="#b8c2c8">
+
+Vista superior · Representação idealizada
+
+</text>
+
+`;
+
+}
+
+function updateTracking(){
+
+const m=getTracking();
+
+el("gbTrackingCameraBox").hidden=
+
+m.type!=="parallel";
+
+el("gbTrackingSensorBox").hidden=
+
+el("gbTrackingSensor").value!=="custom";
+
+el("gbTrackingDistanceLabel").textContent=
+
+m.lateral
+
+?"Distância perpendicular câmera–trajetória (m)"
+
+:"Distância inicial câmera–assunto (m)";
+
+const value=n=>m.valid?n:NaN;
+
+out("gbTrackingOutSpeed",value(m.subjectSpeed)," m/s",3);
+
+out("gbTrackingOutDistance",value(m.travel)," m",2);
+
+out("gbTrackingRelative",value(Math.abs(m.relative))," m/s",3);
+
+out("gbTrackingAngular",value(m.angular),"°/s",2);
+
+out("gbTrackingPan",value(m.pan),"°",2);
+
+out("gbTrackingFinalDistance",value(m.finalDistance)," m",2);
+
+out("gbTrackingFOV",value(m.fov),"°",2);
+
+out("gbTrackingFrameWidth",value(m.frameWidth)," m",3);
+
+out("gbTrackingFrameAngle",value(m.angular/m.fps),"°",4);
+
+out("gbTrackingExitTime",value(m.exitTime)," s",2);
+
+if(m.valid&&m.lateral&&m.relative===0){
+
+el("gbTrackingExitTime").textContent=
+
+"Sem saída prevista";
+
+}
+
+if(m.valid&&!m.lateral){
+
+el("gbTrackingExitTime").textContent=
+
+"Não aplicável";
+
+}
+
+const advice={
+
+fixed:"Utilize Pan para acompanhar o assunto. "+
+"A maior velocidade angular ocorre quando "+
+"ele passa pelo ponto mais próximo da câmera.",
+
+parallel:"Iguale a velocidade da câmera à do "+
+"assunto para reduzir a necessidade de correção "+
+"angular. Mantenha uma distância lateral segura.",
+
+approach:"Priorize foco contínuo e espaço de "+
+"enquadramento. O assunto aumenta de tamanho "+
+"à medida que se aproxima.",
+
+away:"Priorize foco contínuo e acompanhe a "+
+"redução do tamanho do assunto no enquadramento."
+
+};
+
+el("gbTrackingAdvice").textContent=
+
+advice[m.type];
+
+const warnings=[];
+
+if(!m.valid){
+
+warnings.push(
+
+"Valores inválidos ou aproximação "+
+"superior à distância inicial."
+
+);
+
+}else{
+
+const max=num("gbPanMax");
+
+if(m.lateral&&m.angular>0){
+
+if(!pos(max)){
+
+warnings.push(
+
+"Velocidade máxima de Pan não informada."
+
+);
+
+}else if(m.angular>max){
+
+warnings.push(
+
+"A velocidade angular necessária excede "+
+"o limite informado do eixo Pan."
+
+);
+
+}else if(m.angular>=max*.8){
+
+warnings.push(
+
+"Velocidade angular próxima do limite informado."
+
+);
+
+}
+
+}
+
+if(m.lateral){
+
+warnings.push(
+
+"O percurso é considerado simétrico "+
+"em torno do ponto de maior proximidade. "+
+"O tempo até a borda parte desse ponto, "+
+"com o assunto centralizado."
+
+);
+
+}
+
+if(m.type==="approach"&&m.finalDistance<0.5){
+
+warnings.push(
+
+"Distância final muito curta. "+
+"Confira espaço físico e distância mínima de foco."
+
+);
+
+}
+
+}
+
+warnings.push(
+
+"O campo de visão pressupõe a largura "+
+"horizontal informada, sem recortes adicionais. "+
+"Considere o crop de vídeo e estabilização digital."
+
+);
+
+el("gbTrackingWarning").textContent=
+
+warnings.join(" ");
+
+drawTracking(m);
+
+}
+
+const subjectSpeeds={
+
+person:5,
+
+runner:10,
+
+cyclist:20,
+
+animal:8,
+
+vehicle:30,
+
+object:3
+
+};
+
+el("gbTrackingSubject").addEventListener("change",()=>{
+
+const speed=subjectSpeeds[
+
+el("gbTrackingSubject").value
+
+];
+
+if(Number.isFinite(speed)){
+
+el("gbTrackingSpeed").value=speed;
+
+}
+
+updateTracking();
+
+});
+
+function updateAll(){
+
+updateCinema();
+
+updateCalculation();
+
+updateTracking();
+
+}
+
+panel.addEventListener("input",updateAll);
+
+panel.addEventListener("change",updateAll);
+
+el("gbRestoreEquipment").addEventListener(
+
+"click",updateAll
+
+);
+
+updateAll();
+
+})();
+</script>
