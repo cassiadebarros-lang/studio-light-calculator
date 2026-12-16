@@ -35541,3 +35541,490 @@ reset();
 
 })();
 </script>
+
+<script>
+(function(){
+
+const modulo = document.getElementById("studioFilter");
+
+if(!modulo || document.getElementById("myFiltersV46")) return;
+
+const painel = document.createElement("section");
+painel.id = "myFiltersV46";
+
+painel.innerHTML = `
+<h2 style="color:#e9bd72">Meus filtros</h2>
+
+<p>K&F Concept Nano-X · 67 mm</p>
+
+<style>
+#myFiltersV46 .mfCard{
+background:#141619;
+border:1px solid #383e47;
+border-radius:12px;
+padding:14px;
+margin:10px 0;
+}
+#myFiltersV46 h3{
+color:#e9bd72;
+font-size:17px;
+margin:8px 0;
+}
+#myFiltersV46 .mfResult{
+background:#141619;
+border:1px solid #e9bd72;
+border-radius:10px;
+padding:15px;
+margin-top:14px;
+line-height:1.6;
+}
+#myFiltersV46 .mfCheck{
+display:flex;
+align-items:center;
+gap:10px;
+margin:12px 0;
+}
+#myFiltersV46 input[type="checkbox"]{
+width:20px;
+height:20px;
+accent-color:#e9bd72;
+}
+</style>
+
+<div class="mfCard">
+<h3>Inventário Canon</h3>
+
+<p><b>ND2–32 variável</b><br>
+1 a 5 stops · Magnético</p>
+
+<p><b>ND1000 fixo</b><br>
+Aproximadamente 10 stops · Magnético</p>
+
+<p><b>CPL</b><br>
+Controle de reflexos · Magnético</p>
+
+<p><b>UV</b><br>
+Proteção frontal · Magnético</p>
+
+<p><b>Black Mist 1/4</b><br>
+Difusão de luz · Rosqueável</p>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Compatibilidade com lentes</h3>
+
+<label>Selecione sua lente Canon</label>
+
+<select id="mfLens">
+<option value="49">RF-S 18–45 mm</option>
+<option value="52">RF 35 mm Macro</option>
+<option value="43">RF 50 mm f/1.8</option>
+<option value="67">RF 100–400 mm</option>
+<option value="unknown">RF 24–105 mm</option>
+<option value="blocked">RF 600 mm f/11</option>
+</select>
+
+<div id="mfAdapter" class="mfResult"></div>
+
+<small>Filtros de 67 mm. Verifique também o anel magnético específico do kit.</small>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Filtros Freewell · DJI Pocket</h3>
+
+<p><b>Daily Kit</b></p>
+
+<p>ND1000 · Longa exposição</p>
+<p>LPR · Redução de determinadas fontes de poluição luminosa</p>
+<p>Glow Mist 1/4 · Difusão</p>
+<p>CPL · Controle de reflexos</p>
+
+<p><b>Kit ND</b></p>
+
+<p>ND8 · 3 stops</p>
+<p>ND16 · 4 stops</p>
+<p>ND32 · 5 stops</p>
+<p>ND64 · 6 stops</p>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Recomendação por cenário</h3>
+
+<label>Câmera</label>
+
+<select id="mfCamera">
+<option value="canon">Canon EOS R10</option>
+<option value="pocket">DJI Pocket 4 Pro</option>
+</select>
+
+<label>Tipo de trabalho</label>
+
+<select id="mfScene">
+<option value="outdoor">Vídeo externo</option>
+<option value="water">Cachoeiras e rios</option>
+<option value="food">Gastronomia</option>
+<option value="portrait">Retrato cinematográfico</option>
+<option value="audition">Audições da Nara</option>
+<option value="street">Fotografia urbana</option>
+<option value="night">Fotografia noturna</option>
+<option value="macro">Fotografia macro</option>
+<option value="time">Timelapse</option>
+<option value="reflection">Água, vidro e reflexos</option>
+</select>
+
+<div id="mfRecommendation" class="mfResult"></div>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Calculadora de longa exposição</h3>
+
+<label>Obturador sem filtro</label>
+
+<select id="mfShutter">
+<option value="0.001">1/1000</option>
+<option value="0.002">1/500</option>
+<option value="0.004">1/250</option>
+<option value="0.008">1/125</option>
+<option value="0.01">1/100</option>
+<option value="0.02">1/50</option>
+<option value="0.04">1/25</option>
+<option value="0.1">1/10</option>
+<option value="0.25">1/4</option>
+<option value="0.5">1/2</option>
+<option value="1">1 segundo</option>
+<option value="2">2 segundos</option>
+<option value="5">5 segundos</option>
+</select>
+
+<label>Filtro ND</label>
+
+<select id="mfND">
+<option value="2">ND2 · 1 stop</option>
+<option value="4">ND4 · 2 stops</option>
+<option value="8">ND8 · 3 stops</option>
+<option value="16">ND16 · 4 stops</option>
+<option value="32">ND32 · 5 stops</option>
+<option value="64">ND64 · 6 stops</option>
+<option value="1000">ND1000 · aprox. 10 stops</option>
+</select>
+
+<div id="mfExposure" class="mfResult"></div>
+
+<small>Mantenha abertura e ISO constantes.</small>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Calculadora ND para vídeo</h3>
+
+<label>FPS</label>
+
+<select id="mfFPS">
+<option value="24">24 fps</option>
+<option value="25">25 fps</option>
+<option value="30">30 fps</option>
+<option value="50">50 fps</option>
+<option value="60">60 fps</option>
+<option value="120">120 fps</option>
+</select>
+
+<label>Obturador medido sem filtro (1/x)</label>
+
+<input id="mfMeasured"
+type="number"
+min="1"
+value="1000">
+
+<div id="mfVideoResult" class="mfResult"></div>
+
+<small>Regra de 180°. Meça a exposição com a abertura e o ISO desejados antes de instalar o filtro.</small>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Alertas técnicos</h3>
+
+<p>⚠ ND variável: observe efeito X e alterações de cor.</p>
+
+<p>⚠ CPL: gire o filtro observando os reflexos.</p>
+
+<p>⚠ Black Mist: pode reduzir contraste e definição aparente.</p>
+
+<p>⚠ ND1000: prefira tripé para exposições longas.</p>
+
+<p>⚠ Evite empilhar filtros desnecessariamente.</p>
+
+<p>⚠ Confira a compatibilidade entre anéis magnéticos e rosqueáveis.</p>
+
+<p>⚠ Observe possíveis vinhetas em lentes grande-angulares.</p>
+
+<p>⚠ Para audições, priorize imagem natural e sem efeitos.</p>
+
+</div>
+
+<div class="mfCard">
+
+<h3>Checklist de filtros</h3>
+
+<div id="mfProgress"
+style="color:#e9bd72;font-size:26px;font-weight:bold">
+0%
+</div>
+
+<progress id="mfProgressBar"
+value="0" max="100"
+style="width:100%;accent-color:#e9bd72">
+</progress>
+
+<div id="mfChecklist"></div>
+
+<button id="mfReset">Reiniciar checklist</button>
+
+</div>
+`;
+
+modulo.appendChild(painel);
+
+const el = id => document.getElementById(id);
+
+function updateAdapter(){
+
+const diameter = el("mfLens").value;
+
+const adapters = {
+"49":"Adaptador 49–67 mm.",
+"52":"Adaptador 52–67 mm.",
+"43":"Adaptador 43–67 mm necessário. Confirmar aquisição.",
+"67":"Diâmetro compatível. Instale o anel magnético quando necessário.",
+"unknown":"Confira o modelo exato da RF 24–105 e seu diâmetro frontal.",
+"blocked":"Filtro de 67 mm incompatível com esta lente."
+};
+
+el("mfAdapter").textContent = adapters[diameter];
+
+}
+
+function updateRecommendation(){
+
+const camera = el("mfCamera").value;
+const scene = el("mfScene").value;
+
+const canon = {
+outdoor:"ND2–32 variável. Calcule a densidade necessária.",
+water:"ND1000 para longa exposição. CPL para controlar reflexos.",
+food:"CPL quando necessário. Preserve os reflexos que valorizam o alimento.",
+portrait:"Black Mist 1/4 para difusão e suavização das altas luzes.",
+audition:"Sem filtro de efeito. Priorize nitidez e cores naturais.",
+street:"CPL ou ND variável conforme a iluminação e a intenção.",
+night:"Preferencialmente sem ND. Black Mist apenas para efeito criativo.",
+macro:"Preferencialmente sem filtro. Preserve luz e detalhes.",
+time:"ND variável ou ND1000 conforme o movimento desejado.",
+reflection:"CPL. Ajuste a rotação observando a imagem."
+};
+
+const pocket = {
+outdoor:"ND8, ND16, ND32 ou ND64 conforme a exposição.",
+water:"ND1000 para longa exposição ou CPL para reflexos.",
+food:"CPL quando necessário.",
+portrait:"Glow Mist 1/4 para difusão.",
+audition:"Sem filtro de efeito.",
+street:"CPL ou ND conforme a iluminação.",
+night:"LPR quando adequado ao tipo de iluminação urbana.",
+macro:"Sem filtro. Respeite a distância mínima de foco.",
+time:"ND8 a ND64 ou ND1000 conforme o intervalo e a exposição.",
+reflection:"CPL. Ajuste observando os reflexos."
+};
+
+el("mfRecommendation").textContent =
+camera === "canon" ? canon[scene] : pocket[scene];
+
+}
+
+function formatTime(t){
+
+if(t < 1){
+return "1/" + Number((1/t).toPrecision(3)) + " s";
+}
+
+if(t >= 60){
+return (t/60).toFixed(2).replace(".",",") + " min";
+}
+
+return Number(t.toPrecision(4))
+.toLocaleString("pt-BR") + " s";
+
+}
+
+function updateExposure(){
+
+const shutter = Number(el("mfShutter").value);
+const nd = Number(el("mfND").value);
+
+el("mfExposure").innerHTML =
+"Compensação: <b>" +
+Math.log2(nd).toFixed(2) +
+" stops</b><br>Novo obturador: <b>" +
+formatTime(shutter * nd) +
+"</b>";
+
+}
+
+function updateVideo(){
+
+const fps = Number(el("mfFPS").value);
+const measured = Number(el("mfMeasured").value);
+const target = fps * 2;
+
+if(!Number.isFinite(measured) || measured <= 0){
+el("mfVideoResult").textContent =
+"Informe um obturador válido.";
+return;
+}
+
+const factor = measured / target;
+const stops = Math.log2(factor);
+
+let recommendation = "";
+
+if(factor <= 1){
+recommendation = "Sem ND. Ajuste a iluminação se necessário.";
+}
+else if(el("mfCamera").value === "canon"){
+recommendation = factor <= 32
+? "ND variável: ajuste pela exposição."
+: "Acima da capacidade do ND2–32. Ajuste abertura, ISO ou iluminação.";
+}
+else{
+
+const options = [8,16,32,64];
+
+const nearest = options.reduce((a,b)=>
+Math.abs(Math.log2(a/factor)) <=
+Math.abs(Math.log2(b/factor)) ? a : b
+);
+
+recommendation =
+"Filtro disponível mais próximo: ND" +
+nearest +
+". Confira a exposição e ajuste se necessário.";
+
+if(factor > 64){
+recommendation += " A densidade necessária excede ND64.";
+}
+
+}
+
+el("mfVideoResult").innerHTML =
+"Obturador alvo: <b>1/" + target +
+"</b><br>Densidade necessária: <b>" +
+Math.max(0,stops).toFixed(2) +
+" stops</b><br>Fator ND: " +
+Math.max(1,factor).toFixed(1) +
+"<br><br>" + recommendation;
+
+}
+
+const checks = [
+
+"Limpar lente e filtro",
+"Conferir diâmetro da lente",
+"Selecionar adaptador correto",
+"Medir exposição sem filtro",
+"Selecionar densidade ND",
+"Conferir encaixe e segurança",
+"Verificar vinheta",
+"Verificar reflexos e efeito X",
+"Conferir balanço de branco",
+"Fazer imagem de teste"
+
+];
+
+let saved = [];
+
+try{
+saved = JSON.parse(
+localStorage.getItem("studioMyFiltersChecklistV46") || "[]"
+);
+if(!Array.isArray(saved)) saved = [];
+}catch(e){
+saved = [];
+}
+
+el("mfChecklist").innerHTML = checks.map((item,i)=>
+'<label class="mfCheck">'+
+'<input type="checkbox" data-mf="'+i+'" '+
+(saved.includes(i) ? "checked" : "")+
+'><span>'+item+'</span></label>'
+).join("");
+
+function updateChecklist(){
+
+const inputs = painel.querySelectorAll("[data-mf]");
+
+const selected = Array.from(inputs)
+.filter(input=>input.checked)
+.map(input=>Number(input.dataset.mf));
+
+const percent = Math.round(
+selected.length/checks.length*100
+);
+
+el("mfProgress").textContent = percent+"%";
+el("mfProgressBar").value = percent;
+
+try{
+localStorage.setItem(
+"studioMyFiltersChecklistV46",
+JSON.stringify(selected)
+);
+}catch(e){}
+
+}
+
+painel.querySelectorAll("[data-mf]").forEach(input=>{
+input.addEventListener("change",updateChecklist);
+});
+
+el("mfReset").addEventListener("click",()=>{
+
+painel.querySelectorAll("[data-mf]").forEach(input=>{
+input.checked = false;
+});
+
+updateChecklist();
+
+});
+
+el("mfLens").addEventListener("change",updateAdapter);
+
+el("mfScene").addEventListener("change",updateRecommendation);
+
+el("mfCamera").addEventListener("change",()=>{
+updateRecommendation();
+updateVideo();
+});
+
+el("mfShutter").addEventListener("change",updateExposure);
+el("mfND").addEventListener("change",updateExposure);
+
+el("mfFPS").addEventListener("change",updateVideo);
+el("mfMeasured").addEventListener("input",updateVideo);
+
+updateAdapter();
+updateRecommendation();
+updateExposure();
+updateVideo();
+updateChecklist();
+
+})();
+</script>
